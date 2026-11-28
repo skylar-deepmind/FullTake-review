@@ -26,3 +26,11 @@
 - 用窄视口核对三个方案的画面和完整机身显示，并确认 Codex 右侧浏览器已打开原型。浏览器截图存于本地 `DerivedData/Verification/T-016/` 的 `A-Island-Side.png`、`B-Detail.png` 和 `C-Sheet.png`。
 - Figma 核对了三版全稿截图、三档橘猫组件和原型画板尺寸，以及 A 版的进入、长按、确认、自动收起和返回日记连线。全稿截图存于同一目录的 `Figma-After-Meal.png`。
 - 本次为设计原型。真机 ActivityKit 行为和应用测试尚未验证。
+
+## 按新增注释修订设计
+
+- 2026-11-28 依据 6 条当前注释修改 [Figma 工作稿](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=203-1221)。采用注释指定的「撑了么」逐餐时间曲线首页。拍照后回到同一首页，新餐显示「饭后补记」入口。应用内入口通往独立页面。
+- 灵动岛展开后左侧显示实拍餐照，右侧显示无底纹的三档橘猫。应用内和灵动岛均可循环滑动「还饿」「刚刚好」「很撑」。点当前橘猫直接保存，灵动岛先显示「已补记」，再自动收起。
+- 清除了旧「刚刚好」橘猫腹线注释，并把 5 条新注释移到新版对应图层。指向首页来源的第 6 条注释保留在原稿。将旧确认按钮、日记卡片和弹窗画板移入早期方案归档。
+- 已目视复核 19 个 430 × 932 pt 状态画板，检查 3 档双向循环、6 个直接保存目标、3 个自动收起和首页回写目标。定稿截图为 `DerivedData/Verification/T-016/Figma-After-Meal-Revision.png`。[Figma 原型](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs?page-id=5%3A279&node-id=203-1229&starting-point-node-id=203%3A1229)
+- 本次修订范围是 Figma 设计稿和其中的原型。无 iOS 真机验证。

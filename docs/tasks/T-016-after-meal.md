@@ -34,3 +34,11 @@
 - 清除了旧「刚刚好」橘猫腹线注释，并把 5 条新注释移到新版对应图层。指向首页来源的第 6 条注释保留在原稿。将旧确认按钮、日记卡片和弹窗画板移入早期方案归档。
 - 已目视复核 19 个 430 × 932 pt 状态画板，检查 3 档双向循环、6 个直接保存目标、3 个自动收起和首页回写目标。定稿截图为 `DerivedData/Verification/T-016/Figma-After-Meal-Revision.png`。[Figma 原型](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs?page-id=5%3A279&node-id=203-1229&starting-point-node-id=203%3A1229)
 - 本次修订范围是 Figma 设计稿和其中的原型。无 iOS 真机验证。
+
+## 按第二轮注释精简显示与收起动画
+
+- 2026-11-28 处理 5 条新注释，清理上一轮 6 条已完成的注释，并把本轮注释移到新版对应图层。[当前 Figma 工作稿](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=203-1221)
+- 灵动岛三只猫的相邻中心间距从约 100 pt 收紧至 61 pt。移除猫咪状态小字和滑动指示。应用内补记去掉页面底部的操作提示，保留三档名称。
+- 保存反馈以叠在猫身上的对勾表达。Figma 三档均连到带对勾的展开态、收起过渡态和恢复后的系统区域，宽度依次为 408、196、126 pt。对勾尺寸随收起缩小并消失。
+- 记录前、待补记和完成后的首页都沿用已定稿的趴睡橘猫。新增 [首次打开的空白首页](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=210-417)，使用同一趴睡猫、柿釉方盘和「记一餐」按钮，画板为 430 × 932 pt。
+- 已核对当前工作稿的三档左右滑、对勾收起连线和空白首页素材。全稿截图存于 `DerivedData/Verification/T-016/Figma-After-Meal-Revision-2.png`。本次为 Figma 设计修订，无 iOS 真机验证。

@@ -41,3 +41,9 @@
 - [项目提示词](project-prompt.md)记录目标、输入、需求、交付物、验收方法和实施完成条件。
 - 验证方法为检查文档入口、7 项决策引用、分享细节和暂存差异。应用构建、测试命令及真机验收待实施阶段执行。
 - 验证结果为 13 个文档链接有效，7 项实施要求和 5 个验收场景均可追溯至已确认范围，三项分享细节均已落入提示词。`git diff --check` 和 `git diff --cached --check` 通过。
+
+## T-007 建立私有 GitHub 仓库
+
+- 2026-11-28 根据用户要求创建同名私有仓库，并将本地 `origin` 指向该仓库。[GitHub FullTake](https://github.com/skylar-deepmind/FullTake)
+- `gh repo view` 核验仓库为 `skylar-deepmind/FullTake`、可见性为 `PRIVATE`，核验时仓库为空。`git remote get-url origin` 及 `git remote get-url --push origin` 均指向该仓库。
+- 首次推送待用户授权。「今天收工」推送规则未启用。

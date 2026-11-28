@@ -17,14 +17,26 @@ final class FullTakeUITests: XCTestCase {
         screenshot("01-历史")
 
         breakfast.tap()
+        let save = app.buttons["save-selected-fullness"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertEqual(save.label, "还饿")
+        screenshot("02-待补记")
+
+        app.buttons["fullness-previous"].tap()
+        XCTAssertEqual(save.label, "很撑")
+        app.buttons["fullness-next"].tap()
+        XCTAssertEqual(save.label, "还饿")
+        save.swipeLeft()
+        XCTAssertEqual(save.label, "刚刚好")
+        XCTAssertTrue(app.navigationBars["饭后补记"].exists)
+        save.tap()
+        XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
+        XCTAssertTrue(breakfast.label.contains("刚刚好"))
+
+        breakfast.tap()
         XCTAssertTrue(app.buttons["kind-breakfast"].isSelected)
         XCTAssertFalse(app.buttons["save-meal"].isEnabled)
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "fullness-")).count, 3)
-        XCTAssertEqual(app.buttons["fullness-stillHungry"].label, "还饿")
-        XCTAssertEqual(app.buttons["fullness-justRight"].label, "刚刚好")
-        XCTAssertEqual(app.buttons["fullness-tooFull"].label, "很撑")
-        screenshot("02-待补记")
-
         app.buttons["fullness-stillHungry"].tap()
         app.buttons["kind-dinner"].tap()
         app.buttons["save-meal"].tap()
@@ -40,7 +52,7 @@ final class FullTakeUITests: XCTestCase {
         lunch.tap()
         app.buttons["delete-meal"].tap()
         app.buttons["删除这餐"].tap()
-        XCTAssertTrue(app.staticTexts["FullTake"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
         XCTAssertFalse(lunch.exists)
         app.terminate()
         app.launch()
@@ -60,11 +72,13 @@ final class FullTakeUITests: XCTestCase {
         continueAfterFailure = false
         let app = launch(seed: true)
         row(app, "breakfast").tap()
+        app.buttons["open-meal-detail"].tap()
         openShareSheet(app)
         screenshot("04-原照片系统分享")
 
         app.buttons["header.closeButton"].tap()
         app.navigationBars["待补记"].buttons.firstMatch.tap()
+        app.navigationBars["饭后补记"].buttons.firstMatch.tap()
         row(app, "lunch").tap()
         openShareSheet(app)
         screenshot("05-合成图系统分享")
@@ -87,6 +101,85 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["当前设备无法使用相机"].waitForExistence(timeout: 5))
         app.buttons["关闭相机"].tap()
         XCTAssertTrue(emptyDiary.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testPhysicalCameraAndLiveActivity() throws {
+        #if targetEnvironment(simulator)
+        throw XCTSkip("需要带灵动岛和相机的 iPhone 真机。")
+        #else
+        continueAfterFailure = false
+        let app = launch(seed: false)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let pending = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "待补记"
+        )).firstMatch
+        let shutter = app.buttons["拍摄"]
+
+        func capture() {
+            app.buttons["record-meal"].tap()
+            let allow = springboard.alerts.buttons.matching(NSPredicate(
+                format: "label IN %@", ["Allow", "允许"]
+            )).firstMatch
+            if allow.waitForExistence(timeout: 3) { allow.tap() }
+            XCTAssertTrue(shutter.waitForExistence(timeout: 10))
+            shutter.tap()
+            XCTAssertTrue(pending.waitForExistence(timeout: 10))
+        }
+
+        XCTAssertTrue(app.staticTexts["empty-diary"].waitForExistence(timeout: 5))
+        screenshot("真机-空白首页")
+        capture()
+        screenshot("真机-拍照后待补记")
+        XCUIDevice.shared.press(.home)
+
+        let status = springboard.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@", "待补记")
+        ).firstMatch
+        if status.waitForExistence(timeout: 4), status.isHittable {
+            status.press(forDuration: 0.7)
+        } else {
+            springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.67, dy: 0.034))
+                .press(forDuration: 0.7)
+        }
+
+        let next = springboard.buttons["切换到刚刚好"]
+        XCTAssertTrue(next.waitForExistence(timeout: 8))
+        screenshot("真机-灵动岛展开")
+        next.tap()
+        let save = springboard.buttons["刚刚好"]
+        XCTAssertTrue(save.waitForExistence(timeout: 8))
+        save.tap()
+        screenshot("真机-灵动岛保存回执")
+        XCTAssertTrue(springboard.wait(for: .runningForeground, timeout: 6))
+        XCTAssertTrue(save.waitForNonExistence(timeout: 6))
+        XCTAssertTrue(status.waitForNonExistence(timeout: 6))
+        screenshot("真机-灵动岛已收起")
+
+        app.activate()
+        let completed = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "刚刚好"
+        )).firstMatch
+        XCTAssertTrue(completed.waitForExistence(timeout: 8))
+        XCTAssertFalse(pending.exists)
+        screenshot("真机-灵动岛补记同步")
+
+        capture()
+        XCTAssertLessThan(completed.frame.minY, pending.frame.minY)
+        pending.tap()
+        let selection = app.buttons["save-selected-fullness"]
+        XCTAssertTrue(selection.waitForExistence(timeout: 8))
+        selection.swipeLeft()
+        XCTAssertEqual(selection.label, "刚刚好")
+        screenshot("真机-应用内横滑补记")
+        selection.tap()
+        XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 8))
+        XCTAssertFalse(pending.exists)
+        screenshot("真机-两餐从旧到新")
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(status.waitForNonExistence(timeout: 6))
+        app.activate()
+        #endif
     }
 
     @MainActor
@@ -113,13 +206,13 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertTrue(close.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Save to Files"].exists)
         XCTAssertTrue(app.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH %@", "JPEG Image")
-        ).firstMatch.exists)
+            NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS %@", "JPEG", "FullTake-")
+        ).firstMatch.waitForExistence(timeout: 5))
     }
 
     @MainActor
     private func screenshot(_ name: String) {
-        // Allow the navigation or sheet transition to settle before capturing.
+        // Give system transitions time to render before collecting evidence.
         RunLoop.current.run(until: Date().addingTimeInterval(0.45))
         let item = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         item.name = name

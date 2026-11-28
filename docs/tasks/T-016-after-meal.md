@@ -42,3 +42,11 @@
 - 保存反馈以叠在猫身上的对勾表达。Figma 三档均连到带对勾的展开态、收起过渡态和恢复后的系统区域，宽度依次为 408、196、126 pt。对勾尺寸随收起缩小并消失。
 - 记录前、待补记和完成后的首页都沿用已定稿的趴睡橘猫。新增 [首次打开的空白首页](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=210-417)，使用同一趴睡猫、柿釉方盘和「记一餐」按钮，画板为 430 × 932 pt。
 - 已核对当前工作稿的三档左右滑、对勾收起连线和空白首页素材。全稿截图存于 `DerivedData/Verification/T-016/Figma-After-Meal-Revision-2.png`。本次为 Figma 设计修订，无 iOS 真机验证。
+
+## 时间线正序和 iPhone 实装
+
+- 2026-11-28 在 Figma 将记录前、待补记、补记完成和原版参考首页共 6 个画面统一改为从旧到新。最新一餐和补记入口在时间线底部。[拍照后首页](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=203-1277)
+- SwiftUI 首页展示趴睡橘猫、交错餐照、日期及手绘曲线。首次打开保留柿釉方盘。拍照保存后定位到最新记录。应用内独立补记页支持三档循环横滑，轻点当前橘猫保存并返回首页。
+- ActivityKit 扩展在拍照保存后建立该餐的实时活动。长按展开后左侧显示餐照缩略图，右侧可点两侧橘猫循环切换，点中间橘猫保存。成功后先显示猫身上的对勾，再结束活动由 iOS 收起。应用内保存同一餐也结束活动。原生实时活动把直接交互交给按钮或开关，左右滑动保留在应用内。[Apple 实时活动交互文档](https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities)
+- iPhone 15 Pro Max（iOS 27.2.1）签名安装通过。用独立测试数据在真机实际拍摄两餐，验证空白首页、待补记入口、灵动岛长按与切换、同一餐保存、对勾和收起，以及应用内横滑、保存、首页从旧到新和实时活动结束。对勾和收起的屏幕截图已目视核对。当时实拍餐照偏暗。
+- iOS 18.6 模拟器通过 6 项测试，真机专用测试在模拟器上跳过。通用 iPhone Release 无签名构建通过。真机、模拟器和 Release 结果分别见本地 `DerivedData/Verification/T-016/Implementation/` 下的 `Physical-Receipt.xcresult`、`Simulator-Final.xcresult` 和 `ReleaseFinal.log`。真机回执和收起截图见该目录的 `PhoneAcceptance/`。

@@ -42,7 +42,7 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: reopened.photoURL(for: oldest)), photo)
 
         try reopened.update(oldest.id, fullness: .justRight, kind: .lunch)
-        try reopened.update(oldest.id, fullness: .tooFull, kind: .lunch)
+        try reopened.update(oldest.id, fullness: .tooFull)
         try reopened.delete(latest.id)
 
         let final = MealStore(root: root)

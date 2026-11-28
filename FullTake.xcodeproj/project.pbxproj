@@ -21,6 +21,17 @@
 		DF0DCCEF6241BFA1DFF83364 /* FullTakeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE45B9635E2511933564E792 /* FullTakeApp.swift */; };
 		E506CE1EBC1A20532B429188 /* CatArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = C081B8D133BDE499D11A1D55 /* CatArt.swift */; };
 		F3F69401859C92D745D22F99 /* Camera.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7154B39C8B602650CA2F289 /* Camera.swift */; };
+		F0160000000000000000000A /* FollowUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01600000000000000000001 /* FollowUpView.swift */; };
+		F0160000000000000000000B /* MealActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01600000000000000000002 /* MealActivity.swift */; };
+		F0160000000000000000000C /* MealActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01600000000000000000003 /* MealActivityWidget.swift */; };
+		F0160000000000000000000D /* MealActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01600000000000000000002 /* MealActivity.swift */; };
+		F0160000000000000000000E /* CatArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = C081B8D133BDE499D11A1D55 /* CatArt.swift */; };
+		F0160000000000000000000F /* Meal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59C0B638CA20583E1AC5C558 /* Meal.swift */; };
+		F01600000000000000000010 /* MealPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9434821C505761C7FB75102D /* MealPhoto.swift */; };
+		F01600000000000000000011 /* MealStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1251C85F58A79F78CB5D848 /* MealStore.swift */; };
+		F01600000000000000000012 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8780AF4C32E65150F36FA234 /* Palette.swift */; };
+		F01600000000000000000013 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E37462A2C585212EDBB033BF /* Assets.xcassets */; };
+		F01600000000000000000014 /* FullTakeActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = F01600000000000000000006 /* FullTakeActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -38,7 +49,28 @@
 			remoteGlobalIDString = B48F60B9BFB7D85DED549317;
 			remoteInfo = FullTake;
 		};
+		F01600000000000000000020 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9EEED33DB776E766447265B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F0160000000000000000001E;
+			remoteInfo = FullTakeActivity;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		F0160000000000000000002A /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F01600000000000000000014 /* FullTakeActivity.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		1794AE9F94F7711EBD3B238C /* FullTakeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FullTakeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -58,6 +90,12 @@
 		BE45B9635E2511933564E792 /* FullTakeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullTakeApp.swift; sourceTree = "<group>"; };
 		C081B8D133BDE499D11A1D55 /* CatArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatArt.swift; sourceTree = "<group>"; };
 		E37462A2C585212EDBB033BF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F01600000000000000000001 /* FollowUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowUpView.swift; sourceTree = "<group>"; };
+		F01600000000000000000002 /* MealActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealActivity.swift; sourceTree = "<group>"; };
+		F01600000000000000000003 /* MealActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealActivityWidget.swift; sourceTree = "<group>"; };
+		F01600000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F01600000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F01600000000000000000006 /* FullTakeActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FullTakeActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -65,6 +103,7 @@
 			isa = PBXGroup;
 			children = (
 				1EA85F907A0B4918C9F6EBF1 /* FullTake */,
+				F01600000000000000000007 /* FullTakeActivity */,
 				742FC3C32A20355923F15F05 /* FullTakeTests */,
 				D3CD9C11765113EF1B5B72AB /* FullTakeUITests */,
 				AA9A5FC7AF7B82ECA61BA693 /* Products */,
@@ -77,9 +116,12 @@
 				E37462A2C585212EDBB033BF /* Assets.xcassets */,
 				A7154B39C8B602650CA2F289 /* Camera.swift */,
 				C081B8D133BDE499D11A1D55 /* CatArt.swift */,
+				F01600000000000000000001 /* FollowUpView.swift */,
 				BE45B9635E2511933564E792 /* FullTakeApp.swift */,
+				F01600000000000000000004 /* Info.plist */,
 				B671BEE15DC9EBC22980A8DA /* HistoryView.swift */,
 				59C0B638CA20583E1AC5C558 /* Meal.swift */,
+				F01600000000000000000002 /* MealActivity.swift */,
 				68BC9A90D79B7D632D11C79D /* MealDetailView.swift */,
 				9434821C505761C7FB75102D /* MealPhoto.swift */,
 				A1251C85F58A79F78CB5D848 /* MealStore.swift */,
@@ -102,6 +144,7 @@
 			isa = PBXGroup;
 			children = (
 				460711DD85CC5AC3140D9E62 /* FullTake.app */,
+				F01600000000000000000006 /* FullTakeActivity.appex */,
 				1794AE9F94F7711EBD3B238C /* FullTakeTests.xctest */,
 				4A126851B886F4A5FA77CE9E /* FullTakeUITests.xctest */,
 			);
@@ -114,6 +157,15 @@
 				57681F83D4AB8858CCA4EDCF /* FullTakeUITests.swift */,
 			);
 			path = FullTakeUITests;
+			sourceTree = "<group>";
+		};
+		F01600000000000000000007 /* FullTakeActivity */ = {
+			isa = PBXGroup;
+			children = (
+				F01600000000000000000003 /* MealActivityWidget.swift */,
+				F01600000000000000000005 /* Info.plist */,
+			);
+			path = FullTakeActivity;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -143,10 +195,12 @@
 			buildPhases = (
 				4E80E79A59AC7B350F558547 /* Sources */,
 				E671CBC04313D68383D829F0 /* Resources */,
+				F0160000000000000000002A /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				F0160000000000000000001F /* PBXTargetDependency */,
 			);
 			name = FullTake;
 			packageProductDependencies = (
@@ -172,6 +226,20 @@
 			productName = FullTakeTests;
 			productReference = 1794AE9F94F7711EBD3B238C /* FullTakeTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		F0160000000000000000001E /* FullTakeActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F01600000000000000000034 /* Build configuration list for PBXNativeTarget FullTakeActivity */;
+			buildPhases = (
+				F01600000000000000000028 /* Sources */,
+				F01600000000000000000029 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = FullTakeActivity;
+			productName = FullTakeActivity;
+			productReference = F01600000000000000000006 /* FullTakeActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -202,6 +270,7 @@
 			projectRoot = "";
 			targets = (
 				B48F60B9BFB7D85DED549317 /* FullTake */,
+				F0160000000000000000001E /* FullTakeActivity */,
 				CEA4163D2433450BB6C61B8A /* FullTakeTests */,
 				2E0E841BD47BF5C8A59C1B9B /* FullTakeUITests */,
 			);
@@ -217,6 +286,12 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F01600000000000000000029 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (F01600000000000000000013 /* Assets.xcassets in Resources */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -226,9 +301,11 @@
 			files = (
 				F3F69401859C92D745D22F99 /* Camera.swift in Sources */,
 				E506CE1EBC1A20532B429188 /* CatArt.swift in Sources */,
+				F0160000000000000000000A /* FollowUpView.swift in Sources */,
 				DF0DCCEF6241BFA1DFF83364 /* FullTakeApp.swift in Sources */,
 				84ED55D683B04EEE595D2C5D /* HistoryView.swift in Sources */,
 				85F9B72A7238FA0512B1C137 /* Meal.swift in Sources */,
+				F0160000000000000000000B /* MealActivity.swift in Sources */,
 				3A1C34D7943B8320C5AE8EE5 /* MealDetailView.swift in Sources */,
 				27306193DA8F6987E8BD2390 /* MealPhoto.swift in Sources */,
 				BC5C40CF315643FCD0A16AEF /* MealStore.swift in Sources */,
@@ -254,6 +331,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F01600000000000000000028 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F0160000000000000000000C /* MealActivityWidget.swift in Sources */,
+				F0160000000000000000000D /* MealActivity.swift in Sources */,
+				F0160000000000000000000E /* CatArt.swift in Sources */,
+				F0160000000000000000000F /* Meal.swift in Sources */,
+				F01600000000000000000010 /* MealPhoto.swift in Sources */,
+				F01600000000000000000011 /* MealStore.swift in Sources */,
+				F01600000000000000000012 /* Palette.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -267,6 +358,11 @@
 			target = B48F60B9BFB7D85DED549317 /* FullTake */;
 			targetProxy = CE570A0FA62B89C8345B1B61 /* PBXContainerItemProxy */;
 		};
+		F0160000000000000000001F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F0160000000000000000001E /* FullTakeActivity */;
+			targetProxy = F01600000000000000000020 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -277,6 +373,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FullTake/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FullTake;
 				INFOPLIST_KEY_NSCameraUsageDescription = "FullTake 使用相机拍摄并在本机保存用餐照片。";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -316,6 +413,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FullTake/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FullTake;
 				INFOPLIST_KEY_NSCameraUsageDescription = "FullTake 使用相机拍摄并在本机保存用餐照片。";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -503,6 +601,46 @@
 			};
 			name = Release;
 		};
+		F01600000000000000000032 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FullTakeActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FullTake;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fulltake.app.mealactivity;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F01600000000000000000033 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FullTakeActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FullTake;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fulltake.app.mealactivity;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -538,6 +676,15 @@
 			buildConfigurations = (
 				DAE2D14FFAEB5E38FDE3F0E2 /* Debug */,
 				C77EB0CC631223F435BBEF97 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F01600000000000000000034 /* Build configuration list for PBXNativeTarget FullTakeActivity */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F01600000000000000000032 /* Debug */,
+				F01600000000000000000033 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

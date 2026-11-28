@@ -37,6 +37,17 @@ enum Fullness: String, CaseIterable, Codable, Identifiable {
 
     var id: Self { self }
 
+    func adjacent(_ direction: Direction) -> Self {
+        let states = Self.allCases
+        guard let index = states.firstIndex(of: self) else { return self }
+        return states[(index + direction.rawValue + states.count) % states.count]
+    }
+
+    enum Direction: Int, Codable {
+        case previous = -1
+        case next = 1
+    }
+
     var title: String {
         switch self {
         case .stillHungry: "还饿"

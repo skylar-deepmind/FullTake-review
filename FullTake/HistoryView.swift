@@ -3,25 +3,38 @@ import SwiftUI
 struct HistoryView: View {
     let store: MealStore
 
+    @State private var path: [Route] = []
     @State private var showsCamera = false
     @State private var saveFailed = false
     @State private var unsavedPhoto: CapturedPhoto?
+
+    private enum Route: Hashable {
+        case followUp(Meal.ID)
+        case detail(Meal.ID)
+
+        var id: Meal.ID {
+            switch self {
+            case let .followUp(id), let .detail(id): id
+            }
+        }
+    }
 
     private var showsEmptyDiary: Bool {
         store.meals.isEmpty && !store.loadFailed
     }
 
     private var backgroundColor: Color {
-        showsEmptyDiary ? Palette.emptyDiaryCanvas : Palette.canvas
+        showsEmptyDiary ? Palette.emptyDiaryCanvas : Palette.journalCanvas
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             VStack(alignment: .leading, spacing: 0) {
                 if showsEmptyDiary {
                     EmptyDiaryView()
                 } else {
-                    historyHeader
+                    DiaryCat()
+                        .padding(.bottom, 24)
                     if store.loadFailed {
                         ContentUnavailableView {
                             Label("无法读取记录", systemImage: "exclamationmark.circle")
@@ -38,11 +51,19 @@ struct HistoryView: View {
             .background(backgroundColor.ignoresSafeArea())
             .safeAreaInset(edge: .bottom, spacing: 0) { cameraBar }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Meal.ID.self) { id in
-                if let meal = store.meals.first(where: { $0.id == id }) {
-                    MealDetailView(store: store, meal: meal)
+            .navigationDestination(for: Route.self) { route in
+                if let meal = store.meals.first(where: { $0.id == route.id }) {
+                    switch route {
+                    case .followUp:
+                        FollowUpView(store: store, meal: meal) {
+                            path.append(.detail(meal.id))
+                        }
+                    case .detail:
+                        MealDetailView(store: store, meal: meal)
+                    }
                 }
             }
+            .onOpenURL(perform: openMeal)
             .fullScreenCover(isPresented: $showsCamera, onDismiss: {
                 saveFailed = unsavedPhoto != nil
             }) {
@@ -62,79 +83,121 @@ struct HistoryView: View {
         }
     }
 
-    private var historyHeader: some View {
-        Text("FullTake")
-            .font(.system(.largeTitle, design: .serif, weight: .bold))
-            .foregroundStyle(Palette.ink)
-            .accessibilityAddTraits(.isHeader)
-            .padding(.horizontal, 22)
-            .padding(.top, 12)
-            .padding(.bottom, 20)
-    }
-
     private var history: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 10) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(store.meals.enumerated()), id: \.element.id) { index, meal in
                         if index == 0 || store.meals[index - 1].dateLabel != meal.dateLabel {
-                            Text(meal.dateLabel)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Palette.muted)
-                                .accessibilityAddTraits(.isHeader)
-                                .padding(.top, index == 0 ? 0 : 10)
+                            dateHeading(meal, continuesTimeline: index != 0)
                         }
-                        NavigationLink(value: meal.id) {
-                            MealRow(meal: meal, url: store.photoURL(for: meal))
+                        NavigationLink(value: route(for: meal)) {
+                            TimelineMealRow(
+                                meal: meal, url: store.photoURL(for: meal),
+                                photoLeading: index.isMultiple(of: 2),
+                                isFirst: index == 0, isLast: index == store.meals.count - 1
+                            )
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
                         .id(meal.id)
                     }
                 }
-                .padding(.horizontal, 22)
+                .padding(.horizontal, 24)
                 .padding(.bottom, 14)
             }
             .onChange(of: store.meals.last?.id, initial: true) { _, newest in
                 if let newest { proxy.scrollTo(newest, anchor: .bottom) }
             }
         }
+        .accessibilityIdentifier("meal-timeline")
+    }
+
+    private func dateHeading(_ meal: Meal, continuesTimeline: Bool) -> some View {
+        let title = relativeDate(for: meal)
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title ?? meal.dateLabel)
+                .font(.title3.bold())
+                .foregroundStyle(Palette.journalInk)
+            if title != nil {
+                Text(meal.capturedAt.formatted(Date.VerbatimFormatStyle(
+                    format: "\(month: .defaultDigits)月\(day: .defaultDigits)日",
+                    locale: Locale(identifier: "zh_CN"),
+                    timeZone: meal.captureTimeZone,
+                    calendar: Calendar(identifier: .gregorian)
+                )))
+                .font(.footnote)
+                .foregroundStyle(Palette.journalMuted)
+            }
+        }
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            if continuesTimeline {
+                Rectangle().fill(Palette.journalLine).frame(width: 2.5)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func relativeDate(for meal: Meal) -> String? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = meal.captureTimeZone
+        if calendar.isDateInToday(meal.capturedAt) { return "今天" }
+        if calendar.isDateInYesterday(meal.capturedAt) { return "昨天" }
+        return nil
     }
 
     private var cameraBar: some View {
-        VStack(spacing: 0) {
-            Button {
-                showsCamera = true
-            } label: {
-                Label(
-                    showsEmptyDiary ? "记一餐" : "拍一餐",
-                    systemImage: showsEmptyDiary ? "camera" : "camera.fill"
-                )
+        Button {
+            showsCamera = true
+        } label: {
+            Label("记一餐", systemImage: "camera")
                 .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .frame(minHeight: showsEmptyDiary ? 58 : nil)
-            }
-            .buttonStyle(showsEmptyDiary
-                ? PrimaryButtonStyle(fill: Palette.emptyDiaryButton, cornerRadius: 29)
-                : PrimaryButtonStyle())
-            .accessibilityIdentifier("record-meal")
-            .disabled(store.loadFailed)
+                .frame(maxWidth: .infinity, minHeight: 58)
         }
-        .padding(.horizontal, showsEmptyDiary ? 24 : 22)
+        .buttonStyle(PrimaryButtonStyle(fill: Palette.emptyDiaryButton, cornerRadius: 29))
+        .accessibilityIdentifier("record-meal")
+        .disabled(store.loadFailed)
+        .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 4)
         .background(backgroundColor.ignoresSafeArea(edges: .bottom))
     }
 
+    private func route(for meal: Meal) -> Route {
+        meal.fullness == nil ? .followUp(meal.id) : .detail(meal.id)
+    }
+
+    private func openMeal(_ url: URL) {
+        guard url.scheme == "fulltake", url.host == "meal",
+              let id = UUID(uuidString: url.lastPathComponent),
+              let meal = store.meals.first(where: { $0.id == id }) else { return }
+        path = [route(for: meal)]
+    }
+
     private func save(_ photo: CapturedPhoto) {
         do {
-            try store.add(photo)
+            let meal = try store.add(photo)
             unsavedPhoto = nil
+            MealActivityCoordinator.start(meal, in: store)
         } catch {
             unsavedPhoto = photo
             if !showsCamera { saveFailed = true }
         }
+    }
+}
+
+private struct DiaryCat: View {
+    var body: some View {
+        Image(decorative: "EmptyDiaryCat")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 103)
+            .padding(.leading, 23)
+            .padding(.top, 5)
     }
 }
 
@@ -150,13 +213,7 @@ private struct EmptyDiaryView: View {
                     .scaledToFit()
                     .frame(width: plateWidth)
                     .position(x: size.width / 2, y: size.height * 0.44)
-
-                Image(decorative: "EmptyDiaryCat")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 103)
-                    .padding(.leading, 23)
-                    .padding(.top, 5)
+                DiaryCat()
             }
         }
         .accessibilityElement(children: .ignore)
@@ -166,52 +223,116 @@ private struct EmptyDiaryView: View {
     }
 }
 
-private struct MealRow: View {
+private struct TimelineMealRow: View {
     let meal: Meal
     let url: URL
-
-    @ScaledMetric(relativeTo: .body) private var thumbnailWidth = 88
+    let photoLeading: Bool
+    let isFirst: Bool
+    let isLast: Bool
 
     var body: some View {
-        HStack(spacing: 13) {
-            MealPhotoView(url: url, maxPixels: 440)
-                .frame(width: min(thumbnailWidth, 104), height: 72)
-                .clipShape(.rect(cornerRadius: 12))
-
-            VStack(alignment: .leading, spacing: 7) {
-                Label(meal.kind.title, systemImage: meal.kind.symbol)
-                    .font(.headline)
-                    .foregroundStyle(Palette.ink)
-                Text(meal.timeLabel)
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(Palette.muted)
+        HStack(spacing: 28) {
+            if photoLeading {
+                photo
+                summary
+            } else {
+                summary
+                photo
             }
-            Spacer(minLength: 0)
-            VStack(spacing: 1) {
-                if let fullness = meal.fullness {
-                    CatArt(fullness: fullness)
-                        .frame(width: 45, height: 33)
+        }
+        .frame(minHeight: 146)
+        .padding(.vertical, 5)
+        .background {
+            TimelineStroke(photoLeading: photoLeading, isFirst: isFirst, isLast: isLast)
+                .stroke(Palette.journalLine, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .overlay {
+                    Circle()
+                        .fill(Palette.journalInk)
+                        .frame(width: 8, height: 8)
+                        .padding(3)
+                        .background(Palette.journalCanvas, in: Circle())
+                        .offset(x: photoLeading ? 12 : -12)
                 }
-                Text(meal.fullness?.title ?? "待补记")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Palette.accent)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 6)
-            .background(Palette.blush, in: .rect(cornerRadius: 11))
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Palette.muted)
                 .accessibilityHidden(true)
         }
-        .padding(9)
-        .padding(.trailing, 4)
-        .background(Palette.surface, in: .rect(cornerRadius: 18))
-        .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(Palette.line) }
-        .contentShape(.rect(cornerRadius: 18))
-        .accessibilityElement(children: .combine)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(meal.dateLabel)，\(meal.timeLabel)，\(meal.kind.title)，\(meal.fullness?.title ?? "待补记")")
+    }
+
+    private var photo: some View {
+        MealPhotoView(url: url, maxPixels: 590)
+            .aspectRatio(1.35, contentMode: .fit)
+            .clipShape(.ellipse)
+            .overlay { Ellipse().strokeBorder(Palette.journalLine.opacity(0.22), lineWidth: 1) }
+            .frame(maxWidth: .infinity)
+    }
+
+    private var summary: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 5) {
+                words
+                if let fullness = meal.fullness {
+                    CatArt(fullness: fullness).frame(width: 50, height: 48)
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                words
+                if let fullness = meal.fullness {
+                    CatArt(fullness: fullness).frame(width: 50, height: 48)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(meal.timeLabel)
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(Palette.journalMuted)
+            if let fullness = meal.fullness {
+                Text(fullness.title)
+                    .font(.headline)
+                    .foregroundStyle(Palette.journalInk)
+            } else {
+                Text("饭后补记")
+                    .font(.footnote.bold())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(Palette.emptyDiaryButton, in: Capsule())
+            }
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+}
+
+private struct TimelineStroke: Shape {
+    let photoLeading: Bool
+    let isFirst: Bool
+    let isLast: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let center = rect.midX
+        let bend = center + (photoLeading ? 12 : -12)
+        let top = isFirst ? 10.0 : rect.minY
+        let bottom = isLast ? rect.maxY - 10 : rect.maxY
+
+        return Path { path in
+            path.move(to: CGPoint(x: center, y: top))
+            path.addCurve(
+                to: CGPoint(x: bend, y: rect.midY),
+                control1: CGPoint(x: center, y: rect.midY * 0.44),
+                control2: CGPoint(x: bend, y: rect.midY * 0.64)
+            )
+            path.addCurve(
+                to: CGPoint(x: center, y: bottom),
+                control1: CGPoint(x: bend, y: rect.midY + rect.height * 0.17),
+                control2: CGPoint(x: center, y: rect.midY + rect.height * 0.31)
+            )
+        }
     }
 }
 

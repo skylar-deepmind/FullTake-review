@@ -190,6 +190,7 @@ struct MealDetailView: View {
         guard let fullness else { return }
         do {
             try store.update(meal.id, fullness: fullness, kind: kind)
+            Task { await MealActivityCoordinator.end(for: meal.id) }
         } catch {
             errorMessage = "无法保存用餐记录，请重试。"
         }
@@ -198,6 +199,7 @@ struct MealDetailView: View {
     private func delete() {
         do {
             try store.delete(meal.id)
+            Task { await MealActivityCoordinator.end(for: meal.id) }
             dismiss()
         } catch {
             errorMessage = "无法删除用餐记录，请重试。"

@@ -92,6 +92,7 @@
 - 2026-11-28 核对 Figma 工作页和归档页的图层、工作页截图、旧批注删除状态，以及详情右上分享打开面板和关闭返回的原型连线。此次为 Figma 和任务记录变更，未运行应用测试。
 - 应用户要求，将原逐餐回顾、按天拼图及六个单餐详情恢复至[当前方案 · 回顾](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=153-213)。核对两个原型起点、12 个餐照入口、6 个返回动作及原画面。独立日历回看仍在归档页。
 - 已在 Figma 将柿釉方盘首页接入回顾。右上「回顾」进入原版逐餐视图，逐餐和拼图页的「日记」返回首页，拼图保留独立原型入口。首页使用实装的睡猫和方盘素材。已核对图片、各入口的导航目标和三页截图。对照图在本地 `DerivedData/Verification/T-013-Review/Home-and-Review.png`。[首页回顾原型](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs?page-id=153%3A213&node-id=157-1091&starting-point-node-id=157%3A1091)
+- 按三条新批注更新工作稿。首页右上采用手绘叠放卡片作为入口，逐餐和拼图移除「回顾」标题与「日记」按钮，日期组上移。双指捏合和展开仍作为手势标注，拼图可从其原型起点查看。已核对 8 个回顾画面、12 条餐照连线与首页入口，截图在本地 `DerivedData/Verification/T-013-Review/Annotations/`。
 
 ## T-014 比较空日记页眉的三个方案
 

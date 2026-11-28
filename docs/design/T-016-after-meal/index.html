@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FullTake · 饭后补记原型</title>
+  <link rel="stylesheet" href="./prototype.css">
+  <script type="module" src="./prototype.js"></script>
+</head>
+<body>
+  <main class="workbench">
+    <aside class="controls" aria-label="原型控制">
+      <header>
+        <div class="wordmark">FullTake<span></span></div>
+        <h1>饭后补记</h1>
+      </header>
+      <div class="variants" role="group" aria-label="设计方案">
+        <button type="button" data-variant="a" aria-pressed="true"><span>A</span>日记卡片</button>
+        <button type="button" data-variant="b" aria-pressed="false"><span>B</span>单餐详情</button>
+        <button type="button" data-variant="c" aria-pressed="false"><span>C</span>待补记列表</button>
+      </div>
+      <div class="scenarios" role="group" aria-label="体验入口">
+        <button type="button" data-action="reset">从拍照开始</button>
+        <button type="button" data-action="demo-island">试灵动岛</button>
+        <button type="button" data-action="demo-app">试应用内</button>
+      </div>
+      <p id="instruction" class="instruction"></p>
+      <footer class="dimensions">iPhone 15 Pro Max <span>430 × 932 pt · <output id="zoom"></output></span></footer>
+    </aside>
+    <div id="stage" class="stage">
+      <div class="device">
+        <div id="screen" class="screen" data-view="diary" data-variant="a">
+          <div id="surface" class="surface"></div>
+          <div class="status" aria-hidden="true">
+            <span id="time">12:18</span>
+            <svg viewBox="0 0 88 20" width="88" height="20"><path fill="currentColor" d="M0 13h3v4H0zm5-3h3v7H5zm5-3h3v10h-3zm5-3h3v13h-3z"/><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" d="M25 8q8-7 16 0m-13 4q5-4 10 0m-7 3q2-2 4 0"/><circle cx="33" cy="17" r="1" fill="currentColor"/><rect x="49" y="4" width="28" height="13" rx="4" fill="none" stroke="currentColor" opacity=".58"/><rect x="51" y="6" width="24" height="9" rx="2" fill="currentColor"/><path d="M79 8v5q4-2.5 0-5" fill="currentColor"/></svg>
+          </div>
+          <div id="island" class="island" data-mode="idle"></div>
+          <button type="button" class="home-gesture" data-action="home" aria-label="退出应用，回到手机桌面"><span></span></button>
+          <div id="notice" class="sr-only" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

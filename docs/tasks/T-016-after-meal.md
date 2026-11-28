@@ -1,0 +1,28 @@
+# T-016 灵动岛与应用内饭后补记
+
+2026-11-28 交付浏览器原型和 Figma 设计，供试用和比较。
+
+## 体验入口
+
+- [本地原型](http://127.0.0.1:4176/)在 Codex 右侧打开。画面按 iPhone 15 Pro Max 的 430 × 932 pt 搭建，根据面板空间等比缩放。
+- [Figma 可编辑设计稿](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=192-1118)位于「当前方案 · 日记与补记」。[从饭前拍照开始的 Figma 主流程](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs?page-id=5%3A279&node-id=192-1125&starting-point-node-id=192%3A1125)。
+- 需要重新启动本地预览时，在仓库根目录运行 `python3 -m http.server 4176 --bind 127.0.0.1 --directory docs/design/T-016-after-meal`。
+
+| 方案 | 灵动岛 | 应用内 |
+| --- | --- | --- |
+| A · 日记卡片 | 三只橘猫卡片，选好后确认 | 点日记餐卡打开底部补记面板 |
+| B · 单餐详情 | 横向分段选择，选好后确认 | 单餐详情直接显示饱腹感和餐别 |
+| C · 待补记列表 | 先选状态，再在独立回执式画面确认或重选 | 从待补记筛选进入纵向补记面板 |
+
+## 两条路径
+
+- 饭前按快门保存示例餐照，返回手机桌面时显示「待补记」。长按展开，选择「还饿」「刚刚好」或「很撑」，确认后先显示「已补记」，再收起活动。重新打开 FullTake 后，同一餐显示已选状态。
+- 直接回 FullTake 后点该餐，可以手动补记和校正餐别。保存后，同一餐变为已补记，再回桌面时活动已经结束。
+- 原型假设拍照保存后即为该餐准备活动，离开应用即显示，无用餐倒计时。浏览器以示例餐照模拟快门，使用页内状态演示。iOS 17+ 实装应在前台保存成功时启动 Live Activity，展开交互用 App Intents，保存成功后提交最终状态并结束活动。系统对灵动岛退出时序和动画的实际表现需要真机验证。[Apple 实时活动文档](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities)
+
+## 验证
+
+- 浏览器验证了真实指针长按、键盘展开、轻点回到应用、选前确认禁用、选中后确认、成功状态和收起、回到日记保持同一餐的结果，以及应用内改餐别、退出保留待补记和 C 版确认前重选。
+- 用窄视口核对三个方案的画面和完整机身显示，并确认 Codex 右侧浏览器已打开原型。浏览器截图存于本地 `DerivedData/Verification/T-016/` 的 `A-Island-Side.png`、`B-Detail.png` 和 `C-Sheet.png`。
+- Figma 核对了三版全稿截图、三档橘猫组件和原型画板尺寸，以及 A 版的进入、长按、确认、自动收起和返回日记连线。全稿截图存于同一目录的 `Figma-After-Meal.png`。
+- 本次为设计原型。真机 ActivityKit 行为和应用测试尚未验证。

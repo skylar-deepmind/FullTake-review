@@ -78,3 +78,9 @@
 
 - 新增[构建与运行](run.md)，在项目指引和实施提示词中加入入口，记录 Xcode 调试、命令行测试、无签名 Release 构建和真机验收步骤。
 - 核对 7 份 Markdown 文件的本地链接、共享 scheme、工程配置和暂存差异，均通过。
+
+## T-012 按 Figma 注释更新饱腹感和应用图标
+
+- 已完成。饱腹感显示为「还饿」「刚刚好」「很撑」，存储值沿用原有三档。略收「刚刚好」橘猫的腹线，共用插画覆盖补记、回顾和分享图。应用图标采用浅杏底的笑脸橘猫头像。[Figma 注释](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=13-1138)
+- 2026-11-28，iPhone 16 Pro（iOS 18.6）和 iPhone 17 Pro（iOS 26.3.1）各通过 6 项测试。核对了三档数量及文案、保存和重开、系统分享，以及两台模拟器上饱腹感选项的实际显示。通用 iPhone 无签名 Release 构建通过，构建产物包含新版应用图标。未进行真机验证。
+- 本地 `DerivedData/Verification/T-012/` 保存两份 `.xcresult` 测试结果和 `DeviceRelease.log`。`Previews/` 包含补记页截图和三版图标对照，实际采用最左版。

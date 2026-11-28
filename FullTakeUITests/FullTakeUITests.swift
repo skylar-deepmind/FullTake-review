@@ -19,22 +19,23 @@ final class FullTakeUITests: XCTestCase {
         breakfast.tap()
         XCTAssertTrue(app.buttons["kind-breakfast"].isSelected)
         XCTAssertFalse(app.buttons["save-meal"].isEnabled)
-        XCTAssertTrue(app.buttons["fullness-stillHungry"].exists)
-        XCTAssertTrue(app.buttons["fullness-justRight"].exists)
-        XCTAssertTrue(app.buttons["fullness-tooFull"].exists)
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "fullness-")).count, 3)
+        XCTAssertEqual(app.buttons["fullness-stillHungry"].label, "还饿")
+        XCTAssertEqual(app.buttons["fullness-justRight"].label, "刚刚好")
+        XCTAssertEqual(app.buttons["fullness-tooFull"].label, "很撑")
         screenshot("02-待补记")
 
         app.buttons["fullness-stillHungry"].tap()
         app.buttons["kind-dinner"].tap()
         app.buttons["save-meal"].tap()
-        XCTAssertTrue(app.navigationBars["还没饱"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["还饿"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["kind-dinner"].isSelected)
 
         app.buttons["fullness-tooFull"].tap()
         app.buttons["save-meal"].tap()
-        XCTAssertTrue(app.navigationBars["吃撑了"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["很撑"].waitForExistence(timeout: 5))
         screenshot("03-已补记")
-        app.navigationBars["吃撑了"].buttons.firstMatch.tap()
+        app.navigationBars["很撑"].buttons.firstMatch.tap()
 
         lunch.tap()
         app.buttons["delete-meal"].tap()
@@ -47,7 +48,7 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertFalse(row(app, "breakfast").exists)
         XCTAssertFalse(row(app, "lunch").exists)
         let edited = app.descendants(matching: .any).matching(identifier: "meal-2026.11.28-dinner")
-            .matching(NSPredicate(format: "label CONTAINS %@", "吃撑了")).firstMatch
+            .matching(NSPredicate(format: "label CONTAINS %@", "很撑")).firstMatch
         XCTAssertTrue(edited.waitForExistence(timeout: 5))
         edited.tap()
         XCTAssertTrue(app.buttons["kind-dinner"].isSelected)

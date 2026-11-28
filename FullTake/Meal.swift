@@ -39,9 +39,9 @@ enum Fullness: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .stillHungry: "还没饱"
+        case .stillHungry: "还饿"
         case .justRight: "刚刚好"
-        case .tooFull: "吃撑了"
+        case .tooFull: "很撑"
         }
     }
 }

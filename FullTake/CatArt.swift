@@ -68,12 +68,12 @@ private struct CatDrawing {
             p.addCurve(to: CGPoint(x: 121, y: 87), control1: CGPoint(x: 89, y: 51), control2: CGPoint(x: 113, y: 63))
             p.addQuadCurve(to: CGPoint(x: 139, y: 73), control: CGPoint(x: 142, y: 90))
             p.addQuadCurve(to: CGPoint(x: 149, y: 72), control: CGPoint(x: 143, y: 66))
-            p.addQuadCurve(to: CGPoint(x: 119, y: 105), control: CGPoint(x: 159, y: 99))
-            p.addQuadCurve(to: CGPoint(x: 35, y: 100), control: CGPoint(x: 80, y: 114))
+            p.addQuadCurve(to: CGPoint(x: 119, y: 102), control: CGPoint(x: 159, y: 97))
+            p.addQuadCurve(to: CGPoint(x: 35, y: 100), control: CGPoint(x: 80, y: 105))
             p.addQuadCurve(to: CGPoint(x: 63, y: 68), control: CGPoint(x: 29, y: 81))
             p.closeSubpath()
         }
-        ellipse(cream, 61, 82, 49, 22)
+        ellipse(cream, 61, 82, 44, 17)
         head(x: 25, y: 24, face: .justRight)
         shape(cream) { p in
             p.move(to: CGPoint(x: 39, y: 91))

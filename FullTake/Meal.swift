@@ -1,0 +1,89 @@
+import Foundation
+
+enum MealKind: String, CaseIterable, Codable, Identifiable {
+    case breakfast, lunch, dinner
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .breakfast: "早餐"
+        case .lunch: "午餐"
+        case .dinner: "晚餐"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .breakfast: "sunrise.fill"
+        case .lunch: "sun.max.fill"
+        case .dinner: "moon.stars.fill"
+        }
+    }
+
+    static func suggested(at date: Date, in timeZone: TimeZone) -> Self {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        switch calendar.component(.hour, from: date) {
+        case 5..<11: return .breakfast
+        case 11..<16: return .lunch
+        default: return .dinner
+        }
+    }
+}
+
+enum Fullness: String, CaseIterable, Codable, Identifiable {
+    case stillHungry, justRight, tooFull
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .stillHungry: "还没饱"
+        case .justRight: "刚刚好"
+        case .tooFull: "吃撑了"
+        }
+    }
+}
+
+struct Meal: Codable, Equatable, Identifiable {
+    let id: UUID
+    let capturedAt: Date
+    let captureTimeZone: TimeZone
+    var kind: MealKind
+    var fullness: Fullness?
+
+    init(id: UUID = UUID(), capturedAt: Date, captureTimeZone: TimeZone) {
+        self.id = id
+        self.capturedAt = capturedAt
+        self.captureTimeZone = captureTimeZone
+        kind = .suggested(at: capturedAt, in: captureTimeZone)
+    }
+
+    var dateLabel: String {
+        formatted("\(year: .defaultDigits)年\(month: .defaultDigits)月\(day: .defaultDigits)日")
+    }
+
+    var timeLabel: String {
+        formatted("\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits)")
+    }
+
+    var shareDateLabel: String {
+        formatted("\(year: .defaultDigits).\(month: .twoDigits).\(day: .twoDigits)")
+    }
+
+    private func formatted(_ format: Date.FormatString) -> String {
+        capturedAt.formatted(Date.VerbatimFormatStyle(
+            format: format,
+            locale: Locale(identifier: "en_US_POSIX"),
+            timeZone: captureTimeZone,
+            calendar: Calendar(identifier: .gregorian)
+        ))
+    }
+}
+
+struct CapturedPhoto {
+    let jpeg: Data
+    let date: Date
+    let timeZone: TimeZone
+}

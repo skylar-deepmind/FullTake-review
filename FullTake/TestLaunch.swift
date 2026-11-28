@@ -1,0 +1,57 @@
+#if DEBUG
+import UIKit
+
+@MainActor
+enum TestLaunch {
+    static func makeStore(arguments: [String] = ProcessInfo.processInfo.arguments) -> MealStore? {
+        guard let index = arguments.firstIndex(of: "--ui-test-store"),
+              arguments.indices.contains(index + 1),
+              let id = UUID(uuidString: arguments[index + 1]) else { return nil }
+        let root = URL.temporaryDirectory.appending(path: "UITest-\(id.uuidString)", directoryHint: .isDirectory)
+        let marker = root.appending(path: ".seeded")
+        let store = MealStore(root: root)
+        if arguments.contains("--ui-test-seed"), !FileManager.default.fileExists(atPath: marker.path) {
+            seed(store)
+            try? Data().write(to: marker)
+        }
+        return store
+    }
+
+    private static func seed(_ store: MealStore) {
+        let timeZone = TimeZone(identifier: "Asia/Shanghai")!
+        let dates = ["2026-11-28T13:50:00Z", "2026-11-27T23:35:00Z", "2026-11-28T04:15:00Z"]
+        for (index, value) in dates.enumerated() {
+            guard let date = ISO8601DateFormatter().date(from: value),
+                  let jpeg = fixtureImage(index: index).jpegData(compressionQuality: 0.94),
+                  let meal = try? store.add(CapturedPhoto(jpeg: jpeg, date: date, timeZone: timeZone)) else {
+                continue
+            }
+            if index == 2 { try? store.update(meal.id, fullness: .justRight, kind: .lunch) }
+        }
+    }
+
+    private static func fixtureImage(index: Int) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 500, height: 360)).image { context in
+            let background: [UInt32] = [0xD1A186, 0xDFBF97, 0xABAE8C]
+            UIColor(rgb: background[index]).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 500, height: 360))
+            let plate = CGRect(x: 107, y: 25, width: 290, height: 294)
+            UIColor(rgb: 0xFDF4DE).setFill()
+            UIBezierPath(ovalIn: plate).fill()
+            UIColor(rgb: 0xE1D0B1).setStroke()
+            let rim = UIBezierPath(ovalIn: plate.insetBy(dx: 14, dy: 14))
+            rim.lineWidth = 2
+            rim.stroke()
+            let food: [UInt32] = [0xAA4F26, 0xD58B3C, 0x627745]
+            for piece in 0..<21 {
+                let column = piece % 5
+                let row = piece / 5
+                let x = 166 + column * 37 + row * 5
+                let y = 83 + row * 35 + column * 4
+                UIColor(rgb: food[(piece + index) % food.count]).setFill()
+                UIBezierPath(ovalIn: CGRect(x: x, y: y, width: 39, height: 35)).fill()
+            }
+        }
+    }
+}
+#endif

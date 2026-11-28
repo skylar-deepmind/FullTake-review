@@ -1,0 +1,548 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1C992D20015CBFF0E4E56D80 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E37462A2C585212EDBB033BF /* Assets.xcassets */; };
+		27306193DA8F6987E8BD2390 /* MealPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9434821C505761C7FB75102D /* MealPhoto.swift */; };
+		3A1C34D7943B8320C5AE8EE5 /* MealDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68BC9A90D79B7D632D11C79D /* MealDetailView.swift */; };
+		5E68F0C920FB001C6EE9737E /* ShareImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6688F8562E8058ED60D5F042 /* ShareImage.swift */; };
+		674CA5BC0B75A52FB2ED1FA3 /* TestLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9421DAEB918FA197801B5C52 /* TestLaunch.swift */; };
+		84ED55D683B04EEE595D2C5D /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B671BEE15DC9EBC22980A8DA /* HistoryView.swift */; };
+		85F9B72A7238FA0512B1C137 /* Meal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59C0B638CA20583E1AC5C558 /* Meal.swift */; };
+		8DAFD9BDF8302DE6EE8C49CB /* FullTakeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57681F83D4AB8858CCA4EDCF /* FullTakeUITests.swift */; };
+		BC5C40CF315643FCD0A16AEF /* MealStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1251C85F58A79F78CB5D848 /* MealStore.swift */; };
+		BE7112C5804B70311F5C8E4B /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8780AF4C32E65150F36FA234 /* Palette.swift */; };
+		CAE62021FC3E3288A899B0CD /* MealTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 896D365B01FC02462B526612 /* MealTests.swift */; };
+		DF0DCCEF6241BFA1DFF83364 /* FullTakeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE45B9635E2511933564E792 /* FullTakeApp.swift */; };
+		E506CE1EBC1A20532B429188 /* CatArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = C081B8D133BDE499D11A1D55 /* CatArt.swift */; };
+		F3F69401859C92D745D22F99 /* Camera.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7154B39C8B602650CA2F289 /* Camera.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CE570A0FA62B89C8345B1B61 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9EEED33DB776E766447265B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B48F60B9BFB7D85DED549317;
+			remoteInfo = FullTake;
+		};
+		E7F3DD675A3737F2FE5A518C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9EEED33DB776E766447265B2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B48F60B9BFB7D85DED549317;
+			remoteInfo = FullTake;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1794AE9F94F7711EBD3B238C /* FullTakeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FullTakeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		460711DD85CC5AC3140D9E62 /* FullTake.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FullTake.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4A126851B886F4A5FA77CE9E /* FullTakeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FullTakeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		57681F83D4AB8858CCA4EDCF /* FullTakeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullTakeUITests.swift; sourceTree = "<group>"; };
+		59C0B638CA20583E1AC5C558 /* Meal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meal.swift; sourceTree = "<group>"; };
+		6688F8562E8058ED60D5F042 /* ShareImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareImage.swift; sourceTree = "<group>"; };
+		68BC9A90D79B7D632D11C79D /* MealDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealDetailView.swift; sourceTree = "<group>"; };
+		8780AF4C32E65150F36FA234 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
+		896D365B01FC02462B526612 /* MealTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealTests.swift; sourceTree = "<group>"; };
+		9421DAEB918FA197801B5C52 /* TestLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestLaunch.swift; sourceTree = "<group>"; };
+		9434821C505761C7FB75102D /* MealPhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPhoto.swift; sourceTree = "<group>"; };
+		A1251C85F58A79F78CB5D848 /* MealStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealStore.swift; sourceTree = "<group>"; };
+		A7154B39C8B602650CA2F289 /* Camera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Camera.swift; sourceTree = "<group>"; };
+		B671BEE15DC9EBC22980A8DA /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		BE45B9635E2511933564E792 /* FullTakeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullTakeApp.swift; sourceTree = "<group>"; };
+		C081B8D133BDE499D11A1D55 /* CatArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatArt.swift; sourceTree = "<group>"; };
+		E37462A2C585212EDBB033BF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		071B5E55D7E88A48D2D2BA80 = {
+			isa = PBXGroup;
+			children = (
+				1EA85F907A0B4918C9F6EBF1 /* FullTake */,
+				742FC3C32A20355923F15F05 /* FullTakeTests */,
+				D3CD9C11765113EF1B5B72AB /* FullTakeUITests */,
+				AA9A5FC7AF7B82ECA61BA693 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1EA85F907A0B4918C9F6EBF1 /* FullTake */ = {
+			isa = PBXGroup;
+			children = (
+				E37462A2C585212EDBB033BF /* Assets.xcassets */,
+				A7154B39C8B602650CA2F289 /* Camera.swift */,
+				C081B8D133BDE499D11A1D55 /* CatArt.swift */,
+				BE45B9635E2511933564E792 /* FullTakeApp.swift */,
+				B671BEE15DC9EBC22980A8DA /* HistoryView.swift */,
+				59C0B638CA20583E1AC5C558 /* Meal.swift */,
+				68BC9A90D79B7D632D11C79D /* MealDetailView.swift */,
+				9434821C505761C7FB75102D /* MealPhoto.swift */,
+				A1251C85F58A79F78CB5D848 /* MealStore.swift */,
+				8780AF4C32E65150F36FA234 /* Palette.swift */,
+				6688F8562E8058ED60D5F042 /* ShareImage.swift */,
+				9421DAEB918FA197801B5C52 /* TestLaunch.swift */,
+			);
+			path = FullTake;
+			sourceTree = "<group>";
+		};
+		742FC3C32A20355923F15F05 /* FullTakeTests */ = {
+			isa = PBXGroup;
+			children = (
+				896D365B01FC02462B526612 /* MealTests.swift */,
+			);
+			path = FullTakeTests;
+			sourceTree = "<group>";
+		};
+		AA9A5FC7AF7B82ECA61BA693 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				460711DD85CC5AC3140D9E62 /* FullTake.app */,
+				1794AE9F94F7711EBD3B238C /* FullTakeTests.xctest */,
+				4A126851B886F4A5FA77CE9E /* FullTakeUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D3CD9C11765113EF1B5B72AB /* FullTakeUITests */ = {
+			isa = PBXGroup;
+			children = (
+				57681F83D4AB8858CCA4EDCF /* FullTakeUITests.swift */,
+			);
+			path = FullTakeUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2E0E841BD47BF5C8A59C1B9B /* FullTakeUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF154E13451D438A01E6776D /* Build configuration list for PBXNativeTarget "FullTakeUITests" */;
+			buildPhases = (
+				674B9C0DDCA009593ECC7074 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D9DA44CA424A96E10D16E795 /* PBXTargetDependency */,
+			);
+			name = FullTakeUITests;
+			packageProductDependencies = (
+			);
+			productName = FullTakeUITests;
+			productReference = 4A126851B886F4A5FA77CE9E /* FullTakeUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		B48F60B9BFB7D85DED549317 /* FullTake */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 44B9F4D6B5767050C2814CF6 /* Build configuration list for PBXNativeTarget "FullTake" */;
+			buildPhases = (
+				4E80E79A59AC7B350F558547 /* Sources */,
+				E671CBC04313D68383D829F0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FullTake;
+			packageProductDependencies = (
+			);
+			productName = FullTake;
+			productReference = 460711DD85CC5AC3140D9E62 /* FullTake.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CEA4163D2433450BB6C61B8A /* FullTakeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4ADC3AC0B9BBDFBBFE95F5CB /* Build configuration list for PBXNativeTarget "FullTakeTests" */;
+			buildPhases = (
+				DD5F789698B6CA38C984BA1C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0FC977CEE7F9B2F2CE854633 /* PBXTargetDependency */,
+			);
+			name = FullTakeTests;
+			packageProductDependencies = (
+			);
+			productName = FullTakeTests;
+			productReference = 1794AE9F94F7711EBD3B238C /* FullTakeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		9EEED33DB776E766447265B2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					2E0E841BD47BF5C8A59C1B9B = {
+						TestTargetID = B48F60B9BFB7D85DED549317;
+					};
+				};
+			};
+			buildConfigurationList = 731A150A29A62E2FAABE0569 /* Build configuration list for PBXProject "FullTake" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 071B5E55D7E88A48D2D2BA80;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AA9A5FC7AF7B82ECA61BA693 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B48F60B9BFB7D85DED549317 /* FullTake */,
+				CEA4163D2433450BB6C61B8A /* FullTakeTests */,
+				2E0E841BD47BF5C8A59C1B9B /* FullTakeUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E671CBC04313D68383D829F0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C992D20015CBFF0E4E56D80 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4E80E79A59AC7B350F558547 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F3F69401859C92D745D22F99 /* Camera.swift in Sources */,
+				E506CE1EBC1A20532B429188 /* CatArt.swift in Sources */,
+				DF0DCCEF6241BFA1DFF83364 /* FullTakeApp.swift in Sources */,
+				84ED55D683B04EEE595D2C5D /* HistoryView.swift in Sources */,
+				85F9B72A7238FA0512B1C137 /* Meal.swift in Sources */,
+				3A1C34D7943B8320C5AE8EE5 /* MealDetailView.swift in Sources */,
+				27306193DA8F6987E8BD2390 /* MealPhoto.swift in Sources */,
+				BC5C40CF315643FCD0A16AEF /* MealStore.swift in Sources */,
+				BE7112C5804B70311F5C8E4B /* Palette.swift in Sources */,
+				5E68F0C920FB001C6EE9737E /* ShareImage.swift in Sources */,
+				674CA5BC0B75A52FB2ED1FA3 /* TestLaunch.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		674B9C0DDCA009593ECC7074 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8DAFD9BDF8302DE6EE8C49CB /* FullTakeUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DD5F789698B6CA38C984BA1C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CAE62021FC3E3288A899B0CD /* MealTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0FC977CEE7F9B2F2CE854633 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B48F60B9BFB7D85DED549317 /* FullTake */;
+			targetProxy = E7F3DD675A3737F2FE5A518C /* PBXContainerItemProxy */;
+		};
+		D9DA44CA424A96E10D16E795 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B48F60B9BFB7D85DED549317 /* FullTake */;
+			targetProxy = CE570A0FA62B89C8345B1B61 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3AD322832DD00D18BE9F4191 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = FullTake;
+				INFOPLIST_KEY_NSCameraUsageDescription = "FullTake 使用相机拍摄并在本机保存用餐照片。";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fulltake.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		5AC6026AEE01521DFD3D570F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fulltake.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FullTake.app/FullTake";
+			};
+			name = Release;
+		};
+		5B77E47374F3F4226CADD3A4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = FullTake;
+				INFOPLIST_KEY_NSCameraUsageDescription = "FullTake 使用相机拍摄并在本机保存用餐照片。";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fulltake.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		7071CA9994BD80F8191C7121 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fulltake.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FullTake.app/FullTake";
+			};
+			name = Debug;
+		};
+		BE76C195E730800B49EF01C8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C77EB0CC631223F435BBEF97 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fulltake.app.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = FullTake;
+			};
+			name = Release;
+		};
+		DAE2D14FFAEB5E38FDE3F0E2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fulltake.app.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = FullTake;
+			};
+			name = Debug;
+		};
+		DDBE99FBA246D5FB203372F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		44B9F4D6B5767050C2814CF6 /* Build configuration list for PBXNativeTarget "FullTake" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3AD322832DD00D18BE9F4191 /* Debug */,
+				5B77E47374F3F4226CADD3A4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4ADC3AC0B9BBDFBBFE95F5CB /* Build configuration list for PBXNativeTarget "FullTakeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7071CA9994BD80F8191C7121 /* Debug */,
+				5AC6026AEE01521DFD3D570F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		731A150A29A62E2FAABE0569 /* Build configuration list for PBXProject "FullTake" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE76C195E730800B49EF01C8 /* Debug */,
+				DDBE99FBA246D5FB203372F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FF154E13451D438A01E6776D /* Build configuration list for PBXNativeTarget "FullTakeUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DAE2D14FFAEB5E38FDE3F0E2 /* Debug */,
+				C77EB0CC631223F435BBEF97 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 9EEED33DB776E766447265B2 /* Project object */;
+}

@@ -1,0 +1,147 @@
+import UIKit
+import Vision
+import XCTest
+@testable import FullTake
+
+final class MealTests: XCTestCase {
+    private let timeZone = TimeZone(identifier: "Asia/Shanghai")!
+
+    func testMealKindBoundariesUseCaptureTimeZone() throws {
+        let cases: [(String, MealKind)] = [
+            ("2026-11-27T20:59:00Z", .dinner),
+            ("2026-11-27T21:00:00Z", .breakfast),
+            ("2026-11-28T02:59:00Z", .breakfast),
+            ("2026-11-28T03:00:00Z", .lunch),
+            ("2026-11-28T07:59:00Z", .lunch),
+            ("2026-11-28T08:00:00Z", .dinner),
+            ("2026-11-28T16:00:00Z", .dinner),
+        ]
+        for (timestamp, expected) in cases {
+            XCTAssertEqual(MealKind.suggested(at: try date(timestamp), in: timeZone), expected)
+        }
+    }
+
+    @MainActor
+    func testHistoryPersistsCaptureInOrderAndUpdatesTheSameMeal() throws {
+        let root = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = MealStore(root: root)
+        let photo = jpeg()
+        let latest = try store.add(CapturedPhoto(
+            jpeg: photo, date: try date("2026-11-28T10:00:00Z"), timeZone: timeZone
+        ))
+        let oldest = try store.add(CapturedPhoto(
+            jpeg: photo, date: try date("2026-11-27T23:35:00Z"), timeZone: timeZone
+        ))
+        let reopened = MealStore(root: root)
+        XCTAssertEqual(reopened.meals, [oldest, latest])
+        XCTAssertNil(reopened.meals.first?.fullness)
+        XCTAssertEqual(oldest.kind, .breakfast)
+        XCTAssertEqual(oldest.dateLabel, "2026年11月28日")
+        XCTAssertEqual(oldest.timeLabel, "07:35")
+        XCTAssertEqual(try Data(contentsOf: reopened.photoURL(for: oldest)), photo)
+
+        try reopened.update(oldest.id, fullness: .justRight, kind: .lunch)
+        try reopened.update(oldest.id, fullness: .tooFull, kind: .lunch)
+        try reopened.delete(latest.id)
+
+        let final = MealStore(root: root)
+        let updated = try XCTUnwrap(final.meals.first)
+        XCTAssertEqual(final.meals.count, 1)
+        XCTAssertEqual(updated.id, oldest.id)
+        XCTAssertEqual(updated.capturedAt, oldest.capturedAt)
+        XCTAssertEqual(updated.captureTimeZone, timeZone)
+        XCTAssertEqual(updated.fullness, .tooFull)
+        XCTAssertEqual(updated.kind, .lunch)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: final.photoURL(for: latest).path))
+        XCTAssertEqual(try Data(contentsOf: final.photoURL(for: updated)), photo)
+    }
+
+    @MainActor
+    func testShareUsesOriginalBytesUntilFullnessIsSavedThenRendersCaptureDay() throws {
+        let root = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = MealStore(root: root)
+        let photo = jpeg()
+        let original = try store.add(CapturedPhoto(
+            jpeg: photo, date: try date("2024-07-04T23:35:00Z"), timeZone: timeZone
+        ))
+        let photoURL = store.photoURL(for: original)
+
+        let pending = try ShareImage.prepare(meal: original, original: photoURL, in: root)
+        XCTAssertEqual(try Data(contentsOf: pending.fileURL), photo)
+        pending.discard()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pending.fileURL.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: photoURL.path))
+
+        try store.update(original.id, fullness: .tooFull, kind: .dinner)
+        let meal = try XCTUnwrap(MealStore(root: root).meals.first)
+        let completed = try ShareImage.prepare(meal: meal, original: photoURL, in: root)
+        XCTAssertEqual(completed.fileURL.lastPathComponent, "FullTake-2024.07.05.jpg")
+
+        let output = try XCTUnwrap(UIImage(contentsOfFile: completed.fileURL.path)?.cgImage)
+        XCTAssertEqual(output.width, 1080)
+        XCTAssertEqual(output.height, 1034)
+
+        let request = VNRecognizeTextRequest()
+        try VNImageRequestHandler(cgImage: output).perform([request])
+        XCTAssertEqual(request.results?.compactMap { $0.topCandidates(1).first?.string }, ["2024.07.05"])
+
+        var changed = meal
+        changed.kind = .breakfast
+        let differentKind = try ShareImage.prepare(meal: changed, original: photoURL, in: root)
+        changed.kind = .dinner
+        changed.fullness = .stillHungry
+        let differentFullness = try ShareImage.prepare(meal: changed, original: photoURL, in: root)
+
+        let changedKind = try XCTUnwrap(UIImage(contentsOfFile: differentKind.fileURL.path)?.cgImage)
+        let changedFullness = try XCTUnwrap(UIImage(contentsOfFile: differentFullness.fileURL.path)?.cgImage)
+        let photoRegion = CGRect(x: 100, y: 100, width: 800, height: 600)
+        let kindRegion = CGRect(x: 52, y: 850, width: 72, height: 130)
+        let catRegion = CGRect(x: 750, y: 801, width: 270, height: 215)
+        XCTAssertEqual(pixels(output, in: photoRegion), pixels(changedKind, in: photoRegion))
+        XCTAssertEqual(pixels(output, in: photoRegion), pixels(changedFullness, in: photoRegion))
+        let middle = pixels(output, in: CGRect(x: 500, y: 400, width: 1, height: 1))
+        XCTAssertGreaterThan(Int(middle[2]), Int(middle[0]) + 100)
+        XCTAssertNotEqual(pixels(output, in: kindRegion), pixels(changedKind, in: kindRegion))
+        XCTAssertEqual(pixels(output, in: kindRegion), pixels(changedFullness, in: kindRegion))
+        XCTAssertNotEqual(pixels(output, in: catRegion), pixels(changedFullness, in: catRegion))
+        XCTAssertEqual(pixels(output, in: catRegion), pixels(changedKind, in: catRegion))
+    }
+
+    private func date(_ value: String) throws -> Date {
+        try XCTUnwrap(ISO8601DateFormatter().date(from: value))
+    }
+
+    private func temporaryDirectory() -> URL {
+        FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+    }
+
+    @MainActor
+    private func jpeg() -> Data {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: 400, height: 300), format: format)
+            .jpegData(withCompressionQuality: 0.9) { context in
+                UIColor.systemBlue.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: 400, height: 300))
+            }
+    }
+
+    private func pixels(_ image: CGImage, in rect: CGRect) -> [UInt8] {
+        let width = Int(rect.width)
+        let height = Int(rect.height)
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        if let crop = image.cropping(to: rect) {
+            bytes.withUnsafeMutableBytes { buffer in
+                let context = CGContext(
+                    data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                    bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                )
+                context?.draw(crop, in: CGRect(origin: .zero, size: rect.size))
+            }
+        }
+        return bytes
+    }
+}

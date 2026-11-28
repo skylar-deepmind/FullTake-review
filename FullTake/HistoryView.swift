@@ -7,32 +7,35 @@ struct HistoryView: View {
     @State private var saveFailed = false
     @State private var unsavedPhoto: CapturedPhoto?
 
+    private var showsEmptyDiary: Bool {
+        store.meals.isEmpty && !store.loadFailed
+    }
+
+    private var backgroundColor: Color {
+        showsEmptyDiary ? Palette.emptyDiaryCanvas : Palette.canvas
+    }
+
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 0) {
-                Text("FullTake")
-                    .font(.system(.largeTitle, design: .serif, weight: .bold))
-                    .foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, 22)
-                    .padding(.top, 12)
-                    .padding(.bottom, 20)
-
-                if store.loadFailed {
-                    ContentUnavailableView {
-                        Label("无法读取记录", systemImage: "exclamationmark.circle")
-                    } actions: {
-                        Button("重试") { store.reload() }
-                            .buttonStyle(.bordered)
-                    }
-                } else if store.meals.isEmpty {
-                    emptyState
+                if showsEmptyDiary {
+                    EmptyDiaryView()
                 } else {
-                    history
+                    historyHeader
+                    if store.loadFailed {
+                        ContentUnavailableView {
+                            Label("无法读取记录", systemImage: "exclamationmark.circle")
+                        } actions: {
+                            Button("重试") { store.reload() }
+                                .buttonStyle(.bordered)
+                        }
+                    } else {
+                        history
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Palette.canvas.ignoresSafeArea())
+            .background(backgroundColor.ignoresSafeArea())
             .safeAreaInset(edge: .bottom, spacing: 0) { cameraBar }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Meal.ID.self) { id in
@@ -59,22 +62,14 @@ struct HistoryView: View {
         }
     }
 
-    private var emptyState: some View {
-        VStack(spacing: 14) {
-            CatArt(fullness: .stillHungry)
-                .frame(width: 176, height: 140)
-                .background {
-                    Circle()
-                        .fill(Palette.blush)
-                        .frame(width: 152, height: 152)
-                }
-                .padding(.vertical, 12)
-            Text("还没有用餐记录")
-                .font(.title3.bold())
-                .foregroundStyle(Palette.ink)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.horizontal, 20)
+    private var historyHeader: some View {
+        Text("FullTake")
+            .font(.system(.largeTitle, design: .serif, weight: .bold))
+            .foregroundStyle(Palette.ink)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 22)
+            .padding(.top, 12)
+            .padding(.bottom, 20)
     }
 
     private var history: some View {
@@ -111,18 +106,25 @@ struct HistoryView: View {
             Button {
                 showsCamera = true
             } label: {
-                Label("拍一餐", systemImage: "camera.fill")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                Label(
+                    showsEmptyDiary ? "记一餐" : "拍一餐",
+                    systemImage: showsEmptyDiary ? "camera" : "camera.fill"
+                )
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .frame(minHeight: showsEmptyDiary ? 58 : nil)
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .buttonStyle(showsEmptyDiary
+                ? PrimaryButtonStyle(fill: Palette.emptyDiaryButton, cornerRadius: 29)
+                : PrimaryButtonStyle())
+            .accessibilityIdentifier("record-meal")
             .disabled(store.loadFailed)
         }
-        .padding(.horizontal, 22)
+        .padding(.horizontal, showsEmptyDiary ? 24 : 22)
         .padding(.top, 12)
         .padding(.bottom, 4)
-        .background(Palette.canvas.ignoresSafeArea(edges: .bottom))
+        .background(backgroundColor.ignoresSafeArea(edges: .bottom))
     }
 
     private func save(_ photo: CapturedPhoto) {
@@ -133,6 +135,34 @@ struct HistoryView: View {
             unsavedPhoto = photo
             if !showsCamera { saveFailed = true }
         }
+    }
+}
+
+private struct EmptyDiaryView: View {
+    var body: some View {
+        GeometryReader { geometry in
+            let size = geometry.size
+            let plateWidth = min(size.width * 0.88, size.height * 0.76)
+
+            ZStack(alignment: .topLeading) {
+                Image(decorative: "EmptyDiaryPlate")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: plateWidth)
+                    .position(x: size.width / 2, y: size.height * 0.44)
+
+                Image(decorative: "EmptyDiaryCat")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 103)
+                    .padding(.leading, 23)
+                    .padding(.top, 5)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("还没有用餐记录")
+        .accessibilityAddTraits(.isStaticText)
+        .accessibilityIdentifier("empty-diary")
     }
 }
 
@@ -186,12 +216,15 @@ private struct MealRow: View {
 }
 
 struct PrimaryButtonStyle: ButtonStyle {
+    var fill: Color = Palette.button
+    var cornerRadius: CGFloat = 17
+
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(isEnabled ? .white : Palette.muted)
-            .background(isEnabled ? Palette.button : Palette.blush, in: .rect(cornerRadius: 17))
+            .background(isEnabled ? fill : Palette.blush, in: .rect(cornerRadius: cornerRadius))
             .opacity(configuration.isPressed ? 0.82 : 1)
     }
 }

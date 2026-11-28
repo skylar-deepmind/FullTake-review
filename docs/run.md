@@ -6,7 +6,7 @@ FullTake 面向 iOS 17.0 及以上的 iPhone，使用 SwiftUI、AVFoundation 和
 
 1. 打开 [FullTake.xcodeproj](../FullTake.xcodeproj)，选择共享 scheme `FullTake`。
 2. 调试真机时，连接并解锁 iPhone。在 `FullTake` target 的 **Signing & Capabilities** 中启用自动签名并选择自己的开发团队。如签名提示 Bundle Identifier 冲突，可改为该团队下可用的标识。
-3. 选择 iPhone 并点击运行。首次点「拍一餐」时允许相机权限，按下快门即可将餐照写入历史。
+3. 选择 iPhone 并点击运行。空日记点「记一餐」打开相机，已有记录的日记点「拍一餐」。首次打开相机时允许权限，按下快门即可将餐照写入历史。
 4. 用模拟器可运行历史、补记和分享测试。相机入口会显示「当前设备无法使用相机」。
 
 ## 从命令行验证

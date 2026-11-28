@@ -76,12 +76,17 @@ final class FullTakeUITests: XCTestCase {
     func testEmptyHistoryAndUnavailableSimulatorCamera() {
         continueAfterFailure = false
         let app = launch(seed: false)
-        XCTAssertTrue(app.staticTexts["还没有用餐记录"].exists)
-        screenshot("00-空记录")
-        app.buttons["拍一餐"].tap()
+        let emptyDiary = app.staticTexts["empty-diary"]
+        let recordButton = app.buttons["record-meal"]
+        XCTAssertTrue(emptyDiary.exists)
+        XCTAssertEqual(emptyDiary.label, "还没有用餐记录")
+        XCTAssertFalse(app.staticTexts["FullTake"].exists)
+        XCTAssertEqual(recordButton.label, "记一餐")
+        screenshot("00-空日记首页")
+        recordButton.tap()
         XCTAssertTrue(app.staticTexts["当前设备无法使用相机"].waitForExistence(timeout: 5))
         app.buttons["关闭相机"].tap()
-        XCTAssertTrue(app.staticTexts["还没有用餐记录"].waitForExistence(timeout: 5))
+        XCTAssertTrue(emptyDiary.waitForExistence(timeout: 5))
     }
 
     @MainActor

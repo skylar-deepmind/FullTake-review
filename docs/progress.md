@@ -46,4 +46,10 @@
 
 - 2026-11-28 根据用户要求创建同名私有仓库，并将本地 `origin` 指向该仓库。[GitHub FullTake](https://github.com/skylar-deepmind/FullTake)
 - `gh repo view` 核验仓库为 `skylar-deepmind/FullTake`、可见性为 `PRIVATE`，核验时仓库为空。`git remote get-url origin` 及 `git remote get-url --push origin` 均指向该仓库。
-- 首次推送待用户授权。「今天收工」推送规则未启用。
+- 建仓时首次推送待用户授权，「今天收工」规则也尚未启用。
+
+## T-008 启用「今天收工」推送规则
+
+- 2026-11-28 用户明确要求为 FullTake 启用，规则已写入[项目指引](../AGENTS.md)。
+- 批准的映射为当前任务分支推送至 `origin` 上的同名分支，仓库为 `skylar-deepmind/FullTake`。默认分支及会建立默认分支的首次推送需要单独授权。
+- 验证结果为仓库仍为私有空仓库，`origin` 的拉取和推送地址一致，规则范围和 14 个本地文档链接正确。`git diff --check` 和 `git diff --cached --check` 通过。首次推送待单独授权。

@@ -82,33 +82,48 @@ private struct MealActivityContent: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        Group {
+            if inExpandedIsland {
+                expandedContent
+            } else {
+                lockScreenContent
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: context.state.saved)
+    }
+
+    private var lockScreenContent: some View {
         HStack(spacing: 10) {
             ActivityMealPhoto(data: context.attributes.photo)
                 .frame(minWidth: 54, idealWidth: 110, maxWidth: 116)
                 .frame(height: 72)
-            Group {
-                if inExpandedIsland {
-                    Color.clear
-                } else {
-                    track(.liveActivity)
-                        .overlay {
-                            if context.state.saved {
-                                checkmark.offset(x: 15, y: 20)
-                            } else {
-                                controls(pitch: 64, hitWidth: 64)
-                            }
-                        }
+            track(.liveActivity)
+                .overlay {
+                    if context.state.saved {
+                        checkmark.offset(x: 15, y: 20)
+                    } else {
+                        controls(pitch: 64, hitWidth: 64)
+                    }
                 }
-            }
-            .frame(width: 192, height: 68)
-            .frame(maxWidth: .infinity)
-            .layoutPriority(1)
+                .frame(width: 192, height: 68)
+                .frame(maxWidth: .infinity)
+                .layoutPriority(1)
         }
-        .frame(maxWidth: .infinity)
-        .overlay {
-            if inExpandedIsland { expandedTrack }
+    }
+
+    private var expandedContent: some View {
+        GeometryReader { bounds in
+            let width = ExpandedIslandCats.photoWidth(in: bounds.size.width)
+            let height = width / 2
+            let baseline = bounds.size.height / 2 + ExpandedIslandCats.baselineOffset
+
+            ActivityMealPhoto(data: context.attributes.photo)
+                .frame(width: width, height: height)
+                .position(x: width / 2, y: baseline - height / 2)
         }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: context.state.saved)
+        .frame(height: 72)
+        .overlay { expandedTrack }
     }
 
     private var expandedTrack: some View {

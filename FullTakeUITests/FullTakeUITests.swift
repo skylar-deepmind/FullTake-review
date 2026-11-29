@@ -145,7 +145,17 @@ final class FullTakeUITests: XCTestCase {
                 .press(forDuration: 0.7)
         }
 
-        XCTAssertTrue(springboard.buttons["还饿"].waitForExistence(timeout: 8))
+        let firstCat = springboard.buttons["还饿"]
+        XCTAssertTrue(firstCat.waitForExistence(timeout: 8))
+        let mealPhoto = springboard.images.matching(identifier: "餐照").firstMatch
+        XCTAssertTrue(mealPhoto.waitForExistence(timeout: 5))
+        let firstCatFrame = firstCat.frame
+        let scale = firstCatFrame.width / 72
+        let photoFrame = mealPhoto.frame
+        XCTAssertEqual(photoFrame.width, 128 * scale, accuracy: 2)
+        XCTAssertEqual(photoFrame.height, 64 * scale, accuracy: 2)
+        XCTAssertEqual(photoFrame.maxY - firstCatFrame.midY, 28 * scale, accuracy: 2)
+        XCTAssertLessThan(photoFrame.maxX, springboard.buttons["切换到很撑"].frame.minX)
         screenshot("真机-灵动岛展开")
 
         func switchIsland(from current: String, to next: String, left: Bool) {

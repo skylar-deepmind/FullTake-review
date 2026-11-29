@@ -84,3 +84,9 @@
 - 2026-11-29 从用户正在操作的浏览器原型读取横向 +18 pt、纵向 −6 pt、大小 112%、相邻中心间距 78 pt。Figma 同步三张展开画板、六张切换过渡、三张保存回执和三张收起过渡。展开态三只猫的中心分别为 197、275、353 pt，落脚线为 120 pt。点击区跟随猫咪。核对六条过渡的落点，以及三个保存回执和收起目标。[Figma 灵动岛原型](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs?page-id=5%3A279&node-id=203-1336&starting-point-node-id=203%3A1229&scaling=scale-down)
 - iPhone 的灵动岛展开态采用同组参数，按系统内容边距放置轨道，点击区间距与画面共用 78 pt。保存时对勾跟随选中猫的位置。测试坐标以 SpringBoard 返回的点击区宽度校准。
 - iPhone 15 Pro Max（iOS 27.2.1）签名安装后，真机通过实拍、长按展开、两侧点击及双向回绕、保存对勾、自动收起和日记回写。展开及保存截图已目视核对，测试结束后已打开日常使用的应用。iOS 18.6 模拟器 7 项通过，真机专用测试跳过。通用 iPhone Release 构建通过。证据见本地 `DerivedData/Verification/T-016/TunedIsland/` 下的 `PhoneFinal.xcresult`、`Expanded.png`、`Saved.png`、`Ended.png`、`Simulator.xcresult` 和 `Release.log`。
+
+## 灵动岛餐照与猫咪对齐
+
+- 2026-11-29 修复展开态左侧餐照被布局压成窄竖条。餐照上限为 128 × 64 pt，始终按 2:1 居中裁切显示。应用按展开区的可用宽度等比缩小，并给猫咪留出至少 14 pt。照片下沿沿用猫咪的落脚线。
+- Figma 的 12 张展开、切换和保存画板使用同一餐照尺寸。浏览器调节原型以用户已选参数为「当前」，照片随猫组的位置及留白自适应。浏览器验证原始 880 × 1100 的竖图正常显示为横照，验证猫组左移时的照片缩小与间距，并走通切换和保存收起。[本地调节原型](http://127.0.0.1:4176/?tune=1)
+- 在 iPhone 15 Pro Max（iOS 27.2.1）上签名安装，测得 128 × 64 pt、与猫轨道同一落脚线，餐照边缘与左侧点击区有间隔。真机通过两侧切换、回绕、保存对勾、自动收起和日记回写。真机截图中的测试餐照较暗。通用 iPhone Release 构建通过，测试后已打开日常使用的 App。证据在本地 `DerivedData/Verification/T-016/IslandPhoto/`，含 `PhoneFinal.xcresult`、`Expanded-Full.png`、`Saved.png`、`Browser.png` 和 `ReleaseFinal.log`。

@@ -45,14 +45,24 @@
 
 .tuning-workbench .island:is([data-mode="expanded"],[data-mode="success"]) { height: 152px; }
 .tuning-workbench .island[data-mode="finishing"] { width: 188px; }
-.tuning-island { position: absolute; inset: 0 auto auto 50%; translate: -50% 0; width: 408px; height: 152px; }
+.tuning-island { position: absolute; inset: 0 auto auto 50%; translate: -50% 0; width: 408px; height: 152px; --tuning-baseline: calc(126px + var(--cat-y)); }
 .tuning-island header { position: absolute; top: 24px; left: 26px; right: 24px; z-index: 3; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
 .tuning-island header strong { font-size: 14px; }
 .tuning-island header time { color: #fff6ee76; font-size: 12px; font-variant-numeric: tabular-nums; }
-.tuning-island-photo { position: absolute; left: 26px; top: 55px; width: 112px; height: 72px; border-radius: 17px; object-fit: cover; }
+.tuning-island-photo {
+  position: absolute;
+  left: 18px;
+  top: var(--tuning-baseline);
+  max-width: 128px;
+  width: calc(257px + var(--cat-x) - var(--cat-pitch) - 27px * var(--cat-scale) - 32px);
+  aspect-ratio: 2;
+  translate: 0 -100%;
+  border-radius: 10px;
+  object-fit: cover;
+}
 .tuning-island .tuning-carousel, .tuning-receipt {
   --center-x: calc(257px + var(--cat-x));
-  --baseline: calc(126px + var(--cat-y));
+  --baseline: var(--tuning-baseline);
   --pitch: var(--cat-pitch);
   --scale-art: var(--cat-scale);
 }

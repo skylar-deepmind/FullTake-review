@@ -12,7 +12,7 @@ const cats = [
   { id: "full", name: "很撑", large: 33, small: 26 },
 ];
 const presets = [
-  { name: "当前", values: { x: 0, y: 0, scale: 100, pitch: 64 } },
+  { name: "当前", values: { x: 18, y: -6, scale: 112, pitch: 78 } },
   { name: "靠左紧凑", values: { x: -16, y: 4, scale: 94, pitch: 53 } },
   { name: "放大拉开", values: { x: 14, y: 3, scale: 120, pitch: 74 } },
 ];

@@ -25,10 +25,17 @@ enum ExpandedIslandCats {
     static let scale: CGFloat = 1.12
     static let pitch: CGFloat = 78
     static let height: CGFloat = 88
+    static let baselineOffset: CGFloat = 28 + verticalOffset
+    static let widestNeighbor: CGFloat = 54
 
     static func centerX(in width: CGFloat) -> CGFloat {
         // The system already insets the expanded content from the island's edge.
         width - 132 + horizontalOffset
+    }
+
+    static func photoWidth(in width: CGFloat) -> CGFloat {
+        let leftCatEdge = centerX(in: width) - pitch - widestNeighbor * scale / 2
+        return min(128, max(0, leftCatEdge - 14))
     }
 }
 
@@ -89,7 +96,7 @@ struct FullnessTrack: View {
         switch style {
         case .screen: height - 4 - (1 - focus) * 6
         case .liveActivity: height - 6
-        case .expandedIsland: height / 2 + 28 + ExpandedIslandCats.verticalOffset
+        case .expandedIsland: height / 2 + ExpandedIslandCats.baselineOffset
         }
     }
 
@@ -100,7 +107,7 @@ struct FullnessTrack: View {
 
         let index = fullness.carouselIndex
         let centered = [CGSize(width: 50, height: 58), CGSize(width: 47, height: 57), CGSize(width: 68, height: 33)][index]
-        let side = [CGSize(width: 38, height: 46), CGSize(width: 37, height: 45), CGSize(width: 54, height: 26)][index]
+        let side = [CGSize(width: 38, height: 46), CGSize(width: 37, height: 45), CGSize(width: ExpandedIslandCats.widestNeighbor, height: 26)][index]
         let scale = style == .expandedIsland ? ExpandedIslandCats.scale : 1
         return CGSize(
             width: (side.width + (centered.width - side.width) * focus) * scale,

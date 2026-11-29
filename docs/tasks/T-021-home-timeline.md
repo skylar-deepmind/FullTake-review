@@ -4,3 +4,9 @@
 - 曲线四段三次贝塞尔的切线和曲率在连接处连续，两端以垂直切线和零曲率接入记录间与日期处的直线。跨日标题空间不足时换行，iOS 18 及以上打开日记时从时间线底部定位，以适应大字号下的可变行高。
 - 数值检查了四段曲线端点、切线、曲率及横向范围。iPhone 16 Pro（iOS 18.6）、iPhone SE 第三代（iOS 18.6）和 iPhone 17 Pro（iOS 26.3）的截图已目视核对，覆盖四种状态、两侧餐照、跨日及最大辅助字号。对照图和单张截图在本地 `DerivedData/Verification/T-021/`。
 - iOS 18.6 模拟器 7 项通过，专用真机用例跳过。通用 iPhone 无签名 Release 构建通过。记录为本地 `DerivedData/Verification/T-021/Final-Simulator.xcresult` 和 `Final-Release.log`。未进行真机验证。
+
+## 连续曲线修订
+
+- 2026-11-29 根据反馈，将记录两端与日期段的直线改为连续贝塞尔曲线。经过不同状态的圆点时幅度可变，相邻曲线以相同切线和曲率相接。日期段用缓弯完成左右过渡，并按曲线占用宽度为日期保留空间。
+- 数值核对了切线、曲率和两侧留白。已目视复核普通字号、iPhone SE 紧凑屏及最大辅助字号，包含四种状态、两侧餐照与跨日衔接。截图与数值检查存于本地 `DerivedData/Verification/T-021/Curved/`。
+- 修订版 iOS 18.6 模拟器 7 项通过，1 项真机用例跳过。通用 iPhone Release 构建通过。记录为同目录的 `Final-Simulator.xcresult` 与 `Final-Release.log`。未进行真机验证。

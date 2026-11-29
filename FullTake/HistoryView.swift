@@ -86,14 +86,20 @@ struct HistoryView: View {
             let timeline = ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(store.meals.enumerated()), id: \.element.id) { index, meal in
-                        if index == 0 || store.meals[index - 1].dateLabel != meal.dateLabel {
-                            dateHeading(meal, continuesTimeline: index != 0)
+                        let photoLeading = index.isMultiple(of: 2)
+                        let isFirst = index == 0
+                        let isLast = index == store.meals.count - 1
+                        let startsDay = isFirst || store.meals[index - 1].dateLabel != meal.dateLabel
+                        let endsDay = isLast || store.meals[index + 1].dateLabel != meal.dateLabel
+                        if startsDay {
+                            dateHeading(meal, continuesTimeline: !isFirst, photoLeading: photoLeading)
                         }
                         NavigationLink(value: route(for: meal)) {
                             TimelineMealRow(
                                 meal: meal, url: store.photoURL(for: meal),
-                                photoLeading: index.isMultiple(of: 2),
-                                isFirst: index == 0, isLast: index == store.meals.count - 1
+                                photoLeading: photoLeading,
+                                top: isFirst ? .terminal : (startsDay ? .date : .meal),
+                                bottom: isLast ? .terminal : (endsDay ? .date : .meal)
                             )
                         }
                         .buttonStyle(.plain)
@@ -126,7 +132,7 @@ struct HistoryView: View {
         .accessibilityIdentifier("meal-timeline")
     }
 
-    private func dateHeading(_ meal: Meal, continuesTimeline: Bool) -> some View {
+    private func dateHeading(_ meal: Meal, continuesTimeline: Bool, photoLeading: Bool) -> some View {
         let relative = relativeDate(for: meal)
         let title = Text(relative ?? meal.dateLabel)
             .font(.title3.bold())
@@ -160,13 +166,14 @@ struct HistoryView: View {
 
         return Group {
             if continuesTimeline {
-                TimelineColumns(leadingInset: 14, trailingInset: 0) {
+                TimelineColumns(leadingInset: TimelineStroke.dateOffset + 14, trailingInset: 0) {
                     heading
                     Color.clear.frame(height: 0).accessibilityHidden(true)
                 }
                 .padding(.vertical, 10)
                 .background {
-                    Rectangle().fill(Palette.journalLine).frame(width: TimelineStroke.lineWidth)
+                    TimelineStroke(section: .date(direction: photoLeading ? -1 : 1))
+                        .stroke(Palette.journalLine, style: TimelineStroke.style)
                         .accessibilityHidden(true)
                 }
             } else {
@@ -262,12 +269,12 @@ private struct TimelineMealRow: View {
     let meal: Meal
     let url: URL
     let photoLeading: Bool
-    let isFirst: Bool
-    let isLast: Bool
+    let top: TimelineStroke.Join
+    let bottom: TimelineStroke.Join
 
     private var bend: CGFloat {
         switch meal.fullness {
-        case nil: 10
+        case nil: 14
         case .stillHungry: 16
         case .justRight: 20
         case .tooFull: 24
@@ -303,8 +310,8 @@ private struct TimelineMealRow: View {
         .frame(minHeight: 146)
         .padding(.vertical, 5)
         .background {
-            TimelineStroke(bend: dotOffset, isFirst: isFirst, isLast: isLast)
-                .stroke(Palette.journalLine, style: StrokeStyle(lineWidth: TimelineStroke.lineWidth, lineCap: .round))
+            TimelineStroke(section: .meal(bend: dotOffset, top: top, bottom: bottom))
+                .stroke(Palette.journalLine, style: TimelineStroke.style)
                 .overlay {
                     Circle()
                         .fill(Palette.journalInk)
@@ -408,32 +415,74 @@ private struct TimelineColumns: Layout {
 }
 
 private struct TimelineStroke: Shape {
-    static let lineWidth: CGFloat = 2.5
+    static let style = StrokeStyle(lineWidth: 2.5, lineCap: .round)
+    static let dateOffset: CGFloat = 8
 
-    let bend: CGFloat
-    let isFirst: Bool
-    let isLast: Bool
+    enum Join {
+        case terminal, meal, date
+
+        var offset: CGFloat { self == .date ? TimelineStroke.dateOffset : 0 }
+        var slope: CGFloat { self == .date ? 0.16 : 0.19 }
+    }
+
+    enum Section {
+        case meal(bend: CGFloat, top: Join, bottom: Join)
+        case date(direction: CGFloat)
+    }
+
+    let section: Section
 
     func path(in rect: CGRect) -> Path {
-        let endInset = min(10, rect.height / 10)
-        let span = rect.height - 2 * endInset
+        switch section {
+        case let .meal(bend, top, bottom):
+            let direction: CGFloat = bend < 0 ? -1 : 1
+            let terminalInset = min(10, rect.height / 10)
+            let start = CGPoint(
+                x: rect.midX + direction * top.offset,
+                y: rect.minY + (top == .terminal ? terminalInset : 0)
+            )
+            let middle = CGPoint(x: rect.midX + bend, y: rect.midY)
+            let end = CGPoint(
+                x: rect.midX + direction * bottom.offset,
+                y: rect.maxY - (bottom == .terminal ? terminalInset : 0)
+            )
+            return Path { path in
+                path.move(to: start)
+                connect(&path, from: start, to: middle, slopes: (direction * top.slope, 0))
+                connect(&path, from: middle, to: end, slopes: (0, -direction * bottom.slope))
+            }
+        case let .date(direction):
+            let start = CGPoint(x: rect.midX - direction * Self.dateOffset, y: rect.minY)
+            let end = CGPoint(x: rect.midX + direction * Self.dateOffset, y: rect.maxY)
+            let slope = direction * Join.date.slope
+            return Path { path in
+                path.move(to: start)
+                connect(&path, from: start, to: end, slopes: (slope, slope))
+            }
+        }
+    }
 
-        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            CGPoint(x: rect.midX + bend * x, y: rect.minY + endInset + span * y)
+    // Each join has a shared dx/dy and zero curvature. The interior knots keep curvature continuous
+    // across three cubic Béziers even when rows and date headings have different heights.
+    private func connect(_ path: inout Path, from start: CGPoint, to end: CGPoint, slopes: (start: CGFloat, end: CGFloat)) {
+        let step = (end.y - start.y) / 9
+        let startHandle = step * slopes.start
+        let endHandle = step * slopes.end
+        let firstKnot = (5 * start.x + end.x) / 6 + 2 * startHandle - endHandle / 2
+        let secondKnot = (start.x + 5 * end.x) / 6 + startHandle / 2 - 2 * endHandle
+        let startControl = start.x + 2 * startHandle
+        let endControl = end.x - 2 * endHandle
+
+        func point(_ x: CGFloat, _ stepIndex: CGFloat) -> CGPoint {
+            CGPoint(x: x, y: start.y + step * stepIndex)
         }
 
-        return Path { path in
-            path.move(to: CGPoint(x: rect.midX, y: isFirst ? rect.minY + endInset : rect.minY))
-            if !isFirst { path.addLine(to: point(0, 0)) }
-
-            // The four cubics share tangents and curvature, including where they meet the straight ends.
-            path.addCurve(to: point(0.25, 0.25), control1: point(0, 1.0 / 12), control2: point(0, 2.0 / 12))
-            path.addCurve(to: point(1, 0.5), control1: point(0.5, 4.0 / 12), control2: point(1, 5.0 / 12))
-            path.addCurve(to: point(0.25, 0.75), control1: point(1, 7.0 / 12), control2: point(0.5, 8.0 / 12))
-            path.addCurve(to: point(0, 1), control1: point(0, 10.0 / 12), control2: point(0, 11.0 / 12))
-
-            if !isLast { path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY)) }
-        }
+        path.addCurve(to: point(firstKnot, 3),
+                      control1: point(start.x + startHandle, 1), control2: point(startControl, 2))
+        path.addCurve(to: point(secondKnot, 6),
+                      control1: point(2 * firstKnot - startControl, 4), control2: point(2 * secondKnot - endControl, 5))
+        path.addCurve(to: end,
+                      control1: point(endControl, 7), control2: point(end.x - endHandle, 8))
     }
 }
 

@@ -226,6 +226,9 @@ final class MealTests: XCTestCase {
         let bundle = Bundle(for: Self.self)
         let url = try XCTUnwrap(bundle.url(forResource: "meal", withExtension: "jpg"))
         let input = try Data(contentsOf: url)
+        let foodModel = try XCTUnwrap(FoodCoverageModel.bundled)
+        let image = try XCTUnwrap(UIImage(data: input)?.cgImage)
+        XCTAssertNotNil(try foodModel.coverage(for: image))
         let prepared = try MealPhotoProcessing.prepare(input)
         XCTAssertLessThanOrEqual(prepared.original.count, input.count)
         #if targetEnvironment(simulator)
@@ -235,9 +238,40 @@ final class MealTests: XCTestCase {
         let cutout = try XCTUnwrap(prepared.cutout)
         XCTAssertEqual(cutout.vessel, .bowl)
         XCTAssertLessThan(cutout.mask.count, 30_000)
-        let image = try XCTUnwrap(UIImage(data: input)?.cgImage)
         XCTAssertNotNil(try secondary.mask(for: image))
         #endif
+    }
+
+    func testFoodCoverageRejectsOmittedSideAndClippedSubject() {
+        let side = FoodCoverageEvidence.side
+        var main = Array(repeating: UInt8(0), count: side * side)
+        for y in 26..<61 {
+            for x in 20..<55 { main[y * side + x] = 255 }
+        }
+        var complete = main
+        for y in 37..<44 {
+            for x in 66..<73 { complete[y * side + x] = 255 }
+        }
+
+        let meal = FoodCoverageEvidence(normal: complete, mirrored: complete)
+        XCTAssertTrue(meal.canRecover)
+        XCTAssertTrue(meal.preservesMeal(complete))
+        XCTAssertFalse(meal.preservesMeal(main))
+
+        var clipped = complete
+        for x in 20..<40 { clipped[x] = 255 }
+        let edge = FoodCoverageEvidence(normal: clipped, mirrored: clipped)
+        XCTAssertFalse(edge.canRecover)
+        XCTAssertFalse(edge.preservesMeal(clipped))
+
+        var croppedInset = complete
+        for y in 5..<13 {
+            for x in 20..<55 { croppedInset[y * side + x] = 255 }
+        }
+        var insetSource = croppedInset
+        for x in 20..<55 { insetSource[3 * side + x] = 255 }
+        let insetEdge = FoodCoverageEvidence(normal: insetSource, mirrored: insetSource)
+        XCTAssertFalse(insetEdge.preservesMeal(croppedInset))
     }
 
     func testCarouselKeepsAnUnwrappedPositionAndLoadsOldActivities() throws {

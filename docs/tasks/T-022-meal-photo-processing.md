@@ -39,9 +39,31 @@ mkdir -p DerivedData/T-022-model
 xcrun coremlc compile FullTake/Models/MealSubject.mlpackage DerivedData/T-022-model \
   --deployment-target 13.0 --platform macos
 swiftc -O -parse-as-library FullTake/MealPhotoProcessing.swift FullTake/MealSubjectModel.swift \
-  tools/meal-photo-benchmark.swift -o DerivedData/meal-photo-benchmark
+  FullTake/FoodCoverageModel.swift tools/meal-photo-benchmark.swift -o DerivedData/meal-photo-benchmark
 FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
   DerivedData/meal-photo-benchmark DerivedData/Verification/T-022/Inputs DerivedData/photo-benchmark
 ```
 
-每张照片的存储格式、大小、蒙版大小和耗时写入 `results.json`。一次输出包含系统原始前景和最终蒙版，便于对照。省略 `FULLTAKE_PHOTO_MODEL` 可测仅使用 Vision 的方案。
+每张照片的存储格式、大小、蒙版大小和耗时写入 `results.json`。一次输出包含系统原始前景和最终蒙版，便于对照。加入 `FULLTAKE_FOOD_MODEL` 可测覆盖检查和配菜补救，省略两种模型路径可测仅使用 Vision 的方案。
+
+## 配菜遗漏与边缘复测
+
+2026-11-29 增加食物专用的覆盖检查。模型分别识别原向和镜像照片。通过两次识别确认的配菜逐块核对，主菜面积大时也能检出小配菜漏抠除的情况。系统有完整主体时用原蒙版。需要补救时，参考另一份前景结果恢复断开的餐食并细化边缘。照片边缘出现长直断口，或抠图边缘内外都有明显食物时，回退到完整照片。仅有食物像素的蒙版遇到明显汤饮时也回退，保留真实容器。新增 Core ML 模型来自 MIT 许可的 MobileNetV2 DeepLabV3+ 权重，量化后约 4.4 MiB。[模型来源](https://huggingface.co/mawiie/food-segmentation-mobilenet/tree/93d8c84b121ecce76ed752be538e01d72df15825) · [转换脚本](../../tools/build-food-coverage-model.py)
+
+### 144 张新照片的同图对照
+
+冻结规则后，从 FoodSeg103 验证集另取 144 张真实照片。采样行与此前三批带标注照片互斥。两版使用同一输入。逐图核对所有有抠图输出的 59 张，结合配料标注和目视判断。标注检查要求总食物可见面积保留至少 90%，占食物面积至少 3.5% 且超过最低像素数的独立食物区域至少保留 68%。目视复核识别裸露液面、明显桌面或盘面残留及容器截断。[FoodSeg103](https://huggingface.co/datasets/EduardoPacheco/FoodSeg103) · [采样清单](../../DerivedData/Verification/T-022/Refinement/final-audit-sources.json)
+
+| 算法 | 抠图通过 | 误抠 | 带框原图 |
+| --- | ---: | ---: | ---: |
+| 优化前 `fa7542d` | 30 / 144（20.8%） | 20 / 144（13.9%） | 94 |
+| 优化后 | 40 / 144（27.8%） | 7 / 144（4.9%） | 97 |
+
+旧版误抠照片中，4 张现可正确装盘，11 张转为带框原图。另有 7 张从原图升级为完整抠图，1 张原来通过的照片转为原图。7 张现存误抠中，2 张来自旧版回退，5 张是两版均未通过的案例。拼图、夹杂的小杯饮品和截断的真实容器仍有残留问题。仅按配料像素和规则计算的通过数为 32 → 44。附上两份逐图评分，便于检查目视补充的判定。[逐图复核结果](../../DerivedData/Verification/T-022/Refinement/Review/FinalAudit-review.csv) · [像素评分](../../DerivedData/Verification/T-022/Refinement/RefinedFinalAudit-score.csv) · [典型前后对照](../../DerivedData/Verification/T-022/Refinement/Review/Examples.jpg)
+
+### 应用和存储核验
+
+- 两版存下的 144 份完整照片逐字节比对一致。自动装盘的蒙版中位数从 6.7 KiB 增至 9.5 KiB，仍按需生成呈现。相册和临时文件沿用本任务现有流程。
+- 两台模拟器各通过 11 项测试，跳过 1 项真机相机用例。新增测试复核配菜遗漏、靠边直切和随 App 打包的专用模型推理。通用 iPhone Release 构建通过，最低版本为 iOS 17.0。配对 iPhone 当前不可连接，本轮未验证真机拍摄及耗时。[iOS 18.6](../../DerivedData/Verification/T-022/Refinement/ios18-delivery.xcresult) · [iOS 26.3.1](../../DerivedData/Verification/T-022/Refinement/ios26-delivery.xcresult) · [Release](../../DerivedData/Verification/T-022/Refinement/release-delivery.log)
+
+重跑时使用上面的照片批测命令。先将 `FullTake/Models/FoodCoverage.mlpackage` 用 `xcrun coremlc compile` 编译为 macOS 14.0 模型，并把编译后的路径传给 `FULLTAKE_FOOD_MODEL`。保留 `FULLTAKE_PHOTO_MODEL`，并分别运行有无食物专用模型的两次批测，可复核同一输入的差异。

@@ -1,4 +1,5 @@
 import CoreImage
+import CoreImage.CIFilterBuiltins
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -34,14 +35,15 @@ enum MealPhotoProcessing {
     private static let context = CIContext(options: [.cacheIntermediates: false])
     static let storedMaxPixels = 2560
 
-    static func prepare(_ data: Data, model: () -> MealSubjectModel? = { .bundled }) throws -> PreparedMealPhoto {
+    static func prepare(_ data: Data, model: () -> MealSubjectModel? = { .bundled },
+                        foodModel: () -> FoodCoverageModel? = { .bundled }) throws -> PreparedMealPhoto {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let normalized = downsample(source, maxPixels: storedMaxPixels) else {
             throw CocoaError(.fileReadCorruptFile)
         }
         let original = compactOriginal(data, normalized: normalized)
         let analysisImage = downsample(source, maxPixels: 1024) ?? normalized
-        let cutout = try? cutout(for: analysisImage, model: model)
+        let cutout = try? cutout(for: analysisImage, model: model, foodModel: foodModel)
         return PreparedMealPhoto(original: original.data, format: original.format, cutout: cutout)
     }
 
@@ -176,12 +178,16 @@ enum MealPhotoProcessing {
         let resized = source.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
         let width = Int(resized.extent.width.rounded())
         let height = Int(resized.extent.height.rounded())
+        return renderMask(resized, width: width, height: height)
+    }
+
+    private static func renderMask(_ image: CIImage, width: Int, height: Int) -> CGImage? {
         let bounds = CGRect(x: 0, y: 0, width: width, height: height)
         let rowBytes = (width + 63) / 64 * 64
         var pixels = Data(count: rowBytes * height)
         pixels.withUnsafeMutableBytes { buffer in
             guard let base = buffer.baseAddress else { return }
-            context.render(resized.clampedToExtent(), toBitmap: base, rowBytes: rowBytes, bounds: bounds,
+            context.render(image.clampedToExtent(), toBitmap: base, rowBytes: rowBytes, bounds: bounds,
                            format: .L8, colorSpace: nil)
         }
         guard let provider = CGDataProvider(data: pixels as CFData) else { return nil }
@@ -210,7 +216,8 @@ enum MealPhotoProcessing {
         return context.createCGImage(adjusted, from: source.extent)
     }
 
-    private static func vessel(for image: CGImage, region: MaskRegion, subjects: Int) -> MealVessel? {
+    private static func vessel(for image: CGImage, region: MaskRegion, subjects: Int,
+                               preservesContainer: Bool) -> MealVessel? {
         let imageRect = CGRect(x: 0, y: 0, width: image.width, height: image.height)
         let scale = CGAffineTransform(scaleX: imageRect.width, y: imageRect.height)
         let bounds = region.bounds.applying(scale)
@@ -222,6 +229,7 @@ enum MealPhotoProcessing {
         let food = labels["food"] ?? 0
         let drink = labels["drink"] ?? 0
         guard food >= 0.18 || drink >= 0.42 else { return nil }
+        if !preservesContainer && (drink >= 0.45 || (labels["soup"] ?? 0) >= 0.36) { return nil }
         if containsHand(in: image, region: region.bounds) { return nil }
 
         if subjects > 1 { return .board }
@@ -258,46 +266,150 @@ enum MealPhotoProcessing {
         }
     }
 
-    private static func candidate(for image: CGImage) throws -> Candidate? {
-        guard let result = try segmentation(for: image), !result.selected.isEmpty,
-              !result.hasOtherSubjects, let mask = try mask(for: result.selected, in: result),
-              let region = renderedRegion(of: mask) else { return nil }
-        return Candidate(mask: mask, region: region, subjects: result.selected.count)
+    private static func candidate(from mask: CGImage, subjects: Int) -> Candidate? {
+        guard let region = renderedRegion(of: mask) else { return nil }
+        return Candidate(mask: mask, region: region, subjects: subjects)
     }
 
-    static func cutout(for image: CGImage, model: () -> MealSubjectModel?) throws -> PreparedMealPhoto.Cutout? {
-        guard let first = try candidate(for: image) else { return nil }
-        var candidate = first
+    private static func candidate(from result: Segmentation?) throws -> Candidate? {
+        guard let result, !result.selected.isEmpty, !result.hasOtherSubjects,
+              let mask = try mask(for: result.selected, in: result) else { return nil }
+        return candidate(from: mask, subjects: result.selected.count)
+    }
+
+    static func cutout(for image: CGImage, model: () -> MealSubjectModel?,
+                       foodModel: () -> FoodCoverageModel? = { .bundled }) throws -> PreparedMealPhoto.Cutout? {
+        let result = try segmentation(for: image)
+        let first = try candidate(from: result)
+        var subjectMask: CGImage?
+        var triedSubjectMask = false
+        func subject() -> CGImage? {
+            if !triedSubjectMask {
+                subjectMask = try? model()?.mask(for: image)
+                triedSubjectMask = true
+            }
+            return subjectMask
+        }
+
+        let initial = first.flatMap { originalCandidate(for: image, first: $0, subjectMask: subject) }
+        let coverage = try? foodModel()?.coverage(for: image)
+        if let initial, initial.canPlate {
+            let preserved = coverage.map { meal in
+                FoodCoverageEvidence.samples(in: initial.mask).map(meal.preservesMeal) ?? false
+            } ?? true
+            if preserved, let cutout = encodeCutout(initial, photo: image) { return cutout }
+        }
+        guard let coverage, coverage.canRecover else { return nil }
+        let full = result.flatMap { try? mask(for: $0.observation.allInstances, in: $0) }
+        let padded = try? paddedMask(for: image)
+        let subject = subject()
+        let all = [(full, result?.observation.allInstances.count ?? 1), (padded, 1), (subject, 1)]
+        var evidence = [UInt8](repeating: 0, count: FoodCoverageEvidence.side * FoodCoverageEvidence.side)
+        var sources: [(mask: CGImage, samples: [UInt8], subjects: Int)] = []
+        for (mask, subjects) in all {
+            guard let mask, let samples = FoodCoverageEvidence.samples(in: mask) else { continue }
+            if coverage.supportsFullSubject(samples),
+               let candidate = candidate(from: mask, subjects: subjects), candidate.canPlate,
+               let cutout = encodeCutout(candidate, photo: image) {
+                return cutout
+            }
+            for index in evidence.indices { evidence[index] = max(evidence[index], samples[index]) }
+            sources.append((mask, samples, subjects))
+        }
+
+        guard let food = coverage.foodMask(supportedBy: evidence) else { return nil }
+        if let cutout = cutout(from: food, keeping: nil, subjects: 1, coverage: coverage, photo: image) {
+            return cutout
+        }
+
+        // Restore confirmed food only where another segmentation also sees foreground.
+        let supportedFood = zip(food, evidence).map { $1 >= 102 ? $0 : 0 }
+        for source in sources.reversed() {
+            let combined = zip(source.samples, supportedFood).map { max($0, $1) }
+            if coverage.supportsFullSubject(combined),
+               let cutout = cutout(from: supportedFood, keeping: source.mask, subjects: source.subjects,
+                                  coverage: coverage, photo: image) {
+                return cutout
+            }
+        }
+        return nil
+    }
+
+    private static func encodeCutout(_ candidate: Candidate, photo: CGImage,
+                                     preservesContainer: Bool = true) -> PreparedMealPhoto.Cutout? {
+        guard let style = vessel(for: photo, region: candidate.region, subjects: candidate.subjects,
+                                 preservesContainer: preservesContainer),
+              let data = encode(candidate.mask, as: .png) else { return nil }
+        return .init(mask: data, vessel: style)
+    }
+
+    private static func cutout(from food: [UInt8], keeping existing: CGImage?, subjects: Int,
+                               coverage: FoodCoverageEvidence, photo: CGImage) -> PreparedMealPhoto.Cutout? {
+        guard let draft = FoodCoverageEvidence.image(from: food) else { return nil }
+        let side: CGFloat = 384
+        let original = CIImage(cgImage: photo).transformed(by: CGAffineTransform(
+            scaleX: side / CGFloat(photo.width), y: side / CGFloat(photo.height)
+        ))
+        let small = CIImage(cgImage: draft, options: [.colorSpace: NSNull()])
+        let filter = CIFilter.edgePreserveUpsample()
+        filter.inputImage = original
+        filter.smallImage = small
+        filter.spatialSigma = 3
+        filter.lumaSigma = 0.10
+        let refined = filter.outputImage ?? small.transformed(by: CGAffineTransform(
+            scaleX: side / CGFloat(draft.width), y: side / CGFloat(draft.height)
+        ))
+        let mask: CIImage
+        if let existing {
+            let previous = CIImage(cgImage: existing, options: [.colorSpace: NSNull()]).transformed(by: CGAffineTransform(
+                scaleX: side / CGFloat(existing.width), y: side / CGFloat(existing.height)
+            ))
+            mask = refined.applyingFilter("CIMaximumCompositing", parameters: [kCIInputBackgroundImageKey: previous])
+        } else {
+            mask = refined
+        }
+        guard let rendered = renderMask(mask, width: Int(side), height: Int(side)),
+              let samples = FoodCoverageEvidence.samples(in: rendered), coverage.preservesMeal(samples),
+              let candidate = candidate(from: rendered, subjects: subjects), candidate.canPlate else { return nil }
+        return encodeCutout(candidate, photo: photo, preservesContainer: existing != nil)
+    }
+
+    private static func paddedMask(for photo: CGImage) throws -> CGImage? {
+        let source = CIImage(cgImage: photo)
+        // Inference gets context beyond the frame, then its mask is aligned to the unchanged source.
+        let extent = source.extent.insetBy(dx: -source.extent.width * 0.12, dy: -source.extent.height * 0.12).integral
+        guard let padded = context.createCGImage(source.clampedToExtent(), from: extent),
+              let result = try segmentation(for: padded),
+              let mask = try mask(for: result.observation.allInstances, in: result) else { return nil }
+        let insetX = (Double(mask.width) * -extent.minX / extent.width).rounded()
+        let insetY = (Double(mask.height) * -extent.minY / extent.height).rounded()
+        return mask.cropping(to: CGRect(x: insetX, y: insetY,
+                                       width: Double(mask.width) - 2 * insetX, height: Double(mask.height) - 2 * insetY))
+    }
+
+    private static func originalCandidate(for image: CGImage, first: Candidate,
+                                          subjectMask: () -> CGImage?) -> Candidate {
         if !first.canPlate,
            (0.17...0.30).contains(first.region.borderContact),
            let contrasted = adjustedContrast(image),
-           let refined = try? Self.candidate(for: contrasted), refined.canPlate,
+           let refined = try? candidate(from: segmentation(for: contrasted)), refined.canPlate,
            refined.region.borderContact < first.region.borderContact - 0.008,
            first.subjects == refined.subjects,
            (0.82...1.12).contains(refined.region.coverage / first.region.coverage) {
-            candidate = refined
+            return refined
         }
-        if !candidate.canPlate, let alternative = recoveredCandidate(for: image, from: first, model: model) {
-            candidate = alternative
+        if !first.canPlate, first.subjects == 1, first.region.coverage >= 0.24,
+           first.region.centerDistance < 0.23, first.region.borderContact >= 0.17,
+           let mask = subjectMask(), let recovered = candidate(from: mask, subjects: 1),
+           recovered.region.borderContact < 0.08, recovered.region.coverage >= first.region.coverage * 0.30 {
+            let bounds = recovered.region.bounds
+            let overlap = bounds.intersection(first.region.bounds)
+            let area = bounds.width * bounds.height
+            if overlap.width * overlap.height >= area * 0.89, recovered.region.coverage >= area * 0.43 {
+                return recovered
+            }
         }
-        guard candidate.canPlate,
-              let style = vessel(for: image, region: candidate.region, subjects: candidate.subjects),
-              let data = encode(candidate.mask, as: .png) else { return nil }
-        return PreparedMealPhoto.Cutout(mask: data, vessel: style)
-    }
-
-    private static func recoveredCandidate(for image: CGImage, from original: Candidate,
-                                           model: () -> MealSubjectModel?) -> Candidate? {
-        guard original.subjects == 1, original.region.coverage >= 0.24,
-              original.region.centerDistance < 0.23, original.region.borderContact >= 0.17,
-              let model = model(), let mask = try? model.mask(for: image), let region = renderedRegion(of: mask),
-              region.borderContact < 0.08, region.coverage >= original.region.coverage * 0.30
-        else { return nil }
-        let bounds = region.bounds
-        let overlap = bounds.intersection(original.region.bounds)
-        let area = bounds.width * bounds.height
-        guard overlap.width * overlap.height >= area * 0.89, region.coverage >= area * 0.43 else { return nil }
-        return Candidate(mask: mask, region: region, subjects: 1)
+        return first
     }
 
     static func foreground(of image: CGImage, mask: CGImage) -> CGImage? {

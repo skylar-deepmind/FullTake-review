@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A02210000000000000000001 /* FoodCoverageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02210000000000000000005 /* FoodCoverageModel.swift */; };
+		A02210000000000000000002 /* FoodCoverageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02210000000000000000005 /* FoodCoverageModel.swift */; };
+		A02210000000000000000003 /* FoodCoverage.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = A02210000000000000000006 /* FoodCoverage.mlpackage */; };
+		A02210000000000000000004 /* FoodCoverage-Notice.txt in Resources */ = {isa = PBXBuildFile; fileRef = A02210000000000000000007 /* FoodCoverage-Notice.txt */; };
 		A02200000000000000000007 /* MealSubjectModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02200000000000000000009 /* MealSubjectModel.swift */; };
 		A02200000000000000000008 /* MealSubjectModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02200000000000000000009 /* MealSubjectModel.swift */; };
 		A0220000000000000000000A /* MealSubject.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = A0220000000000000000000B /* MealSubject.mlpackage */; };
@@ -80,6 +84,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A02210000000000000000005 /* FoodCoverageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodCoverageModel.swift; sourceTree = "<group>"; };
+		A02210000000000000000006 /* FoodCoverage.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; name = FoodCoverage.mlpackage; path = Models/FoodCoverage.mlpackage; sourceTree = "<group>"; };
+		A02210000000000000000007 /* FoodCoverage-Notice.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "FoodCoverage-Notice.txt"; path = "Models/FoodCoverage-Notice.txt"; sourceTree = "<group>"; };
 		A02200000000000000000009 /* MealSubjectModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSubjectModel.swift; sourceTree = "<group>"; };
 		A0220000000000000000000B /* MealSubject.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; name = MealSubject.mlpackage; path = Models/MealSubject.mlpackage; sourceTree = "<group>"; };
 		A0220000000000000000000D /* U2Netp-Notice.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "U2Netp-Notice.txt"; path = "Models/U2Netp-Notice.txt"; sourceTree = "<group>"; };
@@ -138,6 +145,9 @@
 				9434821C505761C7FB75102D /* MealPhoto.swift */,
 				A02200000000000000000003 /* MealPhotoProcessing.swift */,
 				A02200000000000000000009 /* MealSubjectModel.swift */,
+				A02210000000000000000005 /* FoodCoverageModel.swift */,
+				A02210000000000000000006 /* FoodCoverage.mlpackage */,
+				A02210000000000000000007 /* FoodCoverage-Notice.txt */,
 				A0220000000000000000000B /* MealSubject.mlpackage */,
 				A0220000000000000000000D /* U2Netp-Notice.txt */,
 				A1251C85F58A79F78CB5D848 /* MealStore.swift */,
@@ -308,6 +318,7 @@
 			files = (
 				1C992D20015CBFF0E4E56D80 /* Assets.xcassets in Resources */,
 				A0220000000000000000000C /* U2Netp-Notice.txt in Resources */,
+				A02210000000000000000004 /* FoodCoverage-Notice.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -335,6 +346,8 @@
 				27306193DA8F6987E8BD2390 /* MealPhoto.swift in Sources */,
 				A02200000000000000000001 /* MealPhotoProcessing.swift in Sources */,
 				A02200000000000000000007 /* MealSubjectModel.swift in Sources */,
+				A02210000000000000000001 /* FoodCoverageModel.swift in Sources */,
+				A02210000000000000000003 /* FoodCoverage.mlpackage in Sources */,
 				A0220000000000000000000A /* MealSubject.mlpackage in Sources */,
 				BC5C40CF315643FCD0A16AEF /* MealStore.swift in Sources */,
 				BE7112C5804B70311F5C8E4B /* Palette.swift in Sources */,
@@ -370,6 +383,7 @@
 				F01600000000000000000010 /* MealPhoto.swift in Sources */,
 				A02200000000000000000002 /* MealPhotoProcessing.swift in Sources */,
 				A02200000000000000000008 /* MealSubjectModel.swift in Sources */,
+				A02210000000000000000002 /* FoodCoverageModel.swift in Sources */,
 				F01600000000000000000011 /* MealStore.swift in Sources */,
 				F01600000000000000000012 /* Palette.swift in Sources */,
 			);

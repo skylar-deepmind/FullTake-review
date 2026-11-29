@@ -29,8 +29,10 @@ struct MealPhotoBenchmark {
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
         let modelPath = ProcessInfo.processInfo.environment["FULLTAKE_PHOTO_MODEL"]
         let model = try modelPath.map { try MealSubjectModel(compiledModel: URL(fileURLWithPath: $0)) }
+        let foodPath = ProcessInfo.processInfo.environment["FULLTAKE_FOOD_MODEL"]
+        let foodModel = try foodPath.map { try FoodCoverageModel(compiledModel: URL(fileURLWithPath: $0)) }
         let results = try photos.map { url in
-            try autoreleasepool { try process(url, in: output, model: model) }
+            try autoreleasepool { try process(url, in: output, model: model, foodModel: foodModel) }
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -38,11 +40,12 @@ struct MealPhotoBenchmark {
         print("Processed \(results.count) photos and plated \(results.filter { $0.vessel != nil }.count).")
     }
 
-    private static func process(_ url: URL, in output: URL, model: MealSubjectModel?) throws -> Result {
+    private static func process(_ url: URL, in output: URL, model: MealSubjectModel?,
+                                foodModel: FoodCoverageModel?) throws -> Result {
         let name = url.deletingPathExtension().lastPathComponent
         let raw = try Data(contentsOf: url)
         let start = Date.now
-        let prepared = try MealPhotoProcessing.prepare(raw, model: { model })
+        let prepared = try MealPhotoProcessing.prepare(raw, model: { model }, foodModel: { foodModel })
         let time = Int(Date.now.timeIntervalSince(start) * 1_000)
         let photoFolder = output.appending(path: name, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: photoFolder, withIntermediateDirectories: true)

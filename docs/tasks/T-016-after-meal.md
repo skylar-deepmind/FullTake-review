@@ -56,3 +56,8 @@
 - 2026-11-29 按两条新注释放大六个可见首页状态里的 16 处餐后感受插画，覆盖「还饿」「刚刚好」「很撑」。按坐、站、趴的原画比例缩放，在时间文字旁对齐落脚位置。[首页三档对照](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=7-565)
 - 灵动岛三个状态的猫咪点击区统一为 62 pt，中心间距统一为 64 pt，并对齐落脚线。中间仍略大以标明当前可保存的状态。同步调整对勾回执和收起过渡的猫咪比例。[灵动岛三档对照](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=203-1221)
 - 清理上一轮 5 条注释，保留本轮 2 条。核对三档循环切换、点猫保存和自动收起连线。设计截图存于本地 `DerivedData/Verification/T-016/CatScale/`。本轮修改范围为 Figma，未运行 App 验证。
+
+## 补记原型的连续横滑
+
+- 2026-11-29 更新灵动岛和应用内补记的 Figma 原型。猫咪画稿在裁切轨道内同方向移动一个间距，边缘的猫随轨道进出。到达下一档后，原型在相同画面位置续接循环，点猫保存的入口保留。
+- 核对两个入口共 12 条正反向过渡，覆盖三档之间的切换及两端回绕。核对每只猫在原画与过渡画板之间的身份和位移，确认过渡终点的三只可见猫与静止画板逐项对应。对照截图见 `DerivedData/Verification/T-016/CarouselMotion/`。[全流程原型](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs?page-id=5%3A279&node-id=203-1229&starting-point-node-id=203%3A1229&scaling=scale-down)

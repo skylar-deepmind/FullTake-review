@@ -67,3 +67,10 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 - 两台模拟器各通过 11 项测试，跳过 1 项真机相机用例。新增测试复核配菜遗漏、靠边直切和随 App 打包的专用模型推理。通用 iPhone Release 构建通过，最低版本为 iOS 17.0。配对 iPhone 当前不可连接，本轮未验证真机拍摄及耗时。[iOS 18.6](../../DerivedData/Verification/T-022/Refinement/ios18-delivery.xcresult) · [iOS 26.3.1](../../DerivedData/Verification/T-022/Refinement/ios26-delivery.xcresult) · [Release](../../DerivedData/Verification/T-022/Refinement/release-delivery.log)
 
 重跑时使用上面的照片批测命令。先将 `FullTake/Models/FoodCoverage.mlpackage` 用 `xcrun coremlc compile` 编译为 macOS 14.0 模型，并把编译后的路径传给 `FULLTAKE_FOOD_MODEL`。保留 `FULLTAKE_PHOTO_MODEL`，并分别运行有无食物专用模型的两次批测，可复核同一输入的差异。
+
+## 拍摄提示与拍后确认原型
+
+2026-11-29 交付会话内可点击原型。快门上方用一句「退一点拍，把整餐和配菜都拍进去。」提示构图。快门后展示装盘结果或带框原图，两种结果都提供「重拍」和「确认保存」。重拍返回取景，确认保存后该餐才出现在日记中，状态为待补记。
+
+- 用项目餐照与此前验证过的多盘贴边照模拟两种拍摄结果。可切换全屏预览、底部确认和原图对照三种布局。
+- 已在浏览器逐版走通两种拍摄结果、重拍、关闭相机和确认保存。重拍后退出可以看到空日记，两种结果确认后均会出现待补记记录。另核对 320 px 窄视口和键盘触发快门。[窄屏预览](../../DerivedData/Verification/T-022/CapturePrototype/Narrow-original-compare.png) · [确认后的日记](../../DerivedData/Verification/T-022/CapturePrototype/Diary.png)

@@ -109,6 +109,26 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(pixels(output, in: catRegion), pixels(changedKind, in: catRegion))
     }
 
+    func testCarouselKeepsAnUnwrappedPositionAndLoadsOldActivities() throws {
+        let payload = Data(#"{"fullness":"stillHungry","saved":false}"#.utf8)
+        var state = try JSONDecoder().decode(MealActivityAttributes.ContentState.self, from: payload)
+        for (offset, fullness) in [Fullness.tooFull, .justRight, .stillHungry].enumerated() {
+            state.shift(.previous)
+            XCTAssertEqual(state.position, -1 - offset)
+            XCTAssertEqual(state.fullness, fullness)
+        }
+        for (offset, fullness) in [Fullness.justRight, .tooFull, .stillHungry, .justRight].enumerated() {
+            state.shift(.next)
+            XCTAssertEqual(state.position, -2 + offset)
+            XCTAssertEqual(state.fullness, fullness)
+        }
+        state.select(.stillHungry)
+        XCTAssertEqual(state.position, 0)
+        XCTAssertEqual(state.fullness, .stillHungry)
+        let encoded = try JSONEncoder().encode(state)
+        XCTAssertEqual(try JSONDecoder().decode(MealActivityAttributes.ContentState.self, from: encoded), state)
+    }
+
     private func date(_ value: String) throws -> Date {
         try XCTUnwrap(ISO8601DateFormatter().date(from: value))
     }

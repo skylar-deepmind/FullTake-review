@@ -87,7 +87,7 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
-    func testEmptyHistoryAndUnavailableSimulatorCamera() {
+    func testEmptyHistoryAndCameraEntry() {
         continueAfterFailure = false
         let app = launch(seed: false)
         let emptyDiary = app.staticTexts["empty-diary"]
@@ -98,7 +98,12 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertEqual(recordButton.label, "记一餐")
         screenshot("00-空日记首页")
         recordButton.tap()
+        #if targetEnvironment(simulator)
         XCTAssertTrue(app.staticTexts["当前设备无法使用相机"].waitForExistence(timeout: 5))
+        #else
+        allowCameraIfNeeded(on: XCUIApplication(bundleIdentifier: "com.apple.springboard"))
+        XCTAssertTrue(app.buttons["拍摄"].waitForExistence(timeout: 10))
+        #endif
         app.buttons["关闭相机"].tap()
         XCTAssertTrue(emptyDiary.waitForExistence(timeout: 5))
     }
@@ -118,10 +123,7 @@ final class FullTakeUITests: XCTestCase {
 
         func capture() {
             app.buttons["record-meal"].tap()
-            let allow = springboard.alerts.buttons.matching(NSPredicate(
-                format: "label IN %@", ["Allow", "允许"]
-            )).firstMatch
-            if allow.waitForExistence(timeout: 3) { allow.tap() }
+            allowCameraIfNeeded(on: springboard)
             XCTAssertTrue(shutter.waitForExistence(timeout: 10))
             shutter.tap()
             XCTAssertTrue(pending.waitForExistence(timeout: 10))
@@ -143,12 +145,32 @@ final class FullTakeUITests: XCTestCase {
                 .press(forDuration: 0.7)
         }
 
-        let next = springboard.buttons["切换到刚刚好"]
-        XCTAssertTrue(next.waitForExistence(timeout: 8))
+        XCTAssertTrue(springboard.buttons["还饿"].waitForExistence(timeout: 8))
         screenshot("真机-灵动岛展开")
-        next.tap()
+
+        func switchIsland(from current: String, to next: String, left: Bool) {
+            let button = springboard.buttons["切换到\(next)"]
+            XCTAssertTrue(button.waitForExistence(timeout: 8))
+            let center = springboard.buttons[current].frame.midX
+            if left {
+                XCTAssertLessThan(button.frame.midX, center)
+            } else {
+                XCTAssertGreaterThan(button.frame.midX, center)
+            }
+            button.tap()
+            XCTAssertTrue(springboard.buttons[next].waitForExistence(timeout: 8))
+        }
+
+        switchIsland(from: "还饿", to: "很撑", left: true)
+        screenshot("真机-灵动岛右滑回绕")
+        switchIsland(from: "很撑", to: "刚刚好", left: true)
+        switchIsland(from: "刚刚好", to: "还饿", left: true)
+        switchIsland(from: "还饿", to: "刚刚好", left: false)
+        switchIsland(from: "刚刚好", to: "很撑", left: false)
+        switchIsland(from: "很撑", to: "还饿", left: false)
+        screenshot("真机-灵动岛左滑回绕")
+        switchIsland(from: "还饿", to: "刚刚好", left: false)
         let save = springboard.buttons["刚刚好"]
-        XCTAssertTrue(save.waitForExistence(timeout: 8))
         save.tap()
         screenshot("真机-灵动岛保存回执")
         XCTAssertTrue(springboard.wait(for: .runningForeground, timeout: 6))
@@ -166,20 +188,48 @@ final class FullTakeUITests: XCTestCase {
 
         capture()
         XCTAssertLessThan(completed.frame.minY, pending.frame.minY)
-        pending.tap()
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(status.waitForExistence(timeout: 8))
+        status.tap()
         let selection = app.buttons["save-selected-fullness"]
         XCTAssertTrue(selection.waitForExistence(timeout: 8))
-        selection.swipeLeft()
-        XCTAssertEqual(selection.label, "刚刚好")
-        screenshot("真机-应用内横滑补记")
+        app.navigationBars["饭后补记"].buttons.firstMatch.tap()
+        pending.tap()
+        XCTAssertTrue(selection.waitForExistence(timeout: 8))
+        XCTAssertEqual(selection.label, "还饿")
+        for label in ["刚刚好", "很撑", "还饿"] {
+            selection.swipeLeft()
+            XCTAssertEqual(selection.label, label)
+        }
+        screenshot("真机-应用内左滑回绕")
+        for label in ["很撑", "刚刚好", "还饿"] {
+            selection.swipeRight()
+            XCTAssertEqual(selection.label, label)
+        }
+        screenshot("真机-应用内右滑回绕")
+        selection.swipeRight()
+        XCTAssertEqual(selection.label, "很撑")
         selection.tap()
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 8))
         XCTAssertFalse(pending.exists)
+        let veryFull = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "很撑"
+        )).firstMatch
+        XCTAssertTrue(veryFull.waitForExistence(timeout: 8))
+        XCTAssertLessThan(completed.frame.minY, veryFull.frame.minY)
         screenshot("真机-两餐从旧到新")
         XCUIDevice.shared.press(.home)
         XCTAssertTrue(status.waitForNonExistence(timeout: 6))
         app.activate()
         #endif
+    }
+
+    @MainActor
+    private func allowCameraIfNeeded(on springboard: XCUIApplication) {
+        let allow = springboard.alerts.buttons.matching(NSPredicate(
+            format: "label IN %@", ["Allow", "允许"]
+        )).firstMatch
+        if allow.waitForExistence(timeout: 3) { allow.tap() }
     }
 
     @MainActor
@@ -204,7 +254,9 @@ final class FullTakeUITests: XCTestCase {
         app.buttons["share-meal"].tap()
         let close = app.buttons["header.closeButton"]
         XCTAssertTrue(close.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Save to Files"].exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(
+            format: "label IN %@", ["Save to Files", "存储到“文件”", "存储到文件"]
+        )).firstMatch.exists)
         XCTAssertTrue(app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS %@", "JPEG", "FullTake-")
         ).firstMatch.waitForExistence(timeout: 5))

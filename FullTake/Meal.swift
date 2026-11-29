@@ -37,10 +37,18 @@ enum Fullness: String, CaseIterable, Codable, Identifiable {
 
     var id: Self { self }
 
-    func adjacent(_ direction: Direction) -> Self {
+    var carouselIndex: Int {
+        Self.allCases.firstIndex(of: self) ?? 0
+    }
+
+    static func atCarouselPosition(_ position: Int) -> Self {
         let states = Self.allCases
-        guard let index = states.firstIndex(of: self) else { return self }
-        return states[(index + direction.rawValue + states.count) % states.count]
+        let index = position % states.count
+        return states[index < 0 ? index + states.count : index]
+    }
+
+    func adjacent(_ direction: Direction) -> Self {
+        Self.atCarouselPosition(carouselIndex + direction.rawValue)
     }
 
     enum Direction: Int, Codable {

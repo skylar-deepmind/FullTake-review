@@ -78,73 +78,67 @@ private struct MealActivityContent: View {
     let context: ActivityViewContext<MealActivityAttributes>
     static let badgeColor = Color(red: 1, green: 0.835, blue: 0.722)
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         HStack(spacing: 10) {
             ActivityMealPhoto(data: context.attributes.photo)
                 .frame(minWidth: 54, idealWidth: 110, maxWidth: 116)
                 .frame(height: 72)
-            HStack(spacing: 2) {
-                side(.previous)
-                    .opacity(context.state.saved ? 0 : 1)
-                    .allowsHitTesting(!context.state.saved)
-                    .accessibilityHidden(context.state.saved)
-                if context.state.saved {
-                    currentCat
-                        .accessibilityLabel("已补记，\(context.state.fullness.title)")
-                } else {
-                    Button(intent: SaveMealCatIntent(activityID: context.activityID, fullness: context.state.fullness)) {
-                        currentCat
+            FullnessTrack(position: context.state.position, style: .liveActivity, showsNeighbors: !context.state.saved)
+                .animation(reduceMotion ? nil : FullnessTrack.animation, value: context.state.position)
+                .overlay {
+                    if context.state.saved {
+                        checkmark
+                    } else {
+                        controls
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(context.state.fullness.title)
-                    .accessibilityHint("保存这餐的饱腹感")
                 }
-                side(.next)
-                    .opacity(context.state.saved ? 0 : 1)
-                    .allowsHitTesting(!context.state.saved)
-                    .accessibilityHidden(context.state.saved)
-            }
-            .frame(maxWidth: .infinity)
-            .layoutPriority(1)
+                .frame(width: 192, height: 68)
+                .frame(maxWidth: .infinity)
+                .layoutPriority(1)
         }
         .frame(maxWidth: .infinity)
-        .animation(.easeOut(duration: 0.22), value: context.state)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: context.state.saved)
     }
 
-    private var currentCat: some View {
-        CatArt(fullness: context.state.fullness)
-            .frame(width: 64, height: 51)
-            .id(context.state.fullness)
-            .transition(.opacity)
-            .overlay(alignment: .bottomTrailing) {
-                if context.state.saved {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(Color(red: 0.21, green: 0.13, blue: 0.1))
-                        .frame(width: 18, height: 18)
-                        .background(Self.badgeColor, in: Circle())
-                        .padding(.trailing, 10)
-                        .padding(.bottom, 3)
-                        .transition(.scale.combined(with: .opacity))
-                }
+    private var controls: some View {
+        HStack(spacing: 0) {
+            side(.previous)
+            Button(intent: SaveMealCatIntent(activityID: context.activityID, fullness: context.state.fullness)) {
+                hitArea
             }
-            .frame(minWidth: 64, minHeight: 58)
+            .buttonStyle(.plain)
+            .accessibilityLabel(context.state.fullness.title)
+            .accessibilityHint("保存这餐的饱腹感")
+            side(.next)
+        }
+        .transition(.identity)
+    }
+
+    private var checkmark: some View {
+        Image(systemName: "checkmark")
+            .font(.system(size: 9, weight: .bold))
+            .foregroundStyle(Color(red: 0.21, green: 0.13, blue: 0.1))
+            .frame(width: 18, height: 18)
+            .background(Self.badgeColor, in: Circle())
+            .offset(x: 15, y: 20)
+            .transition(.scale.combined(with: .opacity))
+            .accessibilityLabel("已补记，\(context.state.fullness.title)")
+    }
+
+    private var hitArea: some View {
+        Color.clear
+            .frame(width: 64, height: 68)
             .contentShape(Rectangle())
     }
 
     private func side(_ direction: Fullness.Direction) -> some View {
-        let neighbor = context.state.fullness.adjacent(direction)
-        return Button(intent: ShiftMealCatIntent(activityID: context.activityID, direction: direction)) {
-            CatArt(fullness: neighbor)
-                .frame(width: 38, height: 32)
-                .opacity(0.6)
-                .id(neighbor)
-                .transition(.opacity)
-                .frame(width: 44, height: 58)
-                .contentShape(Rectangle())
+        Button(intent: ShiftMealCatIntent(activityID: context.activityID, direction: direction)) {
+            hitArea
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("切换到\(neighbor.title)")
+        .accessibilityLabel("切换到\(context.state.fullness.adjacent(direction).title)")
     }
 }
 

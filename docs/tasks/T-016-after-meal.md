@@ -61,3 +61,9 @@
 
 - 2026-11-29 更新灵动岛和应用内补记的 Figma 原型。猫咪画稿在裁切轨道内同方向移动一个间距，边缘的猫随轨道进出。到达下一档后，原型在相同画面位置续接循环，点猫保存的入口保留。
 - 核对两个入口共 12 条正反向过渡，覆盖三档之间的切换及两端回绕。核对每只猫在原画与过渡画板之间的身份和位移，确认过渡终点的三只可见猫与静止画板逐项对应。对照截图见 `DerivedData/Verification/T-016/CarouselMotion/`。[全流程原型](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs?page-id=5%3A279&node-id=203-1229&starting-point-node-id=203%3A1229&scaling=scale-down)
+
+## 连续横滑原生实装与真机验证
+
+- 2026-11-29 将 0.28 秒的横移动效实装到 SwiftUI 补记页和灵动岛。应用内的猫跟随手指滑动，灵动岛长按展开后点左右猫切换。三档共用一条可循环的轨道，每次换档只移动一格，回绕时延续当前方向。开启 iOS 的「减弱动态效果」后直接切换。
+- iPhone 15 Pro Max（iOS 27.2.1）签名安装，8 项测试通过。实际拍照两次，验证两处各自的双向切换与回绕、轻点灵动岛返回对应补记页、点中间猫保存、对勾和灵动岛收起、两餐从旧到新排列，以及编辑、删除、重开后保留记录和系统分享面板。测试使用独立数据。
+- iOS 18.6 模拟器 7 项通过，真机专用测试跳过。通用 iPhone Release 构建通过。应用内动效已用模拟器录屏逐帧核对。灵动岛在真机上核对了切换方向、切换前后的画面和保存回执，真机录屏未成功导出，未复核中间帧。证据见本地 `DerivedData/Verification/T-016/NativeCarousel/` 下的 `App-Contact.png`、`PhoneScreens/`、`Physical.xcresult`、`PhysicalVisual.xcresult`、`Simulator.xcresult` 和 `Release.log`。

@@ -8,6 +8,20 @@ struct MealActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var fullness: Fullness = .stillHungry
         var saved = false
+        private var carouselPosition: Int?
+
+        var position: Int { carouselPosition ?? fullness.carouselIndex }
+
+        mutating func shift(_ direction: Fullness.Direction) {
+            let next = position + direction.rawValue
+            carouselPosition = next
+            fullness = .atCarouselPosition(next)
+        }
+
+        mutating func select(_ option: Fullness) {
+            guard option != fullness else { return }
+            shift(fullness.adjacent(.next) == option ? .next : .previous)
+        }
     }
 
     let mealID: UUID
@@ -68,7 +82,7 @@ enum MealActivityCoordinator {
         guard let activity = active(id), handling.insert(id).inserted else { return }
         defer { handling.remove(id) }
         var state = activity.content.state
-        state.fullness = state.fullness.adjacent(direction)
+        state.shift(direction)
         await activity.update(ActivityContent(state: state, staleDate: nil))
     }
 
@@ -84,7 +98,7 @@ enum MealActivityCoordinator {
 
         try store.update(mealID, fullness: fullness)
         var state = activity.content.state
-        state.fullness = fullness
+        state.select(fullness)
         state.saved = true
         let content = ActivityContent(state: state, staleDate: nil)
         await activity.update(content)

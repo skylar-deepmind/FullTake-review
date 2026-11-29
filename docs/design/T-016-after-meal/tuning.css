@@ -1,0 +1,135 @@
+.tuning-workbench {
+  grid-template-columns: minmax(0, 1fr) minmax(198px, 254px);
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(14px, 4vw, 38px);
+  max-width: 824px;
+  padding: 16px clamp(12px, 3vw, 24px);
+}
+.tuning-workbench .stage { grid-area: 1 / 1; }
+.tuning-controls {
+  grid-area: 1 / 2;
+  align-self: start;
+  width: 100%;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid #dfd3c7;
+  border-radius: 18px;
+  background: #fbf8f3;
+}
+.tuning-controls header { display: block; }
+.tuning-controls .wordmark { color: #6b5145; font-size: 15px; letter-spacing: -.15px; }
+.tuning-controls h1 { margin-top: 8px; font-size: 21px; letter-spacing: -.04em; }
+.tuning-controls button {
+  min-height: 32px;
+  padding: 4px 7px;
+  border: 1px solid #e1d3c6;
+  border-radius: 8px;
+  background: #fffdf8;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tuning-controls button:hover { border-color: #aa7660; }
+.tuning-controls button[aria-pressed="true"] { border-color: #c37e62; background: #f3e2d8; color: #6f3524; }
+.tuning-presets, .tuning-entry { display: flex; flex-wrap: wrap; gap: 5px; }
+.tuning-presets { margin: 14px 0; }
+.tuning-entry { margin-top: 14px; }
+.tuning-sliders { display: grid; gap: 7px; }
+.tuning-slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; align-items: baseline; }
+.tuning-slider label { font-size: 13px; font-weight: 640; }
+.tuning-slider output { color: #744936; font-size: 12px; font-variant-numeric: tabular-nums; }
+.tuning-slider input { grid-column: 1 / -1; margin: 0; height: 24px; width: 100%; accent-color: #a13c24; cursor: pointer; }
+.tuning-slider input:focus-visible { outline: 2px solid #a13c24; outline-offset: 2px; border-radius: 20px; }
+.tuning-controls .instruction { margin-top: 9px; min-height: 0; font-size: 11px; }
+.tuning-controls .instruction:empty { display: none; }
+.tuning-controls .dimensions { display: flex; flex-wrap: wrap; margin-top: 14px; }
+
+.tuning-workbench .island:is([data-mode="expanded"],[data-mode="success"]) { height: 152px; }
+.tuning-workbench .island[data-mode="finishing"] { width: 188px; }
+.tuning-island { position: absolute; inset: 0 auto auto 50%; translate: -50% 0; width: 408px; height: 152px; }
+.tuning-island header { position: absolute; top: 24px; left: 26px; right: 24px; z-index: 3; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.tuning-island header strong { font-size: 14px; }
+.tuning-island header time { color: #fff6ee76; font-size: 12px; font-variant-numeric: tabular-nums; }
+.tuning-island-photo { position: absolute; left: 26px; top: 55px; width: 112px; height: 72px; border-radius: 17px; object-fit: cover; }
+.tuning-island .tuning-carousel, .tuning-receipt {
+  --center-x: calc(257px + var(--cat-x));
+  --baseline: calc(126px + var(--cat-y));
+  --pitch: var(--cat-pitch);
+  --scale-art: var(--cat-scale);
+}
+.tuning-carousel { position: absolute; inset: 0; overflow: hidden; }
+.tuning-art { position: absolute; inset: 0; pointer-events: none; }
+.tuning-art img, .tuning-cat-target {
+  position: absolute;
+  left: calc(var(--center-x) + var(--slot) * var(--pitch));
+  top: var(--baseline);
+}
+.tuning-art img {
+  max-width: none; width: auto; height: var(--art-height);
+  transform: translate(-50%, -100%) scale(var(--scale-art));
+  transform-origin: center bottom;
+  opacity: var(--visibility);
+}
+.tuning-carousel.sliding .tuning-art img { transition: left .28s ease-out, height .28s ease-out, opacity .28s ease-out; }
+.tuning-cat-target {
+  translate: -50% -100%;
+  width: var(--pitch);
+  height: 68px;
+  border-radius: 12px;
+  touch-action: pan-y;
+}
+.tuning-cat-target:focus-visible { outline-offset: -3px; }
+.tuning-receipt { position: absolute; inset: 0; }
+.tuning-receipt > img { position: absolute; max-width: none; width: auto; height: calc(58px * var(--scale-art)); left: var(--center-x); top: var(--baseline); translate: -50% -100%; }
+.tuning-receipt > img[src$="/full.png"] { height: calc(33px * var(--scale-art)); }
+.tuning-receipt > span {
+  display: grid; place-items: center; position: absolute; left: calc(var(--center-x) + 16px); top: calc(var(--baseline) - 9px);
+  width: 18px; height: 18px; translate: -50% -50%; border-radius: 50%; background: var(--peach); color: var(--ink);
+  animation: tuning-check .22s ease-out both;
+}
+.tuning-receipt svg { width: 14px; }
+.tuning-island :is(header, .tuning-island-photo) { transition: opacity .22s ease-out; }
+.tuning-receipt > :is(img, span) { transition: left .42s ease-out, top .42s ease-out, width .42s ease-out, height .42s ease-out; }
+.tuning-workbench .island[data-mode="finishing"] :is(.tuning-island-photo, .tuning-island header) { opacity: 0; }
+.tuning-workbench .island[data-mode="finishing"] .tuning-receipt { --center-x: 263px; --baseline: 32px; --scale-art: .43; z-index: 3; }
+.tuning-workbench .island[data-mode="finishing"] .tuning-receipt > span { width: 13px; height: 13px; }
+@keyframes tuning-check { from { opacity: 0; scale: .65; } to { opacity: 1; scale: 1; } }
+
+.tuning-app, .tuning-diary { position: absolute; inset: 0; background: #f7f7f7; color: #262221; }
+.tuning-diary { background: #fff; }
+.tuning-app nav { position: absolute; inset: 65px 24px auto; height: 44px; display: grid; place-items: center; }
+.tuning-app nav button { position: absolute; left: 0; display: grid; place-items: center; width: 42px; height: 42px; }
+.tuning-app nav svg { width: 20px; }
+.tuning-app nav h2 { font-size: 18px; }
+.tuning-detail-photo { position: absolute; top: 126px; left: 24px; width: 382px; height: 282px; border-radius: 24px; object-fit: cover; }
+.tuning-meta { position: absolute; inset: 421px 24px auto; display: flex; align-items: center; justify-content: space-between; }
+.tuning-meta time, .tuning-row time { color: #61574f; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tuning-app .tuning-carousel { inset: 471px 24px auto; height: 132px; --center-x: 50%; --baseline: 125px; --pitch: 142px; --scale-art: 1.85; touch-action: pan-y; }
+.tuning-app .tuning-cat-target { height: 112px; }
+.tuning-current { position: absolute; top: 611px; inset-inline: 0; text-align: center; font-size: 25px; }
+.tuning-dots { position: absolute; top: 663px; inset-inline: 0; display: flex; justify-content: center; gap: 5px; }
+.tuning-dots span { width: 5px; height: 5px; border-radius: 10px; background: #a99081; }
+.tuning-dots .selected { width: 14px; background: #332019; }
+.tuning-diary-cat { position: absolute; left: 24px; top: 73px; width: 103px; }
+.tuning-day { position: absolute; inset: 154px 24px auto; }
+.tuning-day h2 { font-size: 18px; }
+.tuning-row { position: relative; display: grid; align-items: center; grid-template-columns: 1fr 1fr; gap: 42px; width: 100%; padding: 17px 0; text-align: left; }
+.tuning-row::after { content: ""; position: absolute; left: calc(50% - 2px); top: 5%; bottom: 2%; border-left: 3px solid #d1b8a4; border-radius: 100%; transform: rotate(-7deg); }
+.tuning-diary-photo { width: 100%; height: 126px; border-radius: 50%; object-fit: cover; }
+.tuning-meal-summary { display: flex; gap: 5px; align-items: center; margin-top: 5px; font-size: 15px; font-weight: 700; }
+.tuning-meal-summary img { width: 47px; height: 38px; object-fit: contain; }
+.tuning-pending { padding: 7px 10px; border-radius: 18px; background: #232323; color: white; font-size: 13px; }
+
+@media (max-width: 700px) {
+  .tuning-controls { display: block; padding: 13px; }
+  .tuning-controls .dimensions { gap: 3px 6px; }
+}
+@media (max-width: 470px) {
+  .tuning-workbench { min-height: 535px; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(270px, 1fr) auto; gap: 8px; padding: 8px 12px; }
+  .tuning-workbench .stage { grid-area: 1 / 1; }
+  .tuning-controls { grid-area: 2 / 1; padding: 9px 12px; }
+  .tuning-controls header { display: flex; align-items: baseline; gap: 8px; }
+  .tuning-controls h1 { margin: 0; font-size: 16px; }
+  .tuning-sliders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
+  .tuning-presets, .tuning-entry { margin-block: 5px; }
+  .tuning-controls .dimensions { margin-top: 6px; }
+}

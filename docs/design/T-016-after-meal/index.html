@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FullTake · 饭后补记原型</title>
   <link rel="stylesheet" href="./prototype.css">
-  <script type="module" src="./prototype.js"></script>
+  <link rel="stylesheet" href="./tuning.css">
+  <script type="module">
+    if (new URLSearchParams(location.search).has("tune")) await import("./tuning.js");
+    else await import("./prototype.js");
+  </script>
 </head>
 <body>
   <main class="workbench">

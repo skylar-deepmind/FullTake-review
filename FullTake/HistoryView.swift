@@ -272,15 +272,6 @@ private struct TimelineMealRow: View {
     let top: TimelineStroke.Join
     let bottom: TimelineStroke.Join
 
-    private var bend: CGFloat {
-        switch meal.fullness {
-        case nil: 14
-        case .stillHungry: 16
-        case .justRight: 20
-        case .tooFull: 24
-        }
-    }
-
     private var catSize: CGSize {
         switch meal.fullness {
         case .stillHungry: CGSize(width: 44, height: 52)
@@ -291,34 +282,22 @@ private struct TimelineMealRow: View {
     }
 
     var body: some View {
-        let clearance: CGFloat = 14
-        let photoInset = bend + clearance
-        let dotOffset = photoLeading ? -bend : bend
+        let layout = TimelineMealLayout(fullness: meal.fullness, photoLeading: photoLeading, top: top, bottom: bottom)
 
-        TimelineColumns(
-            leadingInset: photoLeading ? photoInset : clearance,
-            trailingInset: photoLeading ? clearance : photoInset
-        ) {
-            if photoLeading {
-                photo
-                summary
-            } else {
-                summary
-                photo
-            }
+        layout {
+            photo
+            summary
         }
-        .frame(minHeight: 146)
-        .padding(.vertical, 5)
         .background {
-            TimelineStroke(section: .meal(bend: dotOffset, top: top, bottom: bottom))
+            layout.stroke
                 .stroke(Palette.journalLine, style: TimelineStroke.style)
                 .overlay {
                     Circle()
                         .fill(Palette.journalInk)
-                        .frame(width: 8, height: 8)
+                        .frame(width: TimelineMealLayout.dotRadius * 2, height: TimelineMealLayout.dotRadius * 2)
                         .padding(3)
                         .background(Palette.journalCanvas, in: Circle())
-                        .offset(x: dotOffset)
+                        .offset(x: layout.dotOffset)
                 }
                 .accessibilityHidden(true)
         }
@@ -342,12 +321,10 @@ private struct TimelineMealRow: View {
             if let fullness = meal.fullness {
                 let cat = CatArt(fullness: fullness).frame(width: catSize.width, height: catSize.height)
                 ViewThatFits(in: .horizontal) {
-                    if fullness != .tooFull {
-                        HStack(spacing: 6) {
-                            if !photoLeading { cat }
-                            words
-                            if photoLeading { cat }
-                        }
+                    HStack(spacing: 6) {
+                        if !photoLeading { cat }
+                        words
+                        if photoLeading { cat }
                     }
                     VStack(alignment: alignment, spacing: 4) {
                         words
@@ -383,7 +360,86 @@ private struct TimelineMealRow: View {
     }
 }
 
-// Both columns are measured against the space on their side of the shared centerline.
+struct TimelineMealLayout: Layout {
+    static let contentGap: CGFloat = 14
+    static let dotRadius: CGFloat = 4
+    private static let curveClearance = TimelineStroke.style.lineWidth / 2 + contentGap
+
+    let fullness: Fullness?
+    let photoLeading: Bool
+    let top: TimelineStroke.Join
+    let bottom: TimelineStroke.Join
+
+    private var bend: CGFloat {
+        switch fullness {
+        case nil: 14
+        case .stillHungry: 16
+        case .justRight: 20
+        case .tooFull: 24
+        }
+    }
+
+    private var summaryDirection: CGFloat { photoLeading ? 1 : -1 }
+    private var dotClearance: CGFloat { Self.dotRadius + Self.contentGap }
+    var dotOffset: CGFloat { -summaryDirection * bend }
+    var stroke: TimelineStroke { TimelineStroke(section: .meal(bend: dotOffset, top: top, bottom: bottom)) }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let proposedWidth = proposal.width ?? .infinity
+        let width = proposedWidth.isFinite ? proposedWidth : max(
+            2 * (subviews[0].sizeThatFits(.unspecified).width + bend + dotClearance),
+            2 * (subviews[1].sizeThatFits(.unspecified).width + Self.curveClearance)
+        )
+        let photo = subviews[0].sizeThatFits(ProposedViewSize(width: photoWidth(in: width), height: nil))
+        let summary = subviews[1].sizeThatFits(ProposedViewSize(width: summaryWidth(in: width), height: nil))
+        return CGSize(width: width, height: rowHeight(photo: photo.height, summary: summary.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let photoProposal = ProposedViewSize(width: photoWidth(in: bounds.width), height: nil)
+        let summaryProposal = ProposedViewSize(width: summaryWidth(in: bounds.width), height: nil)
+        let summaryHeight = subviews[1].sizeThatFits(summaryProposal).height
+        subviews[0].place(
+            at: CGPoint(x: photoEdge(in: bounds), y: bounds.midY), anchor: photoLeading ? .trailing : .leading,
+            proposal: photoProposal
+        )
+        subviews[1].place(
+            at: CGPoint(x: summaryEdge(in: bounds, height: summaryHeight), y: bounds.midY),
+            anchor: photoLeading ? .leading : .trailing, proposal: summaryProposal
+        )
+    }
+
+    func rowHeight(photo: CGFloat, summary: CGFloat) -> CGFloat {
+        // Give tall summaries room above and below so they stay near the bend instead of the joins.
+        max(156, photo + 10, summary + 44)
+    }
+
+    func photoWidth(in width: CGFloat) -> CGFloat {
+        max(0, width / 2 - bend - dotClearance)
+    }
+
+    func summaryWidth(in width: CGFloat) -> CGFloat {
+        max(0, width / 2 - Self.curveClearance)
+    }
+
+    func photoEdge(in bounds: CGRect) -> CGFloat {
+        bounds.midX + dotOffset - summaryDirection * dotClearance
+    }
+
+    func summaryEdge(in bounds: CGRect, height: CGFloat) -> CGFloat {
+        let dotEdge = bounds.midX + dotOffset + summaryDirection * dotClearance
+        let band = CGRect(x: bounds.minX, y: bounds.midY - height / 2, width: bounds.width, height: height)
+        // Measure the same curve that is drawn, padded by the desired gap and clipped to the summary's height.
+        let paddedCurve = stroke.path(in: bounds).cgPath.copy(
+            strokingWithWidth: Self.curveClearance * 2, lineCap: .round, lineJoin: .round, miterLimit: 1
+        )
+        let clearance = paddedCurve.intersection(CGPath(rect: band, transform: nil)).boundingBoxOfPath
+        guard !clearance.isNull else { return dotEdge }
+        return photoLeading ? max(dotEdge, clearance.maxX) : min(dotEdge, clearance.minX)
+    }
+}
+
+// The date heading stays on one side of the shared centerline.
 private struct TimelineColumns: Layout {
     let leadingInset: CGFloat
     let trailingInset: CGFloat
@@ -414,7 +470,7 @@ private struct TimelineColumns: Layout {
     }
 }
 
-private struct TimelineStroke: Shape {
+struct TimelineStroke: Shape {
     static let style = StrokeStyle(lineWidth: 2.5, lineCap: .round)
     static let dateOffset: CGFloat = 8
 

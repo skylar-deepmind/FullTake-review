@@ -6,6 +6,63 @@ import XCTest
 final class MealTests: XCTestCase {
     private let timeZone = TimeZone(identifier: "Asia/Shanghai")!
 
+    @MainActor
+    func testTimelineGapsAcrossStatesSidesAndJoins() {
+        let states: [Fullness?] = [nil, .stillHungry, .justRight, .tooFull]
+        let joins: [TimelineStroke.Join] = [.terminal, .meal, .date]
+        let joinPairs = joins.flatMap { top in joins.map { (top, $0) } }
+        let widths: [CGFloat] = [272, 327, 354, 392]
+        let heights: [CGFloat] = [38, 55, 86, 120, 175, 222]
+        let sizes = widths.flatMap { width in heights.map { CGSize(width: width, height: $0) } }
+
+        for state in states {
+            for photoLeading in [false, true] {
+                for (top, bottom) in joinPairs {
+                    let layout = TimelineMealLayout(fullness: state, photoLeading: photoLeading, top: top, bottom: bottom)
+                    for size in sizes {
+                        assertTimelineGaps(layout, width: size.width, summaryHeight: size.height)
+                    }
+                }
+            }
+        }
+    }
+
+    @MainActor
+    private func assertTimelineGaps(_ layout: TimelineMealLayout, width: CGFloat, summaryHeight: CGFloat) {
+        let photoWidth = layout.photoWidth(in: width)
+        let photoHeight = photoWidth / 1.35
+        let bounds = CGRect(x: 24, y: 60, width: width, height: layout.rowHeight(photo: photoHeight, summary: summaryHeight))
+        let summaryWidth = layout.summaryWidth(in: width)
+        let photoEdge = layout.photoEdge(in: bounds)
+        let summaryEdge = layout.summaryEdge(in: bounds, height: summaryHeight)
+        let direction: CGFloat = layout.photoLeading ? 1 : -1
+        let dot = bounds.midX + layout.dotOffset
+        let photoGap = direction * (dot - photoEdge) - TimelineMealLayout.dotRadius
+        let summaryGap = direction * (summaryEdge - dot) - TimelineMealLayout.dotRadius
+
+        let summary = CGRect(
+            x: layout.photoLeading ? summaryEdge : summaryEdge - summaryWidth,
+            y: bounds.midY - summaryHeight / 2, width: summaryWidth, height: summaryHeight
+        )
+        let photo = CGRect(
+            x: layout.photoLeading ? photoEdge - photoWidth : photoEdge,
+            y: bounds.midY - photoHeight / 2, width: photoWidth, height: photoHeight
+        )
+        let stroke = layout.stroke.path(in: bounds).cgPath
+        let tooClose = stroke.copy(strokingWithWidth: 2.5 + 2 * 13, lineCap: .round, lineJoin: .round, miterLimit: 1)
+        let nearEnough = stroke.copy(strokingWithWidth: 2.5 + 2 * 16, lineCap: .round, lineJoin: .round, miterLimit: 1)
+        let summaryPath = CGPath(rect: summary, transform: nil)
+        let context = "\(String(describing: layout.fullness)), photoLeading=\(layout.photoLeading), \(layout.top)/\(layout.bottom), \(width)×\(summaryHeight)"
+
+        XCTAssertEqual(photoGap, 14, accuracy: 0.01, context)
+        XCTAssertGreaterThanOrEqual(summaryGap, 13.99, context)
+        XCTAssertTrue(bounds.insetBy(dx: -0.01, dy: -0.01).contains(summary), context)
+        XCTAssertTrue(bounds.insetBy(dx: -0.01, dy: -0.01).contains(photo), context)
+        XCTAssertFalse(tooClose.intersects(summaryPath), context)
+        XCTAssertFalse(tooClose.intersects(CGPath(ellipseIn: photo, transform: nil)), context)
+        XCTAssertTrue(summaryGap <= 16 || nearEnough.intersects(summaryPath), context)
+    }
+
     func testMealKindBoundariesUseCaptureTimeZone() throws {
         let cases: [(String, MealKind)] = [
             ("2026-11-27T20:59:00Z", .dinner),

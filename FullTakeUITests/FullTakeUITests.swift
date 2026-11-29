@@ -151,12 +151,10 @@ final class FullTakeUITests: XCTestCase {
         func switchIsland(from current: String, to next: String, left: Bool) {
             let button = springboard.buttons["切换到\(next)"]
             XCTAssertTrue(button.waitForExistence(timeout: 8))
-            let center = springboard.buttons[current].frame.midX
-            if left {
-                XCTAssertLessThan(button.frame.midX, center)
-            } else {
-                XCTAssertGreaterThan(button.frame.midX, center)
-            }
+            let center = springboard.buttons[current].frame
+            // SpringBoard scales both the hit target and its spacing into screen coordinates.
+            let pointsToScreen = center.width / 72
+            XCTAssertEqual(button.frame.midX - center.midX, (left ? -78 : 78) * pointsToScreen, accuracy: 2)
             button.tap()
             XCTAssertTrue(springboard.buttons[next].waitForExistence(timeout: 8))
         }

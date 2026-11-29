@@ -19,12 +19,26 @@ struct CatArt: View {
     }
 }
 
+enum ExpandedIslandCats {
+    static let horizontalOffset: CGFloat = 18
+    static let verticalOffset: CGFloat = -6
+    static let scale: CGFloat = 1.12
+    static let pitch: CGFloat = 78
+    static let height: CGFloat = 88
+
+    static func centerX(in width: CGFloat) -> CGFloat {
+        // The system already insets the expanded content from the island's edge.
+        width - 132 + horizontalOffset
+    }
+}
+
 // The ordinal identifies each copy of a cat, including the copies beyond either
 // edge. Only the appearance wraps. Every surviving view moves by one slot.
 struct FullnessTrack: View {
     enum Style {
         case screen
         case liveActivity
+        case expandedIsland
     }
 
     static let animation = Animation.easeOut(duration: 0.28)
@@ -37,8 +51,9 @@ struct FullnessTrack: View {
     var body: some View {
         GeometryReader { bounds in
             let width = bounds.size.width
-            let pitch = style == .liveActivity ? width / 3 : max(1, (width - 96) / 2)
+            let pitch = pitch(in: width)
             let displacement = min(pitch, max(-pitch, drag))
+            let centerX = style == .expandedIsland ? ExpandedIslandCats.centerX(in: width) : width / 2
 
             ZStack {
                 ForEach((position - 2)...(position + 2), id: \.self) { ordinal in
@@ -46,12 +61,13 @@ struct FullnessTrack: View {
                     let focus = max(0, 1 - abs(relative))
                     let fullness = Fullness.atCarouselPosition(ordinal)
                     let size = artworkSize(for: fullness, focus: focus)
-                    let baseline = bounds.size.height - (style == .screen ? 4 + (1 - focus) * 6 : 6)
+                    let baseline = baseline(in: bounds.size.height, focus: focus)
+                    let isOutsideIsland = style == .expandedIsland && abs(relative) >= 2
 
                     CatArt(fullness: fullness)
                         .frame(width: size.width, height: size.height)
-                        .position(x: width / 2 + relative * pitch, y: baseline - size.height / 2)
-                        .opacity(opacity(focus: focus))
+                        .position(x: centerX + relative * pitch, y: baseline - size.height / 2)
+                        .opacity(isOutsideIsland ? 0 : opacity(focus: focus))
                         .transition(.identity)
                 }
             }
@@ -59,6 +75,22 @@ struct FullnessTrack: View {
         .clipped()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private func pitch(in width: CGFloat) -> CGFloat {
+        switch style {
+        case .screen: max(1, (width - 96) / 2)
+        case .liveActivity: width / 3
+        case .expandedIsland: ExpandedIslandCats.pitch
+        }
+    }
+
+    private func baseline(in height: CGFloat, focus: CGFloat) -> CGFloat {
+        switch style {
+        case .screen: height - 4 - (1 - focus) * 6
+        case .liveActivity: height - 6
+        case .expandedIsland: height / 2 + 28 + ExpandedIslandCats.verticalOffset
+        }
     }
 
     private func artworkSize(for fullness: Fullness, focus: CGFloat) -> CGSize {
@@ -69,14 +101,15 @@ struct FullnessTrack: View {
         let index = fullness.carouselIndex
         let centered = [CGSize(width: 50, height: 58), CGSize(width: 47, height: 57), CGSize(width: 68, height: 33)][index]
         let side = [CGSize(width: 38, height: 46), CGSize(width: 37, height: 45), CGSize(width: 54, height: 26)][index]
+        let scale = style == .expandedIsland ? ExpandedIslandCats.scale : 1
         return CGSize(
-            width: side.width + (centered.width - side.width) * focus,
-            height: side.height + (centered.height - side.height) * focus
+            width: (side.width + (centered.width - side.width) * focus) * scale,
+            height: (side.height + (centered.height - side.height) * focus) * scale
         )
     }
 
     private func opacity(focus: CGFloat) -> Double {
-        let edge = showsNeighbors ? (style == .liveActivity ? 0.6 : 0.44) : 0
+        let edge = showsNeighbors ? (style == .screen ? 0.44 : 0.6) : 0
         return edge + (1 - edge) * Double(focus)
     }
 }

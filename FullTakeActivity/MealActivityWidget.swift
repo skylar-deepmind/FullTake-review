@@ -38,7 +38,7 @@ struct MealActivityWidget: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    MealActivityContent(context: context)
+                    MealActivityContent(context: context, inExpandedIsland: true)
                         .padding(.top, 3)
                 }
             } compactLeading: {
@@ -76,6 +76,7 @@ struct MealActivityWidget: Widget {
 
 private struct MealActivityContent: View {
     let context: ActivityViewContext<MealActivityAttributes>
+    var inExpandedIsland = false
     static let badgeColor = Color(red: 1, green: 0.835, blue: 0.722)
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -85,33 +86,65 @@ private struct MealActivityContent: View {
             ActivityMealPhoto(data: context.attributes.photo)
                 .frame(minWidth: 54, idealWidth: 110, maxWidth: 116)
                 .frame(height: 72)
-            FullnessTrack(position: context.state.position, style: .liveActivity, showsNeighbors: !context.state.saved)
-                .animation(reduceMotion ? nil : FullnessTrack.animation, value: context.state.position)
-                .overlay {
-                    if context.state.saved {
-                        checkmark
-                    } else {
-                        controls
-                    }
+            Group {
+                if inExpandedIsland {
+                    Color.clear
+                } else {
+                    track(.liveActivity)
+                        .overlay {
+                            if context.state.saved {
+                                checkmark.offset(x: 15, y: 20)
+                            } else {
+                                controls(pitch: 64, hitWidth: 64)
+                            }
+                        }
                 }
-                .frame(width: 192, height: 68)
-                .frame(maxWidth: .infinity)
-                .layoutPriority(1)
+            }
+            .frame(width: 192, height: 68)
+            .frame(maxWidth: .infinity)
+            .layoutPriority(1)
         }
         .frame(maxWidth: .infinity)
+        .overlay {
+            if inExpandedIsland { expandedTrack }
+        }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: context.state.saved)
     }
 
-    private var controls: some View {
-        HStack(spacing: 0) {
-            side(.previous)
+    private var expandedTrack: some View {
+        GeometryReader { bounds in
+            let centerX = ExpandedIslandCats.centerX(in: bounds.size.width)
+            let centerY = bounds.size.height / 2 + ExpandedIslandCats.verticalOffset
+
+            track(.expandedIsland)
+                .overlay {
+                    if context.state.saved {
+                        checkmark.position(x: centerX + 15 * ExpandedIslandCats.scale, y: centerY + 20)
+                    } else {
+                        controls(pitch: ExpandedIslandCats.pitch, hitWidth: 72)
+                            .fixedSize()
+                            .position(x: centerX, y: centerY)
+                    }
+                }
+        }
+        .frame(height: ExpandedIslandCats.height)
+    }
+
+    private func track(_ style: FullnessTrack.Style) -> some View {
+        FullnessTrack(position: context.state.position, style: style, showsNeighbors: !context.state.saved)
+            .animation(reduceMotion ? nil : FullnessTrack.animation, value: context.state.position)
+    }
+
+    private func controls(pitch: CGFloat, hitWidth: CGFloat) -> some View {
+        HStack(spacing: pitch - hitWidth) {
+            side(.previous, hitWidth: hitWidth)
             Button(intent: SaveMealCatIntent(activityID: context.activityID, fullness: context.state.fullness)) {
-                hitArea
+                hitArea(width: hitWidth)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(context.state.fullness.title)
             .accessibilityHint("保存这餐的饱腹感")
-            side(.next)
+            side(.next, hitWidth: hitWidth)
         }
         .transition(.identity)
     }
@@ -122,20 +155,19 @@ private struct MealActivityContent: View {
             .foregroundStyle(Color(red: 0.21, green: 0.13, blue: 0.1))
             .frame(width: 18, height: 18)
             .background(Self.badgeColor, in: Circle())
-            .offset(x: 15, y: 20)
             .transition(.scale.combined(with: .opacity))
             .accessibilityLabel("已补记，\(context.state.fullness.title)")
     }
 
-    private var hitArea: some View {
+    private func hitArea(width: CGFloat) -> some View {
         Color.clear
-            .frame(width: 64, height: 68)
+            .frame(width: width, height: 68)
             .contentShape(Rectangle())
     }
 
-    private func side(_ direction: Fullness.Direction) -> some View {
+    private func side(_ direction: Fullness.Direction, hitWidth: CGFloat) -> some View {
         Button(intent: ShiftMealCatIntent(activityID: context.activityID, direction: direction)) {
-            hitArea
+            hitArea(width: hitWidth)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("切换到\(context.state.fullness.adjacent(direction).title)")

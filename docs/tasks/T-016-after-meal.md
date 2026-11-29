@@ -78,3 +78,9 @@
 
 - 2026-11-29 增加[本地可点击原型](http://127.0.0.1:4176/?tune=1)。打开即展开灵动岛，手机旁的四根滑杆分别控制左右位置、上下位置、整体大小和相邻中心间距，点击区随猫移动。三组参数可直接比较，点「当前」恢复默认的 0 pt、0 pt、100% 和 64 pt。“从拍照开始”可重新体验补记并保留当前参数。
 - 在浏览器通过指针和键盘调节滑杆，检查参数、猫咪与餐照的画面位置、三组预设及 390 px 窄屏。实走拍照、退出应用、长按展开、双向切换、对勾与收起、日记回写、应用内横滑保存。证据在本地 `DerivedData/Verification/T-016/IslandTuning/`。本轮交付浏览器原型。
+
+## 同步选定的灵动岛猫咪布局
+
+- 2026-11-29 从用户正在操作的浏览器原型读取横向 +18 pt、纵向 −6 pt、大小 112%、相邻中心间距 78 pt。Figma 同步三张展开画板、六张切换过渡、三张保存回执和三张收起过渡。展开态三只猫的中心分别为 197、275、353 pt，落脚线为 120 pt。点击区跟随猫咪。核对六条过渡的落点，以及三个保存回执和收起目标。[Figma 灵动岛原型](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs?page-id=5%3A279&node-id=203-1336&starting-point-node-id=203%3A1229&scaling=scale-down)
+- iPhone 的灵动岛展开态采用同组参数，按系统内容边距放置轨道，点击区间距与画面共用 78 pt。保存时对勾跟随选中猫的位置。测试坐标以 SpringBoard 返回的点击区宽度校准。
+- iPhone 15 Pro Max（iOS 27.2.1）签名安装后，真机通过实拍、长按展开、两侧点击及双向回绕、保存对勾、自动收起和日记回写。展开及保存截图已目视核对，测试结束后已打开日常使用的应用。iOS 18.6 模拟器 7 项通过，真机专用测试跳过。通用 iPhone Release 构建通过。证据见本地 `DerivedData/Verification/T-016/TunedIsland/` 下的 `PhoneFinal.xcresult`、`Expanded.png`、`Saved.png`、`Ended.png`、`Simulator.xcresult` 和 `Release.log`。

@@ -55,9 +55,7 @@ struct HistoryView: View {
                 if let meal = store.meals.first(where: { $0.id == route.id }) {
                     switch route {
                     case .followUp:
-                        FollowUpView(store: store, meal: meal) {
-                            path.append(.detail(meal.id))
-                        }
+                        FollowUpView(store: store, meal: meal)
                     case .detail:
                         MealDetailView(store: store, meal: meal)
                     }
@@ -100,6 +98,13 @@ struct HistoryView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
+                        .contextMenu {
+                            if meal.fullness == nil {
+                                Button("用餐详情", systemImage: "info.circle") {
+                                    path.append(.detail(meal.id))
+                                }
+                            }
+                        }
                         .id(meal.id)
                     }
                 }

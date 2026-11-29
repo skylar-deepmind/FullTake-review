@@ -2,7 +2,7 @@ import XCTest
 
 final class FullTakeUITests: XCTestCase {
     @MainActor
-    func testHistoryFollowUpEditDeleteAndRelaunch() throws {
+    func testHistoryFollowUpReadOnlyDetailDeleteAndRelaunch() throws {
         continueAfterFailure = false
         let app = launch(seed: true)
         let breakfast = row(app, "breakfast")
@@ -20,6 +20,8 @@ final class FullTakeUITests: XCTestCase {
         let save = app.buttons["save-selected-fullness"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         XCTAssertEqual(save.label, "还饿")
+        XCTAssertFalse(app.buttons["open-meal-detail"].exists)
+        XCTAssertFalse(app.buttons["用餐详情"].exists)
         screenshot("02-待补记")
 
         app.buttons["fullness-previous"].tap()
@@ -34,20 +36,12 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertTrue(breakfast.label.contains("刚刚好"))
 
         breakfast.tap()
-        XCTAssertTrue(app.buttons["kind-breakfast"].isSelected)
-        XCTAssertFalse(app.buttons["save-meal"].isEnabled)
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "fullness-")).count, 3)
-        app.buttons["fullness-stillHungry"].tap()
-        app.buttons["kind-dinner"].tap()
-        app.buttons["save-meal"].tap()
-        XCTAssertTrue(app.navigationBars["还饿"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["kind-dinner"].isSelected)
-
-        app.buttons["fullness-tooFull"].tap()
-        app.buttons["save-meal"].tap()
-        XCTAssertTrue(app.navigationBars["很撑"].waitForExistence(timeout: 5))
-        screenshot("03-已补记")
-        app.navigationBars["很撑"].buttons.firstMatch.tap()
+        let detail = app.navigationBars["刚刚好"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "早餐")).firstMatch.exists)
+        assertReadOnlyDetail(app)
+        screenshot("03-只读用餐详情")
+        detail.buttons.firstMatch.tap()
 
         lunch.tap()
         app.buttons["delete-meal"].tap()
@@ -57,33 +51,39 @@ final class FullTakeUITests: XCTestCase {
         app.terminate()
         app.launch()
 
-        XCTAssertFalse(row(app, "breakfast").exists)
         XCTAssertFalse(row(app, "lunch").exists)
-        let edited = app.descendants(matching: .any).matching(identifier: "meal-2026.11.28-dinner")
-            .matching(NSPredicate(format: "label CONTAINS %@", "很撑")).firstMatch
-        XCTAssertTrue(edited.waitForExistence(timeout: 5))
-        edited.tap()
-        XCTAssertTrue(app.buttons["kind-dinner"].isSelected)
-        XCTAssertTrue(app.buttons["fullness-tooFull"].isSelected)
+        XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
+        XCTAssertTrue(breakfast.label.contains("早餐"))
+        XCTAssertTrue(breakfast.label.contains("刚刚好"))
     }
 
     @MainActor
     func testPendingAndCompletedMealsOpenTheSystemShareSheet() {
         continueAfterFailure = false
         let app = launch(seed: true)
-        row(app, "breakfast").tap()
-        app.buttons["open-meal-detail"].tap()
+        row(app, "breakfast").press(forDuration: 0.6)
+        let detail = app.buttons["用餐详情"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 5))
+        detail.tap()
+        assertReadOnlyDetail(app)
         openShareSheet(app)
         screenshot("04-原照片系统分享")
 
         app.buttons["header.closeButton"].tap()
         app.navigationBars["待补记"].buttons.firstMatch.tap()
-        app.navigationBars["饭后补记"].buttons.firstMatch.tap()
         row(app, "lunch").tap()
         openShareSheet(app)
         screenshot("05-合成图系统分享")
         app.buttons["header.closeButton"].tap()
         XCTAssertTrue(app.navigationBars["刚刚好"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func assertReadOnlyDetail(_ app: XCUIApplication) {
+        let editable = NSPredicate(format: "identifier BEGINSWITH %@ OR identifier BEGINSWITH %@", "kind-", "fullness-")
+        XCTAssertEqual(app.buttons.matching(editable).count, 0)
+        XCTAssertFalse(app.buttons["save-meal"].exists)
+        XCTAssertTrue(app.buttons["delete-meal"].exists)
     }
 
     @MainActor

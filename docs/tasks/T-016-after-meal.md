@@ -67,3 +67,9 @@
 - 2026-11-29 将 0.28 秒的横移动效实装到 SwiftUI 补记页和灵动岛。应用内的猫跟随手指滑动，灵动岛长按展开后点左右猫切换。三档共用一条可循环的轨道，每次换档只移动一格，回绕时延续当前方向。开启 iOS 的「减弱动态效果」后直接切换。
 - iPhone 15 Pro Max（iOS 27.2.1）签名安装，8 项测试通过。实际拍照两次，验证两处各自的双向切换与回绕、轻点灵动岛返回对应补记页、点中间猫保存、对勾和灵动岛收起、两餐从旧到新排列，以及编辑、删除、重开后保留记录和系统分享面板。测试使用独立数据。
 - iOS 18.6 模拟器 7 项通过，真机专用测试跳过。通用 iPhone Release 构建通过。应用内动效已用模拟器录屏逐帧核对。灵动岛在真机上核对了切换方向、切换前后的画面和保存回执，真机录屏未成功导出，未复核中间帧。证据见本地 `DerivedData/Verification/T-016/NativeCarousel/` 下的 `App-Contact.png`、`PhoneScreens/`、`Physical.xcresult`、`PhysicalVisual.xcresult`、`Simulator.xcresult` 和 `Release.log`。
+
+## 移除饱腹感和餐别编辑
+
+- 2026-11-29 移除应用内饭后补记页右上角的用餐详情入口。补记仍可左右滑动选猫，点中间猫保存。首次保存后，再次请求写入时保留首次结果。已补记详情显示已保存状态和餐别，提供分享、删除。待补记的餐可在时间线上长按进入详情，以便查看、分享原照或删除。
+- 新餐按拍摄时设备所在的时区判定餐别，05:00–10:59 为早餐、11:00–15:59 为午餐、其余为晚餐。旧记录沿用已保存的餐别。当前 Figma 的三档补记和六个横滑过渡画板均已是简化后的入口，核对右上角及原型连线后沿用现有版本。[饭后补记原型](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs?page-id=5%3A279&node-id=203-1438&scaling=scale-down)
+- iPhone 15 Pro Max（iOS 27.2.1）上的 4 项界面测试全部通过，覆盖拍照、两条补记路径、灵动岛自动收起、只读详情、删除和待补记及已补记的分享。Xcode 首轮未能启动真机单元测试，独立运行时把分享日期的文字识别限定到日期区域，最终 4 项单元测试全部通过。iOS 18.6 模拟器 7 项通过，真机专用测试跳过。通用 iPhone Release 构建通过，测试后已打开正式应用数据。日志及截图存于本地 `DerivedData/Verification/T-016/ReadOnlyFollowUp/` 的 `Physical.log`、`PhysicalUnitFinal.xcresult`、`Simulator.xcresult`、`SimulatorUnitFinal.xcresult`、`Release.log` 和 `PhoneScreens/`。

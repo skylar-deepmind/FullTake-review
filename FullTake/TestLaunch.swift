@@ -26,7 +26,7 @@ enum TestLaunch {
                   let meal = try? store.add(CapturedPhoto(jpeg: jpeg, date: date, timeZone: timeZone)) else {
                 continue
             }
-            if index == 2 { try? store.update(meal.id, fullness: .justRight, kind: .lunch) }
+            if index == 2 { try? store.recordFullness(.justRight, for: meal.id) }
         }
     }
 

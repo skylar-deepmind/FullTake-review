@@ -1,9 +1,7 @@
 import Foundation
 
-enum MealKind: String, CaseIterable, Codable, Identifiable {
+enum MealKind: String, Codable {
     case breakfast, lunch, dinner
-
-    var id: Self { self }
 
     var title: String {
         switch self {
@@ -69,7 +67,7 @@ struct Meal: Codable, Equatable, Identifiable {
     let id: UUID
     let capturedAt: Date
     let captureTimeZone: TimeZone
-    var kind: MealKind
+    let kind: MealKind
     var fullness: Fullness?
 
     init(id: UUID = UUID(), capturedAt: Date, captureTimeZone: TimeZone) {

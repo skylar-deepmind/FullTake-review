@@ -41,8 +41,8 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(oldest.timeLabel, "07:35")
         XCTAssertEqual(try Data(contentsOf: reopened.photoURL(for: oldest)), photo)
 
-        try reopened.update(oldest.id, fullness: .justRight, kind: .lunch)
-        try reopened.update(oldest.id, fullness: .tooFull)
+        try reopened.recordFullness(.justRight, for: oldest.id)
+        try reopened.recordFullness(.tooFull, for: oldest.id)
         try reopened.delete(latest.id)
 
         let final = MealStore(root: root)
@@ -51,8 +51,8 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(updated.id, oldest.id)
         XCTAssertEqual(updated.capturedAt, oldest.capturedAt)
         XCTAssertEqual(updated.captureTimeZone, timeZone)
-        XCTAssertEqual(updated.fullness, .tooFull)
-        XCTAssertEqual(updated.kind, .lunch)
+        XCTAssertEqual(updated.fullness, .justRight)
+        XCTAssertEqual(updated.kind, .breakfast)
         XCTAssertFalse(FileManager.default.fileExists(atPath: final.photoURL(for: latest).path))
         XCTAssertEqual(try Data(contentsOf: final.photoURL(for: updated)), photo)
     }
@@ -74,7 +74,7 @@ final class MealTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: pending.fileURL.path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: photoURL.path))
 
-        try store.update(original.id, fullness: .tooFull, kind: .dinner)
+        try store.recordFullness(.tooFull, for: original.id)
         let meal = try XCTUnwrap(MealStore(root: root).meals.first)
         let completed = try ShareImage.prepare(meal: meal, original: photoURL, in: root)
         XCTAssertEqual(completed.fileURL.lastPathComponent, "FullTake-2024.07.05.jpg")
@@ -83,16 +83,17 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(output.width, 1080)
         XCTAssertEqual(output.height, 1034)
 
+        let dateRegion = try XCTUnwrap(output.cropping(to: CGRect(x: 128, y: 840, width: 380, height: 150)))
         let request = VNRecognizeTextRequest()
-        try VNImageRequestHandler(cgImage: output).perform([request])
+        try VNImageRequestHandler(cgImage: dateRegion).perform([request])
         XCTAssertEqual(request.results?.compactMap { $0.topCandidates(1).first?.string }, ["2024.07.05"])
 
-        var changed = meal
-        changed.kind = .breakfast
-        let differentKind = try ShareImage.prepare(meal: changed, original: photoURL, in: root)
-        changed.kind = .dinner
-        changed.fullness = .stillHungry
-        let differentFullness = try ShareImage.prepare(meal: changed, original: photoURL, in: root)
+        var lunch = Meal(capturedAt: try date("2024-07-05T04:15:00Z"), captureTimeZone: timeZone)
+        lunch.fullness = meal.fullness
+        let differentKind = try ShareImage.prepare(meal: lunch, original: photoURL, in: root)
+        var stillHungry = meal
+        stillHungry.fullness = .stillHungry
+        let differentFullness = try ShareImage.prepare(meal: stillHungry, original: photoURL, in: root)
 
         let changedKind = try XCTUnwrap(UIImage(contentsOfFile: differentKind.fileURL.path)?.cgImage)
         let changedFullness = try XCTUnwrap(UIImage(contentsOfFile: differentFullness.fileURL.path)?.cgImage)

@@ -96,7 +96,7 @@ enum MealActivityCoordinator {
             return
         }
 
-        try store.update(mealID, fullness: fullness)
+        try store.recordFullness(fullness, for: mealID)
         var state = activity.content.state
         state.select(fullness)
         state.saved = true

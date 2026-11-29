@@ -3,18 +3,10 @@ import SwiftUI
 struct FollowUpView: View {
     let store: MealStore
     let meal: Meal
-    let onDetail: () -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var position: Int
+    @State private var position = Fullness.stillHungry.carouselIndex
     @State private var saveFailed = false
-
-    init(store: MealStore, meal: Meal, onDetail: @escaping () -> Void) {
-        self.store = store
-        self.meal = meal
-        self.onDetail = onDetail
-        _position = State(initialValue: meal.fullness?.carouselIndex ?? 0)
-    }
 
     var body: some View {
         ScrollView {
@@ -45,15 +37,6 @@ struct FollowUpView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(Palette.journalCanvas, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(action: onDetail) {
-                    Image(systemName: "ellipsis.circle")
-                }
-                .accessibilityLabel("用餐详情")
-                .accessibilityIdentifier("open-meal-detail")
-            }
-        }
         .alert("补记失败", isPresented: $saveFailed) {
             Button("好", role: .cancel) {}
         } message: {
@@ -63,7 +46,7 @@ struct FollowUpView: View {
 
     private func save() {
         do {
-            try store.update(meal.id, fullness: .atCarouselPosition(position))
+            try store.recordFullness(.atCarouselPosition(position), for: meal.id)
             Task { await MealActivityCoordinator.end(for: meal.id) }
             dismiss()
         } catch {

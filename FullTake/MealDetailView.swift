@@ -5,36 +5,17 @@ struct MealDetailView: View {
     let meal: Meal
 
     @Environment(\.dismiss) private var dismiss
-    @State private var kind: MealKind
-    @State private var fullness: Fullness?
     @State private var shareImage: ShareImage?
     @State private var confirmsDeletion = false
     @State private var errorMessage: String?
 
-    init(store: MealStore, meal: Meal) {
-        self.store = store
-        self.meal = meal
-        _kind = State(initialValue: meal.kind)
-        _fullness = State(initialValue: meal.fullness)
-    }
-
-    private var canSave: Bool {
-        fullness != nil && (meal.fullness != fullness || meal.kind != kind)
-    }
-
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                header
-                fullnessPicker
-                kindPicker
-            }
-            .padding(.horizontal, 22)
-            .padding(.top, 8)
-            .padding(.bottom, 16)
+            header
+                .padding(.horizontal, 22)
+                .padding(.vertical, 8)
         }
         .background(Palette.canvas.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom, spacing: 0) { saveBar }
         .navigationTitle(meal.fullness?.title ?? "待补记")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
@@ -81,118 +62,17 @@ struct MealDetailView: View {
                 HStack(spacing: 8) {
                     Text(meal.dateLabel)
                     Text(meal.timeLabel).monospacedDigit()
+                    Text(meal.kind.title)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(meal.dateLabel)
                     Text(meal.timeLabel).monospacedDigit()
+                    Text(meal.kind.title)
                 }
             }
             .font(.subheadline)
             .foregroundStyle(Palette.muted)
             .accessibilityElement(children: .combine)
-        }
-    }
-
-    private var fullnessPicker: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Text("饱腹感")
-                .font(.headline)
-                .foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { fullnessOptions }
-                VStack(spacing: 8) { fullnessOptions }
-            }
-        }
-    }
-
-    private var fullnessOptions: some View {
-        ForEach(Fullness.allCases) { value in
-            choice(value.title, id: "fullness-\(value.rawValue)", selected: fullness == value) {
-                fullness = value
-            } art: {
-                CatArt(fullness: value)
-                    .frame(height: 65)
-            }
-        }
-    }
-
-    private var kindPicker: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Text("餐别")
-                .font(.headline)
-                .foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { kindOptions }
-                VStack(spacing: 8) { kindOptions }
-            }
-        }
-    }
-
-    private var kindOptions: some View {
-        ForEach(MealKind.allCases) { value in
-            choice(value.title, id: "kind-\(value.rawValue)", selected: kind == value) {
-                kind = value
-            } art: {
-                Image(systemName: value.symbol)
-                    .font(.title3)
-                    .frame(height: 25)
-                    .accessibilityHidden(true)
-            }
-        }
-    }
-
-    private func choice<Art: View>(
-        _ title: String, id: String, selected: Bool,
-        action: @escaping () -> Void, @ViewBuilder art: () -> Art
-    ) -> some View {
-        Button(action: action) {
-            VStack(spacing: 3) {
-                art()
-                Text(title)
-                    .font(.subheadline.weight(selected ? .bold : .medium))
-                    .fixedSize(horizontal: true, vertical: false)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 10)
-            .foregroundStyle(selected ? Palette.accent : Palette.ink)
-            .background(selected ? Palette.blush : Palette.surface, in: .rect(cornerRadius: 15))
-            .overlay {
-                RoundedRectangle(cornerRadius: 15)
-                    .strokeBorder(selected ? Palette.accent : Palette.line, lineWidth: selected ? 2 : 1)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier(id)
-    }
-
-    private var saveBar: some View {
-        Button(action: save) {
-            Text("保存记录")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-        }
-        .buttonStyle(PrimaryButtonStyle())
-        .disabled(!canSave)
-        .accessibilityIdentifier("save-meal")
-        .padding(.horizontal, 22)
-        .padding(.top, 12)
-        .padding(.bottom, 4)
-        .background(Palette.canvas.ignoresSafeArea(edges: .bottom))
-    }
-
-    private func save() {
-        guard let fullness else { return }
-        do {
-            try store.update(meal.id, fullness: fullness, kind: kind)
-            Task { await MealActivityCoordinator.end(for: meal.id) }
-        } catch {
-            errorMessage = "无法保存用餐记录，请重试。"
         }
     }
 

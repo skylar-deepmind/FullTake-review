@@ -60,14 +60,14 @@ final class MealStore {
         return meal
     }
 
-    func update(_ id: Meal.ID, fullness: Fullness, kind: MealKind? = nil) throws {
+    func recordFullness(_ fullness: Fullness, for id: Meal.ID) throws {
         try requireLoaded()
         guard let index = meals.firstIndex(where: { $0.id == id }) else {
             throw CocoaError(.fileNoSuchFile)
         }
         var meal = meals[index]
+        guard meal.fullness == nil else { return }
         meal.fullness = fullness
-        if let kind { meal.kind = kind }
         try write(meal, in: directory(for: meal))
         meals[index] = meal
     }

@@ -50,3 +50,9 @@
 - ActivityKit 扩展在拍照保存后建立该餐的实时活动。长按展开后左侧显示餐照缩略图，右侧可点两侧橘猫循环切换，点中间橘猫保存。成功后先显示猫身上的对勾，再结束活动由 iOS 收起。应用内保存同一餐也结束活动。原生实时活动把直接交互交给按钮或开关，左右滑动保留在应用内。[Apple 实时活动交互文档](https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities)
 - iPhone 15 Pro Max（iOS 27.2.1）签名安装通过。用独立测试数据在真机实际拍摄两餐，验证空白首页、待补记入口、灵动岛长按与切换、同一餐保存、对勾和收起，以及应用内横滑、保存、首页从旧到新和实时活动结束。对勾和收起的屏幕截图已目视核对。当时实拍餐照偏暗。
 - iOS 18.6 模拟器通过 6 项测试，真机专用测试在模拟器上跳过。通用 iPhone Release 无签名构建通过。真机、模拟器和 Release 结果分别见本地 `DerivedData/Verification/T-016/Implementation/` 下的 `Physical-Receipt.xcresult`、`Simulator-Final.xcresult` 和 `ReleaseFinal.log`。真机回执和收起截图见该目录的 `PhoneAcceptance/`。
+
+## 第三轮注释调整猫咪比例
+
+- 2026-11-29 按两条新注释放大六个可见首页状态里的 16 处餐后感受插画，覆盖「还饿」「刚刚好」「很撑」。按坐、站、趴的原画比例缩放，在时间文字旁对齐落脚位置。[首页三档对照](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=7-565)
+- 灵动岛三个状态的猫咪点击区统一为 62 pt，中心间距统一为 64 pt，并对齐落脚线。中间仍略大以标明当前可保存的状态。同步调整对勾回执和收起过渡的猫咪比例。[灵动岛三档对照](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs?node-id=203-1221)
+- 清理上一轮 5 条注释，保留本轮 2 条。核对三档循环切换、点猫保存和自动收起连线。设计截图存于本地 `DerivedData/Verification/T-016/CatScale/`。本轮修改范围为 Figma，未运行 App 验证。

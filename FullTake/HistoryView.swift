@@ -83,7 +83,7 @@ struct HistoryView: View {
 
     private var history: some View {
         ScrollViewReader { proxy in
-            ScrollView {
+            let timeline = ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(store.meals.enumerated()), id: \.element.id) { index, meal in
                         if index == 0 || store.meals[index - 1].dateLabel != meal.dateLabel {
@@ -111,36 +111,66 @@ struct HistoryView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 14)
             }
-            .onChange(of: store.meals.last?.id, initial: true) { _, newest in
-                if let newest { proxy.scrollTo(newest, anchor: .bottom) }
+
+            if #available(iOS 18, *) {
+                timeline.defaultScrollAnchor(.bottom, for: .initialOffset)
+                    .onChange(of: store.meals.last?.id) { _, newest in
+                        if let newest { proxy.scrollTo(newest, anchor: .bottom) }
+                    }
+            } else {
+                timeline.onChange(of: store.meals.last?.id, initial: true) { _, newest in
+                    if let newest { proxy.scrollTo(newest, anchor: .bottom) }
+                }
             }
         }
         .accessibilityIdentifier("meal-timeline")
     }
 
     private func dateHeading(_ meal: Meal, continuesTimeline: Bool) -> some View {
-        let title = relativeDate(for: meal)
-        return HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title ?? meal.dateLabel)
-                .font(.title3.bold())
-                .foregroundStyle(Palette.journalInk)
-            if title != nil {
-                Text(meal.capturedAt.formatted(Date.VerbatimFormatStyle(
-                    format: "\(month: .defaultDigits)月\(day: .defaultDigits)日",
-                    locale: Locale(identifier: "zh_CN"),
-                    timeZone: meal.captureTimeZone,
-                    calendar: Calendar(identifier: .gregorian)
-                )))
-                .font(.footnote)
-                .foregroundStyle(Palette.journalMuted)
+        let relative = relativeDate(for: meal)
+        let title = Text(relative ?? meal.dateLabel)
+            .font(.title3.bold())
+            .foregroundStyle(Palette.journalInk)
+        let monthAndDay = Text(meal.capturedAt.formatted(Date.VerbatimFormatStyle(
+            format: "\(month: .defaultDigits)月\(day: .defaultDigits)日",
+            locale: Locale(identifier: "zh_CN"),
+            timeZone: meal.captureTimeZone,
+            calendar: Calendar(identifier: .gregorian)
+        )))
+        .font(.footnote)
+        .foregroundStyle(Palette.journalMuted)
+
+        let heading = Group {
+            if relative != nil {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        title
+                        monthAndDay
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        title
+                        monthAndDay
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                title.fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
+
+        return Group {
             if continuesTimeline {
-                Rectangle().fill(Palette.journalLine).frame(width: 2.5)
-                    .accessibilityHidden(true)
+                TimelineColumns(leadingInset: 14, trailingInset: 0) {
+                    heading
+                    Color.clear.frame(height: 0).accessibilityHidden(true)
+                }
+                .padding(.vertical, 10)
+                .background {
+                    Rectangle().fill(Palette.journalLine).frame(width: TimelineStroke.lineWidth)
+                        .accessibilityHidden(true)
+                }
+            } else {
+                heading.padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .accessibilityElement(children: .combine)
@@ -235,8 +265,33 @@ private struct TimelineMealRow: View {
     let isFirst: Bool
     let isLast: Bool
 
+    private var bend: CGFloat {
+        switch meal.fullness {
+        case nil: 10
+        case .stillHungry: 16
+        case .justRight: 20
+        case .tooFull: 24
+        }
+    }
+
+    private var catSize: CGSize {
+        switch meal.fullness {
+        case .stillHungry: CGSize(width: 44, height: 52)
+        case .justRight: CGSize(width: 44, height: 55)
+        case .tooFull: CGSize(width: 74, height: 36)
+        case nil: .zero
+        }
+    }
+
     var body: some View {
-        HStack(spacing: 28) {
+        let clearance: CGFloat = 14
+        let photoInset = bend + clearance
+        let dotOffset = photoLeading ? -bend : bend
+
+        TimelineColumns(
+            leadingInset: photoLeading ? photoInset : clearance,
+            trailingInset: photoLeading ? clearance : photoInset
+        ) {
             if photoLeading {
                 photo
                 summary
@@ -248,15 +303,15 @@ private struct TimelineMealRow: View {
         .frame(minHeight: 146)
         .padding(.vertical, 5)
         .background {
-            TimelineStroke(photoLeading: photoLeading, isFirst: isFirst, isLast: isLast)
-                .stroke(Palette.journalLine, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            TimelineStroke(bend: dotOffset, isFirst: isFirst, isLast: isLast)
+                .stroke(Palette.journalLine, style: StrokeStyle(lineWidth: TimelineStroke.lineWidth, lineCap: .round))
                 .overlay {
                     Circle()
                         .fill(Palette.journalInk)
                         .frame(width: 8, height: 8)
                         .padding(3)
                         .background(Palette.journalCanvas, in: Circle())
-                        .offset(x: photoLeading ? 12 : -12)
+                        .offset(x: dotOffset)
                 }
                 .accessibilityHidden(true)
         }
@@ -274,26 +329,33 @@ private struct TimelineMealRow: View {
     }
 
     private var summary: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 5) {
-                words
-                if let fullness = meal.fullness {
-                    CatArt(fullness: fullness).frame(width: 50, height: 48)
-                }
-            }
+        let alignment: HorizontalAlignment = photoLeading ? .leading : .trailing
 
-            VStack(alignment: .leading, spacing: 4) {
-                words
-                if let fullness = meal.fullness {
-                    CatArt(fullness: fullness).frame(width: 50, height: 48)
+        return Group {
+            if let fullness = meal.fullness {
+                let cat = CatArt(fullness: fullness).frame(width: catSize.width, height: catSize.height)
+                ViewThatFits(in: .horizontal) {
+                    if fullness != .tooFull {
+                        HStack(spacing: 6) {
+                            if !photoLeading { cat }
+                            words
+                            if photoLeading { cat }
+                        }
+                    }
+                    VStack(alignment: alignment, spacing: 4) {
+                        words
+                        cat
+                    }
                 }
+            } else {
+                words
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: photoLeading ? .leading : .trailing)
     }
 
     private var words: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: photoLeading ? .leading : .trailing, spacing: 4) {
             Text(meal.timeLabel)
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(Palette.journalMuted)
@@ -310,33 +372,67 @@ private struct TimelineMealRow: View {
                     .background(Palette.emptyDiaryButton, in: Capsule())
             }
         }
-        .fixedSize(horizontal: true, vertical: false)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+// Both columns are measured against the space on their side of the shared centerline.
+private struct TimelineColumns: Layout {
+    let leadingInset: CGFloat
+    let trailingInset: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 2 * max(
+            subviews[0].sizeThatFits(.unspecified).width + leadingInset,
+            subviews[1].sizeThatFits(.unspecified).width + trailingInset
+        )
+        let leading = subviews[0].sizeThatFits(columnProposal(width, inset: leadingInset))
+        let trailing = subviews[1].sizeThatFits(columnProposal(width, inset: trailingInset))
+        return CGSize(width: width, height: max(leading.height, trailing.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews[0].place(
+            at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
+            proposal: columnProposal(bounds.width, inset: leadingInset)
+        )
+        subviews[1].place(
+            at: CGPoint(x: bounds.midX + trailingInset, y: bounds.midY), anchor: .leading,
+            proposal: columnProposal(bounds.width, inset: trailingInset)
+        )
+    }
+
+    private func columnProposal(_ totalWidth: CGFloat, inset: CGFloat) -> ProposedViewSize {
+        ProposedViewSize(width: max(0, totalWidth / 2 - inset), height: nil)
     }
 }
 
 private struct TimelineStroke: Shape {
-    let photoLeading: Bool
+    static let lineWidth: CGFloat = 2.5
+
+    let bend: CGFloat
     let isFirst: Bool
     let isLast: Bool
 
     func path(in rect: CGRect) -> Path {
-        let center = rect.midX
-        let bend = center + (photoLeading ? 12 : -12)
-        let top = isFirst ? 10.0 : rect.minY
-        let bottom = isLast ? rect.maxY - 10 : rect.maxY
+        let endInset = min(10, rect.height / 10)
+        let span = rect.height - 2 * endInset
+
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.midX + bend * x, y: rect.minY + endInset + span * y)
+        }
 
         return Path { path in
-            path.move(to: CGPoint(x: center, y: top))
-            path.addCurve(
-                to: CGPoint(x: bend, y: rect.midY),
-                control1: CGPoint(x: center, y: rect.midY * 0.44),
-                control2: CGPoint(x: bend, y: rect.midY * 0.64)
-            )
-            path.addCurve(
-                to: CGPoint(x: center, y: bottom),
-                control1: CGPoint(x: bend, y: rect.midY + rect.height * 0.17),
-                control2: CGPoint(x: center, y: rect.midY + rect.height * 0.31)
-            )
+            path.move(to: CGPoint(x: rect.midX, y: isFirst ? rect.minY + endInset : rect.minY))
+            if !isFirst { path.addLine(to: point(0, 0)) }
+
+            // The four cubics share tangents and curvature, including where they meet the straight ends.
+            path.addCurve(to: point(0.25, 0.25), control1: point(0, 1.0 / 12), control2: point(0, 2.0 / 12))
+            path.addCurve(to: point(1, 0.5), control1: point(0.5, 4.0 / 12), control2: point(1, 5.0 / 12))
+            path.addCurve(to: point(0.25, 0.75), control1: point(1, 7.0 / 12), control2: point(0.5, 8.0 / 12))
+            path.addCurve(to: point(0, 1), control1: point(0, 10.0 / 12), control2: point(0, 11.0 / 12))
+
+            if !isLast { path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY)) }
         }
     }
 }

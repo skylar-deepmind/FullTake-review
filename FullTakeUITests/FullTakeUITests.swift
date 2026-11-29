@@ -265,6 +265,9 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(
             format: "label IN %@", ["Save to Files", "存储到“文件”", "存储到文件"]
         )).firstMatch.exists)
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(
+            format: "label IN %@", ["Save Image", "Save to Photos", "Add to Photos", "存储图像", "保存图像", "存储到照片"]
+        )).firstMatch.exists)
         XCTAssertTrue(app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS %@", "JPEG", "FullTake-")
         ).firstMatch.waitForExistence(timeout: 5))

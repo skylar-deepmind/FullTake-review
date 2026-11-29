@@ -19,6 +19,7 @@ struct FullTakeApp: App {
         WindowGroup {
             HistoryView(store: store)
                 .tint(Palette.accent)
+                .task { await Task.detached(priority: .utility) { ShareImage.discardExpired() }.value }
         }
     }
 }

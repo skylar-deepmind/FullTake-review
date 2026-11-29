@@ -46,13 +46,26 @@ final class MealStore {
     }
 
     @discardableResult
-    func add(_ photo: CapturedPhoto) throws -> Meal {
+    func add(_ photo: CapturedPhoto, prepared: PreparedMealPhoto? = nil) throws -> Meal {
         try requireLoaded()
-        let meal = Meal(capturedAt: photo.date, captureTimeZone: photo.timeZone)
-        let staging = root.appending(path: ".capture-\(meal.id)", directoryHint: .isDirectory)
+        let id = UUID()
+        let staging = root.appending(path: ".capture-\(id)", directoryHint: .isDirectory)
         try files.createDirectory(at: staging, withIntermediateDirectories: false)
         defer { try? files.removeItem(at: staging) }
-        try photo.jpeg.write(to: staging.appending(path: "photo.jpg"), options: .atomic)
+        let format = prepared?.format ?? .jpeg
+        let original = prepared?.original ?? photo.jpeg
+        try original.write(to: staging.appending(path: format.filename), options: .atomic)
+        var vessel: MealVessel?
+        if let cutout = prepared?.cutout {
+            do {
+                try cutout.mask.write(to: staging.appending(path: MealPhotoAsset.maskFilename), options: .atomic)
+                vessel = cutout.vessel
+            } catch {
+                // The complete photo can still be saved if the optional mask can't be written.
+            }
+        }
+        let meal = Meal(id: id, capturedAt: photo.date, captureTimeZone: photo.timeZone,
+                        photoFormat: prepared?.format, vessel: vessel)
         try write(meal, in: staging)
         try files.moveItem(at: staging, to: directory(for: meal))
         meals.append(meal)
@@ -85,7 +98,11 @@ final class MealStore {
     }
 
     func photoURL(for meal: Meal) -> URL {
-        directory(for: meal).appending(path: "photo.jpg")
+        directory(for: meal).appending(path: (meal.photoFormat ?? .jpeg).filename)
+    }
+
+    func photoAsset(for meal: Meal) -> MealPhotoAsset {
+        MealPhotoAsset(original: photoURL(for: meal), vessel: meal.vessel, framed: meal.photoFormat != nil)
     }
 
     private func requireLoaded() throws {

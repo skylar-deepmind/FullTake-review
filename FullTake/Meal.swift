@@ -68,13 +68,18 @@ struct Meal: Codable, Equatable, Identifiable {
     let capturedAt: Date
     let captureTimeZone: TimeZone
     let kind: MealKind
+    let photoFormat: MealPhotoFormat?
+    let vessel: MealVessel?
     var fullness: Fullness?
 
-    init(id: UUID = UUID(), capturedAt: Date, captureTimeZone: TimeZone) {
+    init(id: UUID = UUID(), capturedAt: Date, captureTimeZone: TimeZone,
+         photoFormat: MealPhotoFormat? = nil, vessel: MealVessel? = nil) {
         self.id = id
         self.capturedAt = capturedAt
         self.captureTimeZone = captureTimeZone
         kind = .suggested(at: capturedAt, in: captureTimeZone)
+        self.photoFormat = photoFormat
+        self.vessel = vessel
     }
 
     var dateLabel: String {
@@ -99,7 +104,7 @@ struct Meal: Codable, Equatable, Identifiable {
     }
 }
 
-struct CapturedPhoto {
+struct CapturedPhoto: Sendable {
     let jpeg: Data
     let date: Date
     let timeZone: TimeZone

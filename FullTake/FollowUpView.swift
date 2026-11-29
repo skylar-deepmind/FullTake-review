@@ -11,7 +11,7 @@ struct FollowUpView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                MealPhotoView(url: store.photoURL(for: meal), maxPixels: 1440)
+                MealPhotoView(asset: store.photoAsset(for: meal), maxPixels: 1440)
                     .aspectRatio(382.0 / 282, contentMode: .fit)
                     .clipShape(.rect(cornerRadius: 24))
                 HStack {

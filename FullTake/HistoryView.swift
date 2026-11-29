@@ -5,6 +5,7 @@ struct HistoryView: View {
 
     @State private var path: [Route] = []
     @State private var showsCamera = false
+    @State private var isSavingPhoto = false
     @State private var saveFailed = false
     @State private var unsavedPhoto: CapturedPhoto?
 
@@ -66,13 +67,15 @@ struct HistoryView: View {
                 saveFailed = unsavedPhoto != nil
             }) {
                 CameraScreen { photo in
-                    save(photo)
-                    showsCamera = false
+                    Task {
+                        await save(photo)
+                        showsCamera = false
+                    }
                 }
             }
             .alert("照片保存失败", isPresented: $saveFailed) {
                 Button("重试") {
-                    if let unsavedPhoto { save(unsavedPhoto) }
+                    if let unsavedPhoto { Task { await save(unsavedPhoto) } }
                 }
                 Button("放弃照片", role: .cancel) { unsavedPhoto = nil }
             } message: {
@@ -96,7 +99,7 @@ struct HistoryView: View {
                         }
                         NavigationLink(value: route(for: meal)) {
                             TimelineMealRow(
-                                meal: meal, url: store.photoURL(for: meal),
+                                meal: meal, asset: store.photoAsset(for: meal),
                                 photoLeading: photoLeading,
                                 top: isFirst ? .terminal : (startsDay ? .date : .meal),
                                 bottom: isLast ? .terminal : (endsDay ? .date : .meal)
@@ -202,7 +205,7 @@ struct HistoryView: View {
         }
         .buttonStyle(PrimaryButtonStyle(fill: Palette.emptyDiaryButton, cornerRadius: 29))
         .accessibilityIdentifier("record-meal")
-        .disabled(store.loadFailed)
+        .disabled(store.loadFailed || isSavingPhoto)
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 4)
@@ -220,9 +223,14 @@ struct HistoryView: View {
         path = [route(for: meal)]
     }
 
-    private func save(_ photo: CapturedPhoto) {
+    private func save(_ photo: CapturedPhoto) async {
+        isSavingPhoto = true
+        defer { isSavingPhoto = false }
         do {
-            let meal = try store.add(photo)
+            let prepared = try await Task.detached(priority: .userInitiated) {
+                try MealPhotoProcessing.prepare(photo.jpeg)
+            }.value
+            let meal = try store.add(photo, prepared: prepared)
             unsavedPhoto = nil
             MealActivityCoordinator.start(meal, in: store)
         } catch {
@@ -267,7 +275,7 @@ private struct EmptyDiaryView: View {
 
 private struct TimelineMealRow: View {
     let meal: Meal
-    let url: URL
+    let asset: MealPhotoAsset
     let photoLeading: Bool
     let top: TimelineStroke.Join
     let bottom: TimelineStroke.Join
@@ -307,10 +315,12 @@ private struct TimelineMealRow: View {
     }
 
     private var photo: some View {
-        MealPhotoView(url: url, maxPixels: 590)
+        MealPhotoView(asset: asset, maxPixels: 590)
             .aspectRatio(1.35, contentMode: .fit)
-            .clipShape(.ellipse)
-            .overlay { Ellipse().strokeBorder(Palette.journalLine.opacity(0.22), lineWidth: 1) }
+            .clipShape(asset.framed ? AnyShape(RoundedRectangle(cornerRadius: 12)) : AnyShape(Ellipse()))
+            .overlay {
+                if !asset.framed { Ellipse().strokeBorder(Palette.journalLine.opacity(0.22), lineWidth: 1) }
+            }
             .frame(maxWidth: .infinity)
     }
 

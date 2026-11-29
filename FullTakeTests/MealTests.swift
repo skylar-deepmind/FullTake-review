@@ -167,6 +167,79 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(pixels(output, in: catRegion), pixels(changedKind, in: catRegion))
     }
 
+    @MainActor
+    func testCompactPhotoAndOptionalMaskPersistAndDeleteTogether() throws {
+        let root = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = try XCTUnwrap(UIImage(data: jpeg())?.cgImage)
+        let original = try XCTUnwrap(MealPhotoProcessing.encode(source, as: .heic, quality: 0.88))
+        let width = 65
+        let height = 49
+        let bitmap = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                             bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0))
+        bitmap.setFillColor(gray: 1, alpha: 1)
+        bitmap.fill(CGRect(x: 12, y: 9, width: 42, height: 30))
+        bitmap.setFillColor(gray: 0, alpha: 1)
+        bitmap.fill(CGRect(x: 25, y: 16, width: 12, height: 12))
+        let mask = try XCTUnwrap(MealPhotoProcessing.encode(try XCTUnwrap(bitmap.makeImage()), as: .png))
+        let capture = CapturedPhoto(jpeg: jpeg(), date: .now, timeZone: timeZone)
+        let store = MealStore(root: root)
+        let meal = try store.add(capture, prepared: PreparedMealPhoto(
+            original: original, format: .heic, cutout: .init(mask: mask, vessel: .bowl)
+        ))
+        let reopened = MealStore(root: root)
+        XCTAssertFalse(reopened.loadFailed)
+        XCTAssertEqual(reopened.meals, [meal])
+        let asset = reopened.photoAsset(for: meal)
+        XCTAssertEqual(asset.original.pathExtension, "heic")
+        XCTAssertEqual(try Data(contentsOf: asset.original), original)
+        let directory = asset.original.deletingLastPathComponent()
+        let maskURL = directory.appending(path: MealPhotoAsset.maskFilename)
+        XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: directory.path)),
+                       ["photo.heic", "mask.png", "meal.json"])
+
+        let plated = try XCTUnwrap(asset.artwork(maxPixels: 400, originalOnly: false))
+        XCTAssertEqual(plated.vessel, .bowl)
+        let cutout = try XCTUnwrap(plated.image.cgImage)
+        let center = CGRect(x: cutout.width / 2, y: cutout.height / 2, width: 1, height: 1)
+        XCTAssertEqual(pixels(cutout, in: center)[3], 0)
+        XCTAssertTrue(pixels(cutout, in: CGRect(x: 20, y: 20, width: 1, height: 1))[3] > 240)
+        let whole = try XCTUnwrap(asset.artwork(maxPixels: 400, originalOnly: true))
+        XCTAssertEqual(whole.image.cgImage?.width, 400)
+        XCTAssertNil(whole.vessel)
+
+        let pending = try ShareImage.prepare(meal: meal, original: asset.original, in: root)
+        XCTAssertEqual(Array(try Data(contentsOf: pending.fileURL).prefix(2)), [0xff, 0xd8])
+        pending.discard()
+
+        try FileManager.default.removeItem(at: maskURL)
+        XCTAssertNil(asset.artwork(maxPixels: 400, originalOnly: false)?.vessel)
+        XCTAssertEqual(asset.artwork(maxPixels: 400, originalOnly: false)?.framed, true)
+        try mask.write(to: maskURL)
+        try reopened.delete(meal.id)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+        XCTAssertTrue(MealStore(root: root).meals.isEmpty)
+    }
+
+    func testPrepareIsolatesFullTakeSampleAndRejectsUnreadableData() throws {
+        XCTAssertThrowsError(try MealPhotoProcessing.prepare(Data()))
+        let bundle = Bundle(for: Self.self)
+        let url = try XCTUnwrap(bundle.url(forResource: "meal", withExtension: "jpg"))
+        let input = try Data(contentsOf: url)
+        let prepared = try MealPhotoProcessing.prepare(input)
+        XCTAssertLessThanOrEqual(prepared.original.count, input.count)
+        #if targetEnvironment(simulator)
+        XCTAssertNotNil(MealSubjectModel.bundled)
+        #else
+        let secondary = try XCTUnwrap(MealSubjectModel.bundled)
+        let cutout = try XCTUnwrap(prepared.cutout)
+        XCTAssertEqual(cutout.vessel, .bowl)
+        XCTAssertLessThan(cutout.mask.count, 30_000)
+        let image = try XCTUnwrap(UIImage(data: input)?.cgImage)
+        XCTAssertNotNil(try secondary.mask(for: image))
+        #endif
+    }
+
     func testCarouselKeepsAnUnwrappedPositionAndLoadsOldActivities() throws {
         let payload = Data(#"{"fullness":"stillHungry","saved":false}"#.utf8)
         var state = try JSONDecoder().decode(MealActivityAttributes.ContentState.self, from: payload)

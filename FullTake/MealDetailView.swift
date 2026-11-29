@@ -7,6 +7,7 @@ struct MealDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var shareImage: ShareImage?
     @State private var confirmsDeletion = false
+    @State private var showsOriginal = false
     @State private var errorMessage: String?
 
     var body: some View {
@@ -55,9 +56,23 @@ struct MealDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 9) {
-            MealPhotoView(url: store.photoURL(for: meal), maxPixels: 1440)
-                .frame(height: 220)
+            MealPhotoView(asset: store.photoAsset(for: meal), maxPixels: 1440, originalOnly: showsOriginal,
+                          showsAtFullHeight: meal.photoFormat != nil)
+                .frame(height: meal.photoFormat == nil ? 220 : nil)
                 .clipShape(.rect(cornerRadius: 20))
+                .overlay(alignment: .bottomTrailing) {
+                    if meal.vessel != nil {
+                        Button(showsOriginal ? "看装盘" : "看原图") {
+                            showsOriginal.toggle()
+                        }
+                        .font(.footnote.weight(.medium))
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .background(.regularMaterial, in: Capsule())
+                        .padding(8)
+                        .accessibilityIdentifier("toggle-meal-photo")
+                    }
+                }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
                     Text(meal.dateLabel)
@@ -88,7 +103,8 @@ struct MealDetailView: View {
 
     private func share() {
         do {
-            shareImage = try ShareImage.prepare(meal: meal, original: store.photoURL(for: meal))
+            shareImage = try ShareImage.prepare(meal: meal, original: store.photoURL(for: meal),
+                                                artwork: showsOriginal ? nil : store.photoAsset(for: meal))
         } catch {
             errorMessage = "无法生成分享图片，请重试。"
         }

@@ -4,7 +4,7 @@ FullTake 中每轮实际修改都要补记做了什么和怎么验证。已交�
 
 ## 启用
 
-从 FullTake 打开 Codex 会话，在输入区选择 **Review hooks**，也可打开 **Settings → Hooks**。审核并信任 FullTake 的 `UserPromptSubmit` 和 `Stop` 两项项目钩子。启用后，项目规则和检查适用于在该仓库中新开的本地会话。[Codex 钩子文档](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
+本机 FullTake 的 `UserPromptSubmit` 和 `Stop` 已于 2026-12-01 信任并启用。首次启用另一份仓库时，可从 Codex 的 **Review hooks**、**Settings → Hooks** 或 CLI 的 `/hooks` 审核这两项。启用后，项目规则和检查适用于在该仓库中新开的本地会话。[Codex 钩子文档](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
 
 ## 检查方式
 
@@ -16,4 +16,5 @@ FullTake 中每轮实际修改都要补记做了什么和怎么验证。已交�
 
 - 2026-12-01 在隔离的 Git 仓库通过七项检查，覆盖只读、已有未提交改动、已提交的小改动、新会话、新文件、删除文件以及只更新任务记录。另核对了空白和标题不能作为补记正文、构建产物不触发检查。[脚本检查](../../DerivedData/Verification/T-020/check-task-record.log)
 - Codex CLI 实跑一次已有任务的小改动。首次收尾缺少记录时自动续做，更新原 `T-023` 示例条目后通过。[运行证据](../../DerivedData/Verification/T-020/codex-stop.log)
-- 桌面版已从 FullTake 识别到两项项目钩子，状态均为待信任。桌面会话的自动检查待审核启用后生效。
+- 按用户授权通过 Codex `/hooks` 信任当前 FullTake 的两项项目钩子。桌面版附带的 App Server 确认两项均受信任且已启用。在 FullTake 新开只读会话，观察到开始和收尾两项检查均执行成功。[启用后运行记录](../../DerivedData/Verification/T-020/enabled-hooks.log)
+- 共享的 `init-project` Skill 已加入项目级 Hook 配置、检查脚本和初始化说明。实跑一个带已有 Hook 的临时起始仓库，保留原条目，安装两项检查并提交基线。默认记录路径和已有项目的等价路径均通过补记检查。受限环境的试跑遇到 `.codex/` 写入和 Git 暂存受限，Skill 已记录正常审批及报告待完成项的做法。[初始化验证](../../DerivedData/Verification/T-020/init-project-install.log)

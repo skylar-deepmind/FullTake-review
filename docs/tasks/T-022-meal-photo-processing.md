@@ -76,3 +76,12 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 - 已在浏览器逐版走通两种拍摄结果、重拍、关闭相机和确认保存。重拍后退出可以看到空日记，两种结果确认后均会出现待补记记录。另核对 320 px 窄视口和键盘触发快门。[窄屏预览](../../DerivedData/Verification/T-022/CapturePrototype/Narrow-original-compare.png) · [确认后的日记](../../DerivedData/Verification/T-022/CapturePrototype/Diary.png)
 - 2026-12-01 将拍后操作改成两个圆形图标按钮：红底白色回转箭头重拍，绿底白色对勾确认保存。浏览器复测三种布局，图标均出现，重拍返回取景，确认后写入日记。
 - 2026-12-01 选定底部确认布局。按主页的日记灰和空白页白色提供日记灰通栏、白底悬浮、白灰双层三版，两个圆按钮的图标均放大到 28 px、线宽加粗到 3.4 px。三版均可切换装盘和带框原图，重拍及确认写入日记均通过。另核对 320 px 下的带框原图和按钮。[三版对照](../../DerivedData/Verification/T-022/CapturePrototype/Bottom-comparison.png) · [窄屏带框原图](../../DerivedData/Verification/T-022/CapturePrototype/Bottom-split-narrow.png)
+
+## 日记灰通栏实装
+
+2026-12-01 将第 1 版接入 iPhone 相机。快门上方显示「退一点拍，把整餐和配菜都拍进去。」拍完从底部展示日记灰面板，根据处理结果显示装盘或带框原图。
+
+- 左侧红色圆按钮用白色粗回转箭头重拍，右侧绿色圆按钮用白色粗对勾确认。按钮为 52 pt，具备独立的辅助功能标签。面板随日记使用同一浅色或深色底板。
+- 预览期间只在内存中持有照片和处理结果。重拍会释放本次拍摄结果并回到相机。确认后复用已处理的照片和蒙版，在应用内保存后才返回日记并启动待补记实时活动。写入失败时留在预览，可以再次确认或重拍。
+- iOS 26.3.1 模拟器全套通过 12 项，跳过真机专用用例。iOS 18.6 的 iPhone SE（第 3 代）模拟器通过深色模式下的拍后流程。两种结果都覆盖重拍后退出的空日记、确认后出现一餐、重新打开后仍保留这餐及详情出图。[浅色截图](../../DerivedData/Verification/T-022/CaptureReview/ios26-review.png) · [紧凑屏幕深色截图](../../DerivedData/Verification/T-022/CaptureReview/ios18-compact-dark.png) · [iOS 26.3.1 报告](../../DerivedData/Verification/T-022/CaptureReview/ios26.xcresult) · [iOS 18.6 报告](../../DerivedData/Verification/T-022/CaptureReview/ios18-compact.xcresult)
+- iPhone 15 Pro Max 真机通过实拍、重拍、确认两餐及实时活动补记。通用 iPhone Release 构建通过，最低系统版本为 iOS 17.0。[真机报告](../../DerivedData/Verification/T-022/CaptureReview/device-final.xcresult) · [Release 构建日志](../../DerivedData/Verification/T-022/CaptureReview/release-final.log)

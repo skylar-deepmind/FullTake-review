@@ -109,6 +109,56 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
+    func testCaptureReviewRetakesAndSavesBothResults() {
+        continueAfterFailure = false
+        for (fixture, heading) in [("plated", "装盘预览"), ("original", "原图预览")] {
+            let app = launch(seed: false, cameraFixture: fixture)
+            let record = app.buttons["record-meal"]
+            let shutter = app.buttons["拍摄"]
+            let retake = app.buttons["重拍"]
+            let confirm = app.buttons["确认保存"]
+            let pending = app.buttons.matching(NSPredicate(
+                format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "待补记"
+            ))
+
+            record.tap()
+            XCTAssertTrue(shutter.waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["退一点拍，把整餐和配菜都拍进去。"].exists)
+            shutter.tap()
+            XCTAssertTrue(app.staticTexts[heading].waitForExistence(timeout: 8))
+            XCTAssertTrue(retake.isHittable)
+            XCTAssertTrue(confirm.isHittable)
+            XCTAssertEqual(retake.frame.width, 52, accuracy: 1)
+            XCTAssertEqual(confirm.frame.height, 52, accuracy: 1)
+            XCTAssertLessThan(retake.frame.midX, confirm.frame.midX)
+            screenshot("餐照确认-\(fixture)")
+
+            retake.tap()
+            XCTAssertTrue(shutter.waitForExistence(timeout: 5))
+            app.buttons["关闭相机"].tap()
+            XCTAssertTrue(app.staticTexts["empty-diary"].waitForExistence(timeout: 5))
+
+            record.tap()
+            XCTAssertTrue(shutter.waitForExistence(timeout: 5))
+            shutter.tap()
+            XCTAssertTrue(confirm.waitForExistence(timeout: 8))
+            confirm.tap()
+            XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))
+            XCTAssertEqual(pending.count, 1)
+
+            app.terminate()
+            app.launch()
+            XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))
+            XCTAssertEqual(pending.count, 1)
+            pending.firstMatch.press(forDuration: 0.6)
+            app.buttons["用餐详情"].tap()
+            XCTAssertTrue(app.buttons["share-meal"].waitForExistence(timeout: 5))
+            XCTAssertEqual(app.buttons["看原图"].exists, fixture == "plated")
+            app.terminate()
+        }
+    }
+
+    @MainActor
     func testPhysicalCameraAndLiveActivity() throws {
         #if targetEnvironment(simulator)
         throw XCTSkip("需要带灵动岛和相机的 iPhone 真机。")
@@ -121,17 +171,27 @@ final class FullTakeUITests: XCTestCase {
         )).firstMatch
         let shutter = app.buttons["拍摄"]
 
-        func capture() {
+        func capture(retakeOnce: Bool = false) {
             app.buttons["record-meal"].tap()
             allowCameraIfNeeded(on: springboard)
             XCTAssertTrue(shutter.waitForExistence(timeout: 10))
             shutter.tap()
+            let confirm = app.buttons["确认保存"]
+            XCTAssertTrue(confirm.waitForExistence(timeout: 20))
+            if retakeOnce {
+                screenshot("真机-餐照确认")
+                app.buttons["重拍"].tap()
+                XCTAssertTrue(shutter.waitForExistence(timeout: 10))
+                shutter.tap()
+                XCTAssertTrue(confirm.waitForExistence(timeout: 20))
+            }
+            confirm.tap()
             XCTAssertTrue(pending.waitForExistence(timeout: 10))
         }
 
         XCTAssertTrue(app.staticTexts["empty-diary"].waitForExistence(timeout: 5))
         screenshot("真机-空白首页")
-        capture()
+        capture(retakeOnce: true)
         screenshot("真机-拍照后待补记")
         XCUIDevice.shared.press(.home)
 
@@ -241,13 +301,14 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
-    private func launch(seed: Bool) -> XCUIApplication {
+    private func launch(seed: Bool, cameraFixture: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "--ui-test-store", UUID().uuidString,
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
         ]
         if seed { app.launchArguments.append("--ui-test-seed") }
+        if let cameraFixture { app.launchArguments += ["--ui-test-camera", cameraFixture] }
         app.launch()
         return app
     }

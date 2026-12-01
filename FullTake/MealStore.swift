@@ -47,16 +47,25 @@ final class MealStore {
 
     @discardableResult
     func add(_ photo: CapturedPhoto, prepared: PreparedMealPhoto? = nil) throws -> Meal {
+        try add(original: prepared?.original ?? photo.jpeg, format: prepared?.format, cutout: prepared?.cutout,
+                capturedAt: photo.date, timeZone: photo.timeZone)
+    }
+
+    func add(_ photo: PreparedMealPhoto, capturedAt: Date, timeZone: TimeZone) throws -> Meal {
+        try add(original: photo.original, format: photo.format, cutout: photo.cutout,
+                capturedAt: capturedAt, timeZone: timeZone)
+    }
+
+    private func add(original: Data, format: MealPhotoFormat?, cutout: PreparedMealPhoto.Cutout?,
+                     capturedAt: Date, timeZone: TimeZone) throws -> Meal {
         try requireLoaded()
         let id = UUID()
         let staging = root.appending(path: ".capture-\(id)", directoryHint: .isDirectory)
         try files.createDirectory(at: staging, withIntermediateDirectories: false)
         defer { try? files.removeItem(at: staging) }
-        let format = prepared?.format ?? .jpeg
-        let original = prepared?.original ?? photo.jpeg
-        try original.write(to: staging.appending(path: format.filename), options: .atomic)
+        try original.write(to: staging.appending(path: (format ?? .jpeg).filename), options: .atomic)
         var vessel: MealVessel?
-        if let cutout = prepared?.cutout {
+        if let cutout {
             do {
                 try cutout.mask.write(to: staging.appending(path: MealPhotoAsset.maskFilename), options: .atomic)
                 vessel = cutout.vessel
@@ -64,8 +73,7 @@ final class MealStore {
                 // The complete photo can still be saved if the optional mask can't be written.
             }
         }
-        let meal = Meal(id: id, capturedAt: photo.date, captureTimeZone: photo.timeZone,
-                        photoFormat: prepared?.format, vessel: vessel)
+        let meal = Meal(id: id, capturedAt: capturedAt, captureTimeZone: timeZone, photoFormat: format, vessel: vessel)
         try write(meal, in: staging)
         try files.moveItem(at: staging, to: directory(for: meal))
         meals.append(meal)

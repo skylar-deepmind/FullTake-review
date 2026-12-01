@@ -5,9 +5,8 @@ struct HistoryView: View {
 
     @State private var path: [Route] = []
     @State private var showsCamera = false
-    @State private var isSavingPhoto = false
-    @State private var saveFailed = false
-    @State private var unsavedPhoto: CapturedPhoto?
+
+    @Environment(\.colorScheme) private var colorScheme
 
     private enum Route: Hashable {
         case followUp(Meal.ID)
@@ -63,23 +62,12 @@ struct HistoryView: View {
                 }
             }
             .onOpenURL(perform: openMeal)
-            .fullScreenCover(isPresented: $showsCamera, onDismiss: {
-                saveFailed = unsavedPhoto != nil
-            }) {
-                CameraScreen { photo in
-                    Task {
-                        await save(photo)
-                        showsCamera = false
-                    }
+            .fullScreenCover(isPresented: $showsCamera) {
+                CameraScreen(journalColorScheme: colorScheme) { photo, date, timeZone in
+                    let meal = try store.add(photo, capturedAt: date, timeZone: timeZone)
+                    MealActivityCoordinator.start(meal, in: store)
                 }
-            }
-            .alert("照片保存失败", isPresented: $saveFailed) {
-                Button("重试") {
-                    if let unsavedPhoto { Task { await save(unsavedPhoto) } }
-                }
-                Button("放弃照片", role: .cancel) { unsavedPhoto = nil }
-            } message: {
-                Text("这张餐照还未保存到本机。")
+                .preferredColorScheme(.dark)
             }
         }
     }
@@ -205,7 +193,7 @@ struct HistoryView: View {
         }
         .buttonStyle(PrimaryButtonStyle(fill: Palette.emptyDiaryButton, cornerRadius: 29))
         .accessibilityIdentifier("record-meal")
-        .disabled(store.loadFailed || isSavingPhoto)
+        .disabled(store.loadFailed)
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 4)
@@ -221,22 +209,6 @@ struct HistoryView: View {
               let id = UUID(uuidString: url.lastPathComponent),
               let meal = store.meals.first(where: { $0.id == id }) else { return }
         path = [route(for: meal)]
-    }
-
-    private func save(_ photo: CapturedPhoto) async {
-        isSavingPhoto = true
-        defer { isSavingPhoto = false }
-        do {
-            let prepared = try await Task.detached(priority: .userInitiated) {
-                try MealPhotoProcessing.prepare(photo.jpeg)
-            }.value
-            let meal = try store.add(photo, prepared: prepared)
-            unsavedPhoto = nil
-            MealActivityCoordinator.start(meal, in: store)
-        } catch {
-            unsavedPhoto = photo
-            if !showsCamera { saveFailed = true }
-        }
     }
 }
 

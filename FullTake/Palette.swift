@@ -16,6 +16,7 @@ enum Palette {
     static let journalLine = adaptive(0xA2A2A2, dark: 0x806B60)
     static let emptyDiaryCanvas = adaptive(0xFFFFFF, dark: 0x211A16)
     static let emptyDiaryButton = adaptive(0x232323, dark: 0x433833)
+    static let capturePreviewSurface = adaptive(0xFFFFFF, dark: 0x302521)
 
     private static func adaptive(_ light: UInt32, dark: UInt32) -> Color {
         Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: dark) : UIColor(rgb: light) })

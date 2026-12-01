@@ -1,8 +1,47 @@
 #if DEBUG
+import UniformTypeIdentifiers
 import UIKit
 
 @MainActor
 enum TestLaunch {
+    enum CameraFixture: String, Sendable {
+        case plated, original
+    }
+
+    static var cameraFixture: CameraFixture? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("--ui-test-store"),
+              let index = arguments.firstIndex(of: "--ui-test-camera"),
+              arguments.indices.contains(index + 1) else { return nil }
+        return CameraFixture(rawValue: arguments[index + 1])
+    }
+
+    static func capture(_ fixture: CameraFixture) -> CapturedPhoto? {
+        guard let jpeg = fixtureImage(index: fixture == .plated ? 0 : 1).jpegData(compressionQuality: 0.94)
+        else { return nil }
+        return CapturedPhoto(jpeg: jpeg, date: .now, timeZone: .current)
+    }
+
+    nonisolated static func prepareCapture(_ jpeg: Data, fixture: CameraFixture) throws -> PreparedMealPhoto {
+        var cutout: PreparedMealPhoto.Cutout?
+        if fixture == .plated {
+            guard let context = CGContext(data: nil, width: 250, height: 180, bitsPerComponent: 8, bytesPerRow: 250,
+                                          space: CGColorSpaceCreateDeviceGray(),
+                                          bitmapInfo: CGImageAlphaInfo.none.rawValue) else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            context.setFillColor(gray: 0, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: 250, height: 180))
+            context.setFillColor(gray: 1, alpha: 1)
+            context.fillEllipse(in: CGRect(x: 57, y: 23, width: 138, height: 140))
+            guard let image = context.makeImage(), let mask = MealPhotoProcessing.encode(image, as: .png) else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            cutout = PreparedMealPhoto.Cutout(mask: mask, vessel: .plate)
+        }
+        return PreparedMealPhoto(original: jpeg, format: .jpeg, cutout: cutout)
+    }
+
     static func makeStore(arguments: [String] = ProcessInfo.processInfo.arguments) -> MealStore? {
         guard let index = arguments.firstIndex(of: "--ui-test-store"),
               arguments.indices.contains(index + 1),

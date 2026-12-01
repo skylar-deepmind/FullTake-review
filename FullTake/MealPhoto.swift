@@ -84,6 +84,8 @@ struct MealPhotoArtwork: View {
     let image: UIImage
     let vessel: MealVessel?
     let framed: Bool
+    var surface = Palette.surface
+    var frameColor = Palette.line
 
     var body: some View {
         GeometryReader { geometry in
@@ -92,7 +94,7 @@ struct MealPhotoArtwork: View {
             let photo = Image(uiImage: image).resizable()
             if let vessel {
                 ZStack {
-                    Palette.surface
+                    surface
                     dish(vessel, unit: unit)
                         .offset(y: unit * 0.09)
                     photo
@@ -103,12 +105,12 @@ struct MealPhotoArtwork: View {
                 }
             } else if framed {
                 ZStack {
-                    Palette.surface
+                    surface
                     photo.scaledToFit()
                         .clipShape(.rect(cornerRadius: unit * 0.045))
                         .padding(max(3, unit * 0.046))
                 }
-                .overlay { RoundedRectangle(cornerRadius: unit * 0.09).strokeBorder(Palette.line, lineWidth: 1) }
+                .overlay { RoundedRectangle(cornerRadius: unit * 0.09).strokeBorder(frameColor, lineWidth: 1) }
             } else {
                 photo.scaledToFill()
                     .frame(width: size.width, height: size.height)

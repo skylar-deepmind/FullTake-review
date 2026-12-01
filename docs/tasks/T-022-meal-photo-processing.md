@@ -85,3 +85,9 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 - 预览期间只在内存中持有照片和处理结果。重拍会释放本次拍摄结果并回到相机。确认后复用已处理的照片和蒙版，在应用内保存后才返回日记并启动待补记实时活动。写入失败时留在预览，可以再次确认或重拍。
 - iOS 26.3.1 模拟器全套通过 12 项，跳过真机专用用例。iOS 18.6 的 iPhone SE（第 3 代）模拟器通过深色模式下的拍后流程。两种结果都覆盖重拍后退出的空日记、确认后出现一餐、重新打开后仍保留这餐及详情出图。[浅色截图](../../DerivedData/Verification/T-022/CaptureReview/ios26-review.png) · [紧凑屏幕深色截图](../../DerivedData/Verification/T-022/CaptureReview/ios18-compact-dark.png) · [iOS 26.3.1 报告](../../DerivedData/Verification/T-022/CaptureReview/ios26.xcresult) · [iOS 18.6 报告](../../DerivedData/Verification/T-022/CaptureReview/ios18-compact.xcresult)
 - iPhone 15 Pro Max 真机通过实拍、重拍、确认两餐及实时活动补记。通用 iPhone Release 构建通过，最低系统版本为 iOS 17.0。[真机报告](../../DerivedData/Verification/T-022/CaptureReview/device-final.xcresult) · [Release 构建日志](../../DerivedData/Verification/T-022/CaptureReview/release-final.log)
+
+## 拍摄取景与确认画面对齐
+
+- 2026-12-01 相机改为按比例显示完整取景画面，提示和快门在画面下方。确认页上方按同一构图显示完整原图，下方显示装盘结果或带框原图。[AVFoundation 取景缩放](https://developer.apple.com/documentation/avfoundation/avlayervideogravity/resizeaspect)
+- iPhone 15 Pro Max（iOS 27.2.1）同一次拍摄的取景和确认原图均为竖向 3:4。统一到 600 × 800 像素后匹配了 248 个特征点，90% 的偏移小于 1 像素。真机重拍、确认两餐及实时活动补记通过。[截图位置与构图测量](../../DerivedData/Verification/T-022/Framing/frame-match.json) · [真机报告](../../DerivedData/Verification/T-022/Framing/device.xcresult)
+- iOS 18.6 模拟器 12 项通过，1 项真机专用测试跳过。iPhone SE（第 3 代）深色模式下核对了装盘和原图预览，两个结果均通过重拍和保存。通用 iPhone 无签名 Release 构建通过。[模拟器报告](../../DerivedData/Verification/T-022/Framing/ios18.xcresult) · [紧凑屏幕报告](../../DerivedData/Verification/T-022/Framing/ios18-compact.xcresult) · [Release 构建日志](../../DerivedData/Verification/T-022/Framing/release.log)

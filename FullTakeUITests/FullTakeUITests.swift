@@ -175,6 +175,9 @@ final class FullTakeUITests: XCTestCase {
             app.buttons["record-meal"].tap()
             allowCameraIfNeeded(on: springboard)
             XCTAssertTrue(shutter.waitForExistence(timeout: 10))
+            if retakeOnce {
+                screenshot("真机-拍摄取景")
+            }
             shutter.tap()
             let confirm = app.buttons["确认保存"]
             XCTAssertTrue(confirm.waitForExistence(timeout: 20))

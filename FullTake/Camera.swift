@@ -153,7 +153,7 @@ private struct CameraPreview: UIViewRepresentable {
     func makeUIView(context: Context) -> PreviewView {
         let view = PreviewView()
         view.preview.session = session
-        view.preview.videoGravity = .resizeAspectFill
+        view.preview.videoGravity = .resizeAspect
         return view
     }
 
@@ -225,80 +225,82 @@ struct CameraScreen: View {
     }
 
     private var viewfinder: some View {
-        ZStack {
-            Color.black
-            if camera.state == .ready || camera.state == .capturing {
-                CameraPreview(session: camera.session)
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
-            }
-            switch camera.state {
-            case .starting, .capturing:
-                ProgressView().tint(.white)
-            case .ready:
-                EmptyView()
-            case .unavailable:
-                Text("当前设备无法使用相机")
-            case .denied:
-                VStack(spacing: 16) {
-                    Text("请在设置中允许 FullTake 使用相机")
-                    Button("打开设置") {
-                        if let url = URL(string: UIApplication.openSettingsURLString) {
-                            openURL(url)
-                        }
-                    }
-                    .buttonStyle(.bordered)
+        let showsPreview = camera.state == .ready || camera.state == .capturing
+        return VStack(spacing: 12) {
+            HStack {
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark")
+                        .font(.headline)
+                        .frame(width: 48, height: 48)
+                        .background(.black.opacity(0.6), in: Circle())
                 }
-            case .failed:
-                VStack(spacing: 16) {
-                    Text("拍摄失败")
-                    Button("重试") {
-                        Task { await camera.start() }
+                .accessibilityLabel("关闭相机")
+                .disabled(camera.state == .capturing)
+                Spacer()
+            }
+            .padding(.horizontal, 20)
+
+            ZStack {
+                Color.black
+                if showsPreview {
+                    CameraPreview(session: camera.session)
+                        .accessibilityHidden(true)
+                }
+
+                switch camera.state {
+                case .starting, .capturing:
+                    ProgressView()
+                case .ready:
+                    EmptyView()
+                case .unavailable:
+                    Text("当前设备无法使用相机")
+                case .denied:
+                    VStack(spacing: 16) {
+                        Text("请在设置中允许 FullTake 使用相机")
+                        Button("打开设置") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                openURL(url)
+                            }
+                        }
+                        .buttonStyle(.bordered)
                     }
-                    .buttonStyle(.bordered)
+                case .failed:
+                    VStack(spacing: 16) {
+                        Text("拍摄失败")
+                        Button("重试") {
+                            Task { await camera.start() }
+                        }
+                        .buttonStyle(.bordered)
+                    }
                 }
             }
 
-            VStack {
-                HStack {
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark")
-                            .font(.headline)
-                            .frame(width: 48, height: 48)
-                            .background(.black.opacity(0.6), in: Circle())
-                    }
-                    .accessibilityLabel("关闭相机")
-                    .disabled(camera.state == .capturing)
-                    Spacer()
-                }
-                Spacer()
-                if camera.state == .ready || camera.state == .capturing {
-                    VStack(spacing: 16) {
-                        Text("退一点拍，把整餐和配菜都拍进去。")
-                            .font(.footnote)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(.black.opacity(0.72), in: .capsule)
-                        Button {
-                            camera.capture { photo in
-                                camera.stop()
-                                stage = .processing(photo)
-                            }
-                        } label: {
-                            Circle()
-                                .strokeBorder(.white, lineWidth: 3)
-                                .overlay { Circle().fill(.white).padding(7) }
-                                .frame(width: 70, height: 70)
+            if showsPreview {
+                VStack(spacing: 16) {
+                    Text("退一点拍，把整餐和配菜都拍进去。")
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                    Button {
+                        camera.capture { photo in
+                            camera.stop()
+                            stage = .processing(photo)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("拍摄")
-                        .disabled(camera.state == .capturing)
+                    } label: {
+                        Circle()
+                            .strokeBorder(.white, lineWidth: 3)
+                            .overlay { Circle().fill(.white).padding(7) }
+                            .frame(width: 70, height: 70)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("拍摄")
+                    .disabled(camera.state == .capturing)
                 }
+                .padding(.horizontal, 20)
             }
-            .padding(20)
         }
+        .padding(.vertical, 20)
         .background(.black)
         .foregroundStyle(.white)
         .tint(.white)
@@ -387,22 +389,17 @@ private struct CaptureReviewView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            ZStack(alignment: .bottom) {
-                Color.black.ignoresSafeArea()
-                VStack(spacing: 0) {
-                    Image(uiImage: UIImage(cgImage: photo.original))
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: geometry.size.width, height: geometry.size.height * 0.49)
-                        .clipped()
-                        .overlay { Color.black.opacity(0.27) }
-                        .accessibilityHidden(true)
-                    Spacer(minLength: 0)
-                }
-                panel.frame(height: geometry.size.height * 0.63)
+            let panelHeight = geometry.size.height * 0.63
+            VStack(spacing: 0) {
+                Image(uiImage: UIImage(cgImage: photo.original))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: geometry.size.width, height: geometry.size.height - panelHeight)
+                    .accessibilityHidden(true)
+                panel.frame(height: panelHeight)
             }
         }
-        .ignoresSafeArea(edges: .top)
+        .background(.black)
     }
 
     private var panel: some View {

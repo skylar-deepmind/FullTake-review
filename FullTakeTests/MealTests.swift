@@ -1,4 +1,6 @@
+import ImageIO
 import UIKit
+import UniformTypeIdentifiers
 import Vision
 import XCTest
 @testable import FullTake
@@ -240,6 +242,51 @@ final class MealTests: XCTestCase {
         XCTAssertLessThan(cutout.mask.count, 30_000)
         XCTAssertNotNil(try secondary.mask(for: image))
         #endif
+    }
+
+    @MainActor
+    func testImportedPhotoUsesCaptureDateAndOffsetWhenAvailable() throws {
+        let image = try XCTUnwrap(UIImage(data: jpeg())?.cgImage)
+        let encoded = NSMutableData()
+        let destination = try XCTUnwrap(CGImageDestinationCreateWithData(
+            encoded, UTType.jpeg.identifier as CFString, 1, nil
+        ))
+        CGImageDestinationAddImage(destination, image, [
+            kCGImagePropertyExifDictionary: [
+                kCGImagePropertyExifDateTimeOriginal: "2024:07:04 22:40:00",
+                kCGImagePropertyExifOffsetTimeOriginal: "-03:30"
+            ]
+        ] as CFDictionary)
+        XCTAssertTrue(CGImageDestinationFinalize(destination))
+
+        let importedAt = try date("2026-12-01T12:00:00Z")
+        let (capturedAt, captureZone) = MealPhotoProcessing.captureTimestamp(
+            in: encoded as Data, fallbackDate: importedAt, timeZone: timeZone
+        )
+        XCTAssertEqual(capturedAt, try date("2024-07-05T02:10:00Z"))
+        XCTAssertEqual(captureZone.secondsFromGMT(for: capturedAt), -12_600)
+        let meal = Meal(capturedAt: capturedAt, captureTimeZone: captureZone)
+        XCTAssertEqual(meal.shareDateLabel, "2024.07.04")
+        XCTAssertEqual(meal.kind, .dinner)
+
+        let (fallbackDate, fallbackZone) = MealPhotoProcessing.captureTimestamp(
+            in: jpeg(), fallbackDate: importedAt, timeZone: timeZone
+        )
+        XCTAssertEqual(fallbackDate, importedAt)
+        XCTAssertEqual(fallbackZone, timeZone)
+    }
+
+    @MainActor
+    func testImportedHEICAndPNGProduceMatchingStoredFormats() throws {
+        let image = try XCTUnwrap(UIImage(data: jpeg())?.cgImage)
+        for type in [UTType.heic, .png] {
+            let input = try XCTUnwrap(MealPhotoProcessing.encode(image, as: type))
+            let prepared = try MealPhotoProcessing.prepare(input, model: { nil }, foodModel: { nil })
+            let source = try XCTUnwrap(CGImageSourceCreateWithData(prepared.original as CFData, nil))
+            let expectedType = prepared.format == .heic ? UTType.heic : .jpeg
+            XCTAssertEqual(CGImageSourceGetType(source) as String?, expectedType.identifier)
+            XCTAssertNotNil(MealPhotoProcessing.downsample(source, maxPixels: 400))
+        }
     }
 
     func testFoodCoverageRejectsOmittedSideAndClippedSubject() {

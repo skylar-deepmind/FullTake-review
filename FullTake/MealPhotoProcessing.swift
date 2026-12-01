@@ -41,17 +41,46 @@ enum MealPhotoProcessing {
               let normalized = downsample(source, maxPixels: storedMaxPixels) else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        let original = compactOriginal(data, normalized: normalized)
+        let original = try compactOriginal(data, source: source, normalized: normalized)
         let analysisImage = downsample(source, maxPixels: 1024) ?? normalized
         let cutout = try? cutout(for: analysisImage, model: model, foodModel: foodModel)
         return PreparedMealPhoto(original: original.data, format: original.format, cutout: cutout)
     }
 
-    static func compactOriginal(_ jpeg: Data, normalized: CGImage) -> (data: Data, format: MealPhotoFormat) {
-        if let heic = encode(normalized, as: .heic, quality: 0.88), heic.count < jpeg.count {
+    private static func compactOriginal(_ data: Data, source: CGImageSource, normalized: CGImage)
+        throws -> (data: Data, format: MealPhotoFormat) {
+        let originalFormat: MealPhotoFormat?
+        switch CGImageSourceGetType(source) as String? {
+        case UTType.jpeg.identifier: originalFormat = .jpeg
+        case UTType.heic.identifier: originalFormat = .heic
+        default: originalFormat = nil
+        }
+        if let heic = encode(normalized, as: .heic, quality: 0.88), originalFormat == nil || heic.count < data.count {
             return (heic, .heic)
         }
+        if let originalFormat { return (data, originalFormat) }
+        guard let jpeg = encode(normalized, as: .jpeg, quality: 0.94) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
         return (jpeg, .jpeg)
+    }
+
+    static func captureTimestamp(in data: Data, fallbackDate: Date, timeZone: TimeZone) -> (Date, TimeZone) {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
+              let exif = properties[kCGImagePropertyExifDictionary as String] as? [String: Any],
+              let value = exif[kCGImagePropertyExifDateTimeOriginal as String] as? String else {
+            return (fallbackDate, timeZone)
+        }
+        let offset = exif[kCGImagePropertyExifOffsetTimeOriginal as String] as? String
+        let captureZone = offset.flatMap { TimeZone(identifier: "GMT" + $0) } ?? timeZone
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "yyyy:MM:dd HH:mm:ss"
+        formatter.timeZone = captureZone
+        guard let capturedAt = formatter.date(from: value) else { return (fallbackDate, timeZone) }
+        return (capturedAt, captureZone)
     }
 
     static func downsample(_ source: CGImageSource, maxPixels: Int) -> CGImage? {

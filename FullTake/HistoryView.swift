@@ -5,6 +5,7 @@ struct HistoryView: View {
 
     @State private var path: [Route] = []
     @State private var showsCamera = false
+    @State private var recordedMealID: Meal.ID?
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -65,6 +66,7 @@ struct HistoryView: View {
             .fullScreenCover(isPresented: $showsCamera) {
                 CameraScreen(journalColorScheme: colorScheme) { photo, date, timeZone in
                     let meal = try store.add(photo, capturedAt: date, timeZone: timeZone)
+                    recordedMealID = meal.id
                     MealActivityCoordinator.start(meal, in: store)
                 }
                 .preferredColorScheme(.dark)
@@ -107,6 +109,11 @@ struct HistoryView: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 14)
+            }
+            .onChange(of: recordedMealID, initial: true) { _, id in
+                guard let id else { return }
+                proxy.scrollTo(id, anchor: .bottom)
+                recordedMealID = nil
             }
 
             if #available(iOS 18, *) {

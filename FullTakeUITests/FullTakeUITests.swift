@@ -104,6 +104,15 @@ final class FullTakeUITests: XCTestCase {
         allowCameraIfNeeded(on: XCUIApplication(bundleIdentifier: "com.apple.springboard"))
         XCTAssertTrue(app.buttons["拍摄"].waitForExistence(timeout: 10))
         #endif
+        let album = app.buttons["从相册导入"]
+        XCTAssertTrue(album.isHittable)
+        album.tap()
+        let cancelPicker = app.buttons.matching(NSPredicate(
+            format: "identifier == %@ OR label IN %@", "Cancel", ["Cancel", "取消"]
+        )).firstMatch
+        XCTAssertTrue(cancelPicker.waitForExistence(timeout: 8))
+        cancelPicker.tap()
+        XCTAssertTrue(cancelPicker.waitForNonExistence(timeout: 5))
         app.buttons["关闭相机"].tap()
         XCTAssertTrue(emptyDiary.waitForExistence(timeout: 5))
     }
@@ -123,6 +132,11 @@ final class FullTakeUITests: XCTestCase {
 
             record.tap()
             XCTAssertTrue(shutter.waitForExistence(timeout: 5))
+            let album = app.buttons["从相册导入"]
+            XCTAssertTrue(album.isHittable)
+            XCTAssertLessThan(album.frame.maxX, shutter.frame.minX)
+            XCTAssertEqual(album.frame.midY, shutter.frame.midY, accuracy: 1)
+            if fixture == "plated" { screenshot("快门旁的相册入口") }
             XCTAssertTrue(app.staticTexts["退一点拍，把整餐和配菜都拍进去。"].exists)
             shutter.tap()
             XCTAssertTrue(app.staticTexts[heading].waitForExistence(timeout: 8))

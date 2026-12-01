@@ -147,3 +147,8 @@
 - 选定底部确认布局，交付三种与主页配色一致的底板和加粗图标。浏览器复测三版重拍、两种预览、确认保存与窄屏显示。[流程与验证](tasks/T-022-meal-photo-processing.md#拍摄提示与拍后确认原型)
 - 已实装第 1 版「日记灰通栏」。拍后先展示装盘或带框原图，确认才保存并启动待补记。iOS 26.3.1 全套 12 项通过，iOS 18.6 紧凑屏幕深色流程、iPhone 15 Pro Max 真机和通用 iPhone Release 构建通过。[实装及验证](tasks/T-022-meal-photo-processing.md#日记灰通栏实装)
 - 已修复取景比拍后原图更近的问题。iPhone 15 Pro Max 实拍构图对照、重拍与保存通过，iOS 18.6 模拟器及通用 iPhone Release 构建通过。[取景与确认验证](tasks/T-022-meal-photo-processing.md#拍摄取景与确认画面对齐)
+
+## T-023 从相册导入餐照
+
+- 2026-12-01 已在快门左侧加入相册入口，选图后可预览、重选或确认保存。归档优先使用照片内的拍摄时间。
+- iOS 18.6 和 26.3.1 模拟器测试、紧凑屏相册导入流程和通用 iPhone Release 构建通过。配对 iPhone 离线，真机验收待复核。[实现与验证](tasks/T-023-photo-library-import.md)

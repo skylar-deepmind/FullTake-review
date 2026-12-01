@@ -1,5 +1,6 @@
 import AVFoundation
 import ImageIO
+import PhotosUI
 import SwiftUI
 import UIKit
 
@@ -179,6 +180,8 @@ struct CameraScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var camera = Camera()
     @State private var stage = Stage.camera
+    @State private var showsPhotoLibrary = false
+    @State private var selectedPhoto: PhotosPickerItem?
     @State private var previewFailed = false
     @State private var saveFailed = false
     @State private var didSave = false
@@ -188,8 +191,18 @@ struct CameraScreen: View {
 
     private enum Stage {
         case camera
-        case processing(CapturedPhoto)
-        case review(ReviewedMealPhoto)
+        case processing(PhotoInput)
+        case review(ReviewedMealPhoto, fromLibrary: Bool)
+    }
+
+    private enum PhotoInput {
+        case capture(CapturedPhoto)
+        case library(PhotosPickerItem)
+
+        var isFromLibrary: Bool {
+            if case .library = self { return true }
+            return false
+        }
     }
 
     var body: some View {
@@ -200,26 +213,51 @@ struct CameraScreen: View {
                     .alert("无法预览餐照", isPresented: $previewFailed) {
                         Button("好", role: .cancel) {}
                     } message: {
-                        Text("请重新拍摄。")
+                        Text("请重试，或换一张照片。")
                     }
-            case let .processing(photo):
+            case let .processing(input):
                 ZStack {
                     Color.black.ignoresSafeArea()
-                    ProgressView("正在处理餐照…")
-                        .tint(.white)
-                        .foregroundStyle(.white)
+                    VStack(spacing: 20) {
+                        ProgressView(input.isFromLibrary ? "正在导入餐照…" : "正在处理餐照…")
+                        if input.isFromLibrary {
+                            Button("取消") { stage = .camera }
+                                .buttonStyle(.bordered)
+                        }
+                    }
+                    .tint(.white)
+                    .foregroundStyle(.white)
                 }
-                .task { await prepare(photo) }
-            case let .review(photo):
-                CaptureReviewView(photo: photo, onRetake: { stage = .camera }, onConfirm: { save(photo) })
-                    .environment(\.colorScheme, journalColorScheme)
-                    .disabled(didSave)
-                    .alert("照片保存失败", isPresented: $saveFailed) {
-                        Button("好", role: .cancel) {}
-                    } message: {
+                .task { await prepare(input) }
+            case let .review(photo, fromLibrary):
+                CaptureReviewView(
+                    photo: photo, retryTitle: fromLibrary ? "重新选择照片" : "重拍",
+                    onRetry: {
+                        stage = .camera
+                        showsPhotoLibrary = fromLibrary
+                    },
+                    onConfirm: { save(photo) }
+                )
+                .environment(\.colorScheme, journalColorScheme)
+                .disabled(didSave)
+                .alert("照片保存失败", isPresented: $saveFailed) {
+                    Button("好", role: .cancel) {}
+                } message: {
+                    if fromLibrary {
+                        Text("请再次确认保存，或重新选择照片。")
+                    } else {
                         Text("请再次确认保存，或重拍。")
                     }
+                }
             }
+        }
+        .photosPicker(isPresented: $showsPhotoLibrary, selection: $selectedPhoto,
+                      matching: .images, preferredItemEncoding: .current)
+        .onChange(of: selectedPhoto) { _, item in
+            guard let item else { return }
+            selectedPhoto = nil
+            camera.stop()
+            stage = .processing(.library(item))
         }
         .onDisappear { camera.stop() }
     }
@@ -275,30 +313,17 @@ struct CameraScreen: View {
                 }
             }
 
-            if showsPreview {
-                VStack(spacing: 16) {
+            VStack(spacing: 16) {
+                if showsPreview {
                     Text("退一点拍，把整餐和配菜都拍进去。")
                         .font(.footnote)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
-                    Button {
-                        camera.capture { photo in
-                            camera.stop()
-                            stage = .processing(photo)
-                        }
-                    } label: {
-                        Circle()
-                            .strokeBorder(.white, lineWidth: 3)
-                            .overlay { Circle().fill(.white).padding(7) }
-                            .frame(width: 70, height: 70)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("拍摄")
-                    .disabled(camera.state == .capturing)
                 }
-                .padding(.horizontal, 20)
+                captureControls(showsShutter: showsPreview)
             }
+            .padding(.horizontal, 20)
         }
         .padding(.vertical, 20)
         .background(.black)
@@ -312,30 +337,87 @@ struct CameraScreen: View {
         }
     }
 
-    private func prepare(_ photo: CapturedPhoto) async {
-        #if DEBUG
-        let fixture = TestLaunch.cameraFixture
-        #endif
+    private func captureControls(showsShutter: Bool) -> some View {
+        HStack(spacing: 24) {
+            Button {
+                showsPhotoLibrary = true
+            } label: {
+                Image(systemName: "photo.on.rectangle.angled")
+                    .font(.system(size: 23, weight: .semibold))
+                    .frame(width: 52, height: 52)
+                    .background(.white.opacity(0.15), in: .circle)
+                    .contentShape(.circle)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("从相册导入")
+
+            Group {
+                if showsShutter {
+                    Button {
+                        camera.capture { photo in
+                            camera.stop()
+                            stage = .processing(.capture(photo))
+                        }
+                    } label: {
+                        Circle()
+                            .strokeBorder(.white, lineWidth: 3)
+                            .overlay { Circle().fill(.white).padding(7) }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("拍摄")
+                } else {
+                    Color.clear.accessibilityHidden(true)
+                }
+            }
+            .frame(width: 70, height: 70)
+
+            Spacer(minLength: 0).frame(width: 52)
+        }
+        .disabled(camera.state == .capturing)
+    }
+
+    private func prepare(_ input: PhotoInput) async {
+        let importTime = Date.now
+        let importTimeZone = TimeZone.current
         do {
+            let data: Data
+            let capture: CapturedPhoto?
+            switch input {
+            case let .capture(photo):
+                data = photo.jpeg
+                capture = photo
+            case let .library(item):
+                guard let photo = try await item.loadTransferable(type: Data.self) else {
+                    throw CocoaError(.fileReadUnknown)
+                }
+                data = photo
+                capture = nil
+            }
+            try Task.checkCancellation()
+            #if DEBUG
+            let fixture = input.isFromLibrary ? nil : TestLaunch.cameraFixture
+            #endif
             let review = try await Task.detached(priority: .userInitiated) {
                 try autoreleasepool {
                     let prepared: PreparedMealPhoto
                     #if DEBUG
                     if let fixture {
-                        prepared = try TestLaunch.prepareCapture(photo.jpeg, fixture: fixture)
+                        prepared = try TestLaunch.prepareCapture(data, fixture: fixture)
                     } else {
-                        prepared = try MealPhotoProcessing.prepare(photo.jpeg)
+                        prepared = try MealPhotoProcessing.prepare(data)
                     }
                     #else
-                    prepared = try MealPhotoProcessing.prepare(photo.jpeg)
+                    prepared = try MealPhotoProcessing.prepare(data)
                     #endif
-                    return try ReviewedMealPhoto(photo, prepared: prepared)
+                    let (date, timeZone) = capture.map { ($0.date, $0.timeZone) }
+                        ?? MealPhotoProcessing.captureTimestamp(in: data, fallbackDate: importTime, timeZone: importTimeZone)
+                    return try ReviewedMealPhoto(prepared, date: date, timeZone: timeZone)
                 }
             }.value
-            guard !Task.isCancelled else { return }
-            stage = .review(review)
+            guard !Task.isCancelled, case .processing = stage else { return }
+            stage = .review(review, fromLibrary: input.isFromLibrary)
         } catch {
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, case .processing = stage else { return }
             stage = .camera
             previewFailed = true
         }
@@ -360,7 +442,7 @@ private struct ReviewedMealPhoto: Sendable {
     let original: CGImage
     let foreground: CGImage?
 
-    init(_ capture: CapturedPhoto, prepared: PreparedMealPhoto) throws {
+    init(_ prepared: PreparedMealPhoto, date: Date, timeZone: TimeZone) throws {
         guard let source = CGImageSourceCreateWithData(prepared.original as CFData, nil),
               let image = MealPhotoProcessing.downsample(source, maxPixels: 1400) else {
             throw CocoaError(.fileReadCorruptFile)
@@ -370,8 +452,8 @@ private struct ReviewedMealPhoto: Sendable {
                   let mask = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
             return MealPhotoProcessing.foreground(of: image, mask: mask)
         }
-        date = capture.date
-        timeZone = capture.timeZone
+        self.date = date
+        self.timeZone = timeZone
         original = image
         self.foreground = foreground
         self.prepared = foreground == nil
@@ -382,7 +464,8 @@ private struct ReviewedMealPhoto: Sendable {
 
 private struct CaptureReviewView: View {
     let photo: ReviewedMealPhoto
-    let onRetake: () -> Void
+    let retryTitle: String
+    let onRetry: () -> Void
     let onConfirm: () -> Void
 
     @AccessibilityFocusState private var headingFocused: Bool
@@ -420,7 +503,7 @@ private struct CaptureReviewView: View {
             .accessibilityHidden(true)
 
             HStack(spacing: 24) {
-                action("重拍", symbol: "arrow.counterclockwise", fill: Color(rgb: 0xAA303A), run: onRetake)
+                action(retryTitle, symbol: "arrow.counterclockwise", fill: Color(rgb: 0xAA303A), run: onRetry)
                 action("确认保存", symbol: "checkmark", fill: Color(rgb: 0x246747), run: onConfirm)
             }
         }

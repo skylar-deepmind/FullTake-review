@@ -151,4 +151,5 @@
 ## T-023 从相册导入餐照
 
 - 2026-12-01 已在快门左侧加入相册入口，选图后可预览、重选或确认保存。归档优先使用照片内的拍摄时间。
-- iOS 18.6 和 26.3.1 模拟器测试、紧凑屏相册导入流程和通用 iPhone Release 构建通过。配对 iPhone 离线，真机验收待复核。[实现与验证](tasks/T-023-photo-library-import.md)
+- iOS 18.6 和 26.3.1 模拟器测试、紧凑屏相册导入流程和通用 iPhone Release 构建通过。[实现与验证](tasks/T-023-photo-library-import.md)
+- iPhone 15 Pro Max（iOS 27.2.1）通过打开和取消相册、重选、按拍摄时间归档、补记和重启检查。[真机验收](tasks/T-023-photo-library-import.md#真机验收)

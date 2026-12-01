@@ -27,3 +27,4 @@ FullTake 中每轮实际修改都要补记做了什么和怎么验证。已交�
 - 共享的 `init-project` Skill 已加入项目级 Hook 配置、检查脚本和初始化说明。实跑一个带已有 Hook 的临时起始仓库，保留原条目，安装两项检查并提交基线。默认记录路径和已有项目的等价路径均通过补记检查。受限环境的试跑遇到 `.codex/` 写入和 Git 暂存受限，Skill 已记录正常审批及报告待完成项的做法。[初始化验证](../../DerivedData/Verification/T-020/init-project-install.log)
 - 2026-12-01 在隔离 Git 仓库通过七项收尾检查。旧任务暂存改动保留原处时，新任务可单独提交并收尾。另覆盖跨会话提醒、同会话去重、缺失状态或下一步、只提交记录、补做提交后收尾、原编号重开和无关本地改动。[收尾检查](../../DerivedData/Verification/T-020/task-closure-fixtures.log)
 - 用桌面版附带的 Codex CLI 在 FullTake 新开只读会话。开始和收尾 Hook 均执行成功，会话收到 `T-020` 的具体剩余步骤及 `T-023` 的状态记录待提交提示。App Server 复核两项 Hook 仍受信任且已启用。[会话记录](../../DerivedData/Verification/T-020/task-closure-codex.log)
+- 2026-12-01 提取共享 `init-project` 的任务规范模板和通用检查脚本。新项目初始化时把规范写入仓库，Codex 项目同时配置 Hook。六项隔离 Git 检查通过，覆盖已有 Hook 保留、跨会话提醒、独立提交、原编号重开、中英文状态和自定义文档路径。Skill 校验通过，Codex 和 OpenCode 均识别到同一份共享 Skill，并核对 `clarify-intent` 仍从该入口初始化。[通用模板验证](../../DerivedData/Verification/T-020/init-project-workflow.log)

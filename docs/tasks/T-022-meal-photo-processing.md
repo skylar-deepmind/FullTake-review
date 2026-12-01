@@ -75,3 +75,4 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 - 用项目餐照与此前验证过的多盘贴边照模拟两种拍摄结果。可切换全屏预览、底部确认和原图对照三种布局。
 - 已在浏览器逐版走通两种拍摄结果、重拍、关闭相机和确认保存。重拍后退出可以看到空日记，两种结果确认后均会出现待补记记录。另核对 320 px 窄视口和键盘触发快门。[窄屏预览](../../DerivedData/Verification/T-022/CapturePrototype/Narrow-original-compare.png) · [确认后的日记](../../DerivedData/Verification/T-022/CapturePrototype/Diary.png)
 - 2026-12-01 将拍后操作改成两个圆形图标按钮：红底白色回转箭头重拍，绿底白色对勾确认保存。浏览器复测三种布局，图标均出现，重拍返回取景，确认后写入日记。
+- 2026-12-01 选定底部确认布局。按主页的日记灰和空白页白色提供日记灰通栏、白底悬浮、白灰双层三版，两个圆按钮的图标均放大到 28 px、线宽加粗到 3.4 px。三版均可切换装盘和带框原图，重拍及确认写入日记均通过。另核对 320 px 下的带框原图和按钮。[三版对照](../../DerivedData/Verification/T-022/CapturePrototype/Bottom-comparison.png) · [窄屏带框原图](../../DerivedData/Verification/T-022/CapturePrototype/Bottom-split-narrow.png)

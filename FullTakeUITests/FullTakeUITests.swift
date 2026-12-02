@@ -16,7 +16,7 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertLessThan(lunch.frame.minY, dinner.frame.minY)
         screenshot("01-历史")
 
-        breakfast.tap()
+        paw(app, kind: "早餐").tap()
         let save = app.buttons["save-selected-fullness"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         XCTAssertEqual(save.label, "还饿")
@@ -36,16 +36,16 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertTrue(breakfast.label.contains("刚刚好"))
 
         breakfast.tap()
-        let detail = app.navigationBars["刚刚好"]
+        let detail = app.navigationBars["11月28日"]
         XCTAssertTrue(detail.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "早餐")).firstMatch.exists)
         assertReadOnlyDetail(app)
         screenshot("03-只读用餐详情")
         detail.buttons.firstMatch.tap()
 
-        lunch.tap()
-        app.buttons["delete-meal"].tap()
-        app.buttons["删除这餐"].tap()
+        horizontalDrag(lunch, from: 0.73, to: 0.54)
+        XCTAssertTrue(app.buttons["delete-meal"].waitForExistence(timeout: 5))
+        horizontalDrag(lunch, from: 0.80, to: 0.48)
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
         XCTAssertFalse(lunch.exists)
         app.terminate()
@@ -61,21 +61,74 @@ final class FullTakeUITests: XCTestCase {
     func testPendingAndCompletedMealsOpenTheSystemShareSheet() {
         continueAfterFailure = false
         let app = launch(seed: true)
-        row(app, "breakfast").press(forDuration: 0.6)
-        let detail = app.buttons["用餐详情"]
-        XCTAssertTrue(detail.waitForExistence(timeout: 5))
-        detail.tap()
-        assertReadOnlyDetail(app)
+        revealShare(app, row: row(app, "breakfast"))
         openShareSheet(app)
         screenshot("04-原照片系统分享")
-
         app.buttons["header.closeButton"].tap()
-        app.navigationBars["待补记"].buttons.firstMatch.tap()
-        row(app, "lunch").tap()
+
+        revealShare(app, row: row(app, "lunch"))
         openShareSheet(app)
         screenshot("05-合成图系统分享")
         app.buttons["header.closeButton"].tap()
-        XCTAssertTrue(app.navigationBars["刚刚好"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testArchiveCyclesBothWaysAndDrillsIntoWeekAndMeal() {
+        continueAfterFailure = false
+        let app = launch(seed: true, archive: true)
+        let orbit = app.buttons["journal-orbit"]
+        XCTAssertTrue(row(app, "dinner").waitForExistence(timeout: 5))
+        XCTAssertFalse(orbit.exists)
+        app.swipeDown()
+        XCTAssertTrue(orbit.waitForExistence(timeout: 5))
+        XCTAssertEqual(orbit.value as? String, "日视图")
+        screenshot("历史日视图")
+        orbit.swipeLeft()
+        XCTAssertEqual(orbit.value as? String, "月视图")
+        screenshot("历史月视图")
+        let blank = app.coordinate(withNormalizedOffset: CGVector(dx: 0.74, dy: 0.76))
+        blank.press(forDuration: 0.12, thenDragTo: blank.withOffset(CGVector(dx: -94, dy: 0)))
+        XCTAssertEqual(orbit.value as? String, "年视图")
+        screenshot("历史年视图")
+        orbit.swipeLeft()
+        XCTAssertEqual(orbit.value as? String, "日视图")
+        orbit.swipeRight()
+        XCTAssertEqual(orbit.value as? String, "年视图")
+        orbit.swipeRight()
+        XCTAssertEqual(orbit.value as? String, "月视图")
+
+        let month = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "archive-month-")).firstMatch
+        XCTAssertTrue(month.waitForExistence(timeout: 5))
+        month.tap()
+        XCTAssertTrue(app.buttons["archive-back-to-months"].waitForExistence(timeout: 5))
+        screenshot("月内周记录")
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "archive-day-")).firstMatch.tap()
+        XCTAssertEqual(orbit.value as? String, "日视图")
+        let meal = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "meal-")).firstMatch
+        meal.tap()
+        XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["share-meal"].exists)
+        app.navigationBars.firstMatch.buttons.firstMatch.tap()
+        app.buttons["back-to-today"].tap()
+        XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
+        XCTAssertFalse(orbit.exists)
+    }
+
+    @MainActor
+    func testArchivePinchesBetweenScales() {
+        continueAfterFailure = false
+        let app = launch(seed: true, archive: true)
+        let orbit = app.buttons["journal-orbit"]
+        app.swipeDown()
+        XCTAssertTrue(orbit.waitForExistence(timeout: 5))
+        let timeline = app.scrollViews["meal-timeline"]
+        timeline.pinch(withScale: 0.55, velocity: -1)
+        XCTAssertEqual(orbit.value as? String, "月视图")
+        timeline.pinch(withScale: 0.55, velocity: -1)
+        XCTAssertEqual(orbit.value as? String, "年视图")
+        timeline.pinch(withScale: 1.55, velocity: 1)
+        XCTAssertEqual(orbit.value as? String, "月视图")
     }
 
     @MainActor
@@ -83,7 +136,7 @@ final class FullTakeUITests: XCTestCase {
         let editable = NSPredicate(format: "identifier BEGINSWITH %@ OR identifier BEGINSWITH %@", "kind-", "fullness-")
         XCTAssertEqual(app.buttons.matching(editable).count, 0)
         XCTAssertFalse(app.buttons["save-meal"].exists)
-        XCTAssertTrue(app.buttons["delete-meal"].exists)
+        XCTAssertFalse(app.buttons["delete-meal"].exists)
     }
 
     @MainActor
@@ -164,9 +217,8 @@ final class FullTakeUITests: XCTestCase {
             app.launch()
             XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))
             XCTAssertEqual(pending.count, 1)
-            pending.firstMatch.press(forDuration: 0.6)
-            app.buttons["用餐详情"].tap()
-            XCTAssertTrue(app.buttons["share-meal"].waitForExistence(timeout: 5))
+            pending.firstMatch.tap()
+            XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 5))
             XCTAssertEqual(app.buttons["看原图"].exists, fixture == "plated")
             app.terminate()
         }
@@ -335,7 +387,7 @@ final class FullTakeUITests: XCTestCase {
         let selection = app.buttons["save-selected-fullness"]
         XCTAssertTrue(selection.waitForExistence(timeout: 8))
         app.navigationBars["饭后补记"].buttons.firstMatch.tap()
-        pending.tap()
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "paw-")).firstMatch.tap()
         XCTAssertTrue(selection.waitForExistence(timeout: 8))
         XCTAssertEqual(selection.label, "还饿")
         for label in ["刚刚好", "很撑", "还饿"] {
@@ -374,13 +426,14 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
-    private func launch(seed: Bool, cameraFixture: String? = nil) -> XCUIApplication {
+    private func launch(seed: Bool, cameraFixture: String? = nil, archive: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "--ui-test-store", UUID().uuidString,
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
         ]
         if seed { app.launchArguments.append("--ui-test-seed") }
+        if archive { app.launchArguments.append("--ui-test-archive") }
         if let cameraFixture { app.launchArguments += ["--ui-test-camera", cameraFixture] }
         app.launch()
         return app
@@ -389,6 +442,26 @@ final class FullTakeUITests: XCTestCase {
     @MainActor
     private func row(_ app: XCUIApplication, _ kind: String) -> XCUIElement {
         app.descendants(matching: .any)["meal-2026.11.28-\(kind)"]
+    }
+
+    @MainActor
+    private func paw(_ app: XCUIApplication, kind: String) -> XCUIElement {
+        app.buttons["饭后补记，\(kind)"]
+    }
+
+    @MainActor
+    private func horizontalDrag(_ element: XCUIElement, from: CGFloat, to: CGFloat) {
+        let start = element.coordinate(withNormalizedOffset: CGVector(dx: from, dy: 0.5))
+        let end = element.coordinate(withNormalizedOffset: CGVector(dx: to, dy: 0.5))
+        start.press(forDuration: 0.12, thenDragTo: end)
+    }
+
+    @MainActor
+    private func revealShare(_ app: XCUIApplication, row: XCUIElement) {
+        horizontalDrag(row, from: 0.23, to: 0.43)
+        XCTAssertTrue(app.buttons["preview-share"].waitForExistence(timeout: 5))
+        app.buttons["preview-share"].tap()
+        XCTAssertTrue(app.staticTexts["分享这餐"].waitForExistence(timeout: 5))
     }
 
     @MainActor

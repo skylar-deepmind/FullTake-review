@@ -37,6 +37,7 @@ struct MealPhotoView: View {
     let maxPixels: Int
     var originalOnly = false
     var showsAtFullHeight = false
+    var onCloth = false
 
     private struct Load: Equatable {
         let asset: MealPhotoAsset
@@ -72,7 +73,8 @@ struct MealPhotoView: View {
     @ViewBuilder
     private var display: some View {
         if let artwork {
-            artwork
+            if onCloth { artwork.onTablecloth() }
+            else { artwork }
         } else {
             Palette.blush.overlay {
                 Image(systemName: "photo").foregroundStyle(Palette.muted)
@@ -88,6 +90,18 @@ struct MealPhotoArtwork: View {
     var foregroundOutline: [CGSize] = []
     var surface = Palette.surface
     var frameColor = Palette.line
+    var overhead = false
+
+    @ViewBuilder
+    func onTablecloth() -> some View {
+        if vessel == nil {
+            Image(uiImage: image).resizable().scaledToFit()
+                .clipShape(.rect(cornerRadius: 8))
+        } else {
+            MealPhotoArtwork(image: image, vessel: vessel, framed: framed, foregroundOutline: foregroundOutline,
+                             surface: .clear, frameColor: frameColor, overhead: true)
+        }
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -95,7 +109,8 @@ struct MealPhotoArtwork: View {
             let unit = min(size.width, size.height)
             let photo = Image(uiImage: image).resizable()
             if let vessel, unit > 0, image.size.width > 0, image.size.height > 0 {
-                let serving = MealServingLayout(vessel: vessel, photo: image.size, outline: foregroundOutline, canvas: size)
+                let serving = MealServingLayout(vessel: vessel, photo: image.size, outline: foregroundOutline,
+                                                canvas: size, overhead: overhead)
                 ZStack {
                     surface
                     dish(vessel, size: serving.dishSize, unit: unit)
@@ -174,13 +189,13 @@ private struct MealServingLayout {
     let photoSize: CGSize
     let photoCenterY: CGFloat
 
-    init(vessel: MealVessel, photo: CGSize, outline: [CGSize], canvas: CGSize) {
+    init(vessel: MealVessel, photo: CGSize, outline: [CGSize], canvas: CGSize, overhead: Bool) {
         let unit = min(canvas.width, canvas.height)
         switch vessel {
         case .plate:
-            let plate = CGSize(width: unit * 0.98, height: unit * 0.70)
+            let plate = CGSize(width: unit * 0.98, height: unit * (overhead ? 0.98 : 0.70))
             let rimInset = unit * 0.075
-            let projectedHeight = photo.height * 0.92
+            let projectedHeight = photo.height * (overhead ? 1 : 0.92)
             let relativeWidth = photo.width / (plate.width / 2 - rimInset)
             let relativeHeight = projectedHeight / (plate.height / 2 - rimInset)
             // Transparent corners leave more room for the food itself.
@@ -189,7 +204,7 @@ private struct MealServingLayout {
             }
             let scale = 1 / radius
             dishSize = plate
-            dishCenterY = unit * 0.09
+            dishCenterY = overhead ? 0 : unit * 0.09
             photoSize = CGSize(width: photo.width * scale, height: projectedHeight * scale)
             photoCenterY = dishCenterY
         case .bowl:

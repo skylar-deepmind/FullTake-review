@@ -102,7 +102,7 @@ struct FullnessTrack: View {
 
     private func artworkSize(for fullness: Fullness, focus: CGFloat) -> CGSize {
         if style == .screen {
-            return CGSize(width: 88 + 84 * focus, height: 57 + 55 * focus)
+            return CGSize(width: 88 + 84 * focus, height: 57 + 111 * focus)
         }
 
         let index = fullness.carouselIndex

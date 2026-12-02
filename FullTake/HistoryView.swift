@@ -3,62 +3,84 @@ import SwiftUI
 struct HistoryView: View {
     let store: MealStore
 
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var path: [Route] = []
     @State private var showsCamera = false
+    @State private var showsEarlier = false
+    @State private var returningToToday = 0
     @State private var recordedMealID: Meal.ID?
-
-    @Environment(\.colorScheme) private var colorScheme
+    @State private var mode = JournalArchiveMode.day
+    @State private var archiveDate: Date?
+    @State private var weekMonth: Date?
+    @State private var focusedDate: Date?
+    @State private var datedFrames: [Date: CGRect] = [:]
+    @State private var forwardDirection: Int?
+    @State private var revealedMeal: Meal.ID?
+    @State private var sharePreview: ShareImage?
+    @State private var systemShare: ShareImage?
+    @State private var archiveDeletion: Meal?
+    @State private var issue: String?
 
     private enum Route: Hashable {
         case followUp(Meal.ID)
         case detail(Meal.ID)
-
-        var id: Meal.ID {
-            switch self {
-            case let .followUp(id), let .detail(id): id
-            }
-        }
     }
 
-    private var showsEmptyDiary: Bool {
-        store.meals.isEmpty && !store.loadFailed
+    private enum DiaryAnchor {
+        case latest, archiveTop
     }
 
-    private var backgroundColor: Color {
-        showsEmptyDiary ? Palette.emptyDiaryCanvas : Palette.journalCanvas
+    private var journal: JournalDays {
+        let now: Date
+        #if DEBUG
+        now = TestLaunch.journalDate ?? .now
+        #else
+        now = .now
+        #endif
+        return JournalDays(meals: store.meals, now: now)
     }
+
+    private var archivesVisible: Bool { mode != .day || archiveDate != nil || showsEarlier }
+    private var canvas: Color { archivesVisible ? Palette.archiveCanvas : Palette.journalCanvas }
+    private var animation: Animation? { reduceMotion ? nil : .easeInOut(duration: 0.22) }
 
     var body: some View {
         NavigationStack(path: $path) {
-            VStack(alignment: .leading, spacing: 0) {
-                if showsEmptyDiary {
-                    EmptyDiaryView()
-                } else {
-                    DiaryCat()
-                        .padding(.bottom, 24)
+            ZStack {
+                VStack(spacing: 0) {
+                    header
                     if store.loadFailed {
                         ContentUnavailableView {
                             Label("无法读取记录", systemImage: "exclamationmark.circle")
                         } actions: {
-                            Button("重试") { store.reload() }
-                                .buttonStyle(.bordered)
+                            Button("重试") { store.reload() }.buttonStyle(.bordered)
                         }
+                        .frame(maxHeight: .infinity)
+                    } else if store.meals.isEmpty {
+                        emptyDiary
                     } else {
-                        history
+                        records
                     }
+                    footer
+                }
+                .accessibilityHidden(sharePreview != nil)
+                if let sharePreview {
+                    shareCard(sharePreview)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(backgroundColor.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom, spacing: 0) { cameraBar }
+            .foregroundStyle(Palette.journalInk)
+            .background(canvas.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
-                if let meal = store.meals.first(where: { $0.id == route.id }) {
-                    switch route {
-                    case .followUp:
+                switch route {
+                case let .followUp(id):
+                    if let meal = store.meals.first(where: { $0.id == id }) {
                         FollowUpView(store: store, meal: meal)
-                    case .detail:
-                        MealDetailView(store: store, meal: meal)
+                    }
+                case let .detail(id):
+                    if let meal = store.meals.first(where: { $0.id == id }) {
+                        MealDetailView(store: store, meal: meal) { path.append(.followUp(meal.id)) }
                     }
                 }
             }
@@ -66,481 +88,569 @@ struct HistoryView: View {
             .fullScreenCover(isPresented: $showsCamera) {
                 CameraScreen(journalColorScheme: colorScheme) { photo, date, timeZone in
                     let meal = try store.add(photo, capturedAt: date, timeZone: timeZone)
+                    if !journal.recent.contains(where: { $0.meals.contains(where: { $0.id == meal.id }) }) {
+                        openDay(containing: meal)
+                    }
                     recordedMealID = meal.id
                     MealActivityCoordinator.start(meal, in: store)
                 }
                 .preferredColorScheme(.dark)
             }
+            .sheet(item: $systemShare) { item in
+                SystemShareSheet(item: item)
+            }
+            .confirmationDialog("删除这餐？", isPresented: Binding(
+                get: { archiveDeletion != nil }, set: { if !$0 { archiveDeletion = nil } }
+            ), titleVisibility: .visible, presenting: archiveDeletion) { meal in
+                Button("删除这餐", role: .destructive) { delete(meal) }
+            }
+            .alert("操作失败", isPresented: Binding(get: { issue != nil }, set: { if !$0 { issue = nil } })) {
+                Button("好", role: .cancel) {}
+            } message: {
+                Text(issue ?? "")
+            }
+            .onChange(of: archivesVisible) { _, visible in
+                if !visible { forwardDirection = nil }
+                revealedMeal = nil
+            }
         }
     }
 
-    private var history: some View {
-        ScrollViewReader { proxy in
-            let timeline = ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(store.meals.enumerated()), id: \.element.id) { index, meal in
-                        let photoLeading = index.isMultiple(of: 2)
-                        let isFirst = index == 0
-                        let isLast = index == store.meals.count - 1
-                        let startsDay = isFirst || store.meals[index - 1].dateLabel != meal.dateLabel
-                        let endsDay = isLast || store.meals[index + 1].dateLabel != meal.dateLabel
-                        if startsDay {
-                            dateHeading(meal, continuesTimeline: !isFirst, photoLeading: photoLeading)
-                        }
-                        NavigationLink(value: route(for: meal)) {
-                            TimelineMealRow(
-                                meal: meal, asset: store.photoAsset(for: meal),
-                                photoLeading: photoLeading,
-                                top: isFirst ? .terminal : (startsDay ? .date : .meal),
-                                bottom: isLast ? .terminal : (endsDay ? .date : .meal)
-                            )
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
-                        .contextMenu {
-                            if meal.fullness == nil {
-                                Button("用餐详情", systemImage: "info.circle") {
-                                    path.append(.detail(meal.id))
-                                }
-                            }
-                        }
-                        .id(meal.id)
-                    }
+    private var header: some View {
+        ZStack(alignment: .topLeading) {
+            if archivesVisible {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("历史回顾")
+                        .font(.title2.bold())
+                        .accessibilityAddTraits(.isHeader)
+                        .frame(height: 44, alignment: .center)
+                    if mode != .day { JournalLegend() }
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 14)
-            }
-            .onChange(of: recordedMealID, initial: true) { _, id in
-                guard let id else { return }
-                proxy.scrollTo(id, anchor: .bottom)
-                recordedMealID = nil
-            }
-
-            if #available(iOS 18, *) {
-                timeline.defaultScrollAnchor(.bottom, for: .initialOffset)
-                    .onChange(of: store.meals.last?.id) { _, newest in
-                        if let newest { proxy.scrollTo(newest, anchor: .bottom) }
-                    }
+                JournalOrbit(mode: mode) { switchMode(by: 1) }
+                    .modifier(JournalHorizontalSwipe(action: swipeArchives))
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
-                timeline.onChange(of: store.meals.last?.id, initial: true) { _, newest in
-                    if let newest { proxy.scrollTo(newest, anchor: .bottom) }
-                }
-            }
-        }
-        .accessibilityIdentifier("meal-timeline")
-    }
-
-    private func dateHeading(_ meal: Meal, continuesTimeline: Bool, photoLeading: Bool) -> some View {
-        let relative = relativeDate(for: meal)
-        let title = Text(relative ?? meal.dateLabel)
-            .font(.title3.bold())
-            .foregroundStyle(Palette.journalInk)
-        let monthAndDay = Text(meal.capturedAt.formatted(Date.VerbatimFormatStyle(
-            format: "\(month: .defaultDigits)月\(day: .defaultDigits)日",
-            locale: Locale(identifier: "zh_CN"),
-            timeZone: meal.captureTimeZone,
-            calendar: Calendar(identifier: .gregorian)
-        )))
-        .font(.footnote)
-        .foregroundStyle(Palette.journalMuted)
-
-        let heading = Group {
-            if relative != nil {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        title
-                        monthAndDay
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        title
-                        monthAndDay
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            } else {
-                title.fixedSize(horizontal: false, vertical: true)
-            }
-        }
-
-        return Group {
-            if continuesTimeline {
-                TimelineColumns(leadingInset: TimelineStroke.dateOffset + 14, trailingInset: 0) {
-                    heading
-                    Color.clear.frame(height: 0).accessibilityHidden(true)
-                }
-                .padding(.vertical, 10)
-                .background {
-                    TimelineStroke(section: .date(direction: photoLeading ? -1 : 1))
-                        .stroke(Palette.journalLine, style: TimelineStroke.style)
-                        .accessibilityHidden(true)
-                }
-            } else {
-                heading.padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-
-    private func relativeDate(for meal: Meal) -> String? {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = meal.captureTimeZone
-        if calendar.isDateInToday(meal.capturedAt) { return "今天" }
-        if calendar.isDateInYesterday(meal.capturedAt) { return "昨天" }
-        return nil
-    }
-
-    private var cameraBar: some View {
-        Button {
-            showsCamera = true
-        } label: {
-            Label("记一餐", systemImage: "camera")
-                .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 58)
-        }
-        .buttonStyle(PrimaryButtonStyle(fill: Palette.emptyDiaryButton, cornerRadius: 29))
-        .accessibilityIdentifier("record-meal")
-        .disabled(store.loadFailed)
-        .padding(.horizontal, 24)
-        .padding(.top, 12)
-        .padding(.bottom, 4)
-        .background(backgroundColor.ignoresSafeArea(edges: .bottom))
-    }
-
-    private func route(for meal: Meal) -> Route {
-        meal.fullness == nil ? .followUp(meal.id) : .detail(meal.id)
-    }
-
-    private func openMeal(_ url: URL) {
-        guard url.scheme == "fulltake", url.host == "meal",
-              let id = UUID(uuidString: url.lastPathComponent),
-              let meal = store.meals.first(where: { $0.id == id }) else { return }
-        path = [route(for: meal)]
-    }
-}
-
-private struct DiaryCat: View {
-    var body: some View {
-        Image(decorative: "EmptyDiaryCat")
-            .resizable()
-            .scaledToFit()
-            .frame(width: 103)
-            .padding(.leading, 23)
-            .padding(.top, 5)
-    }
-}
-
-private struct EmptyDiaryView: View {
-    var body: some View {
-        GeometryReader { geometry in
-            let size = geometry.size
-            let plateWidth = min(size.width * 0.88, size.height * 0.76)
-
-            ZStack(alignment: .topLeading) {
-                Image(decorative: "EmptyDiaryPlate")
+                Image(decorative: "JournalBrand")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: plateWidth)
-                    .position(x: size.width / 2, y: size.height * 0.44)
-                DiaryCat()
+                    .frame(width: 62, height: 55)
+                    .padding(.top, 4)
             }
+        }
+        .frame(height: 68, alignment: .top)
+        .padding(.horizontal, 24)
+    }
+
+    private var emptyDiary: some View {
+        GeometryReader { geometry in
+            let width = min(geometry.size.width * 0.70, geometry.size.height * 0.72)
+            Image(decorative: "JournalEmptyPlate")
+                .resizable()
+                .scaledToFit()
+                .frame(width: width)
+                .position(x: geometry.size.width / 2, y: geometry.size.height * 0.37)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("还没有用餐记录")
         .accessibilityAddTraits(.isStaticText)
         .accessibilityIdentifier("empty-diary")
     }
-}
 
-private struct TimelineMealRow: View {
-    let meal: Meal
-    let asset: MealPhotoAsset
-    let photoLeading: Bool
-    let top: TimelineStroke.Join
-    let bottom: TimelineStroke.Join
-
-    private var catSize: CGSize {
-        switch meal.fullness {
-        case .stillHungry: CGSize(width: 44, height: 52)
-        case .justRight: CGSize(width: 44, height: 55)
-        case .tooFull: CGSize(width: 74, height: 36)
-        case nil: .zero
+    private var records: some View {
+        GeometryReader { geometry in
+            let atTimeline = mode == .day && archiveDate == nil
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        if atTimeline {
+                            timeline(viewport: geometry.size.height)
+                        } else {
+                            Color.clear.frame(height: 0).id(DiaryAnchor.archiveTop)
+                            JournalArchive(
+                                mode: mode, journal: journal, store: store,
+                                archiveDate: archiveDate, weekMonth: weekMonth,
+                                onSelectDay: selectDay, onSelectMonth: selectMonth,
+                                onOpenMeal: { path.append(.detail($0.id)) },
+                                onShare: prepareShare, onDelete: { archiveDeletion = $0 },
+                                onReturnToMonths: { weekMonth = nil }
+                            )
+                            .id(weekMonth)
+                            Spacer(minLength: 1)
+                                .frame(maxWidth: .infinity)
+                                .modifier(JournalHorizontalSwipe(action: swipeArchives))
+                        }
+                    }
+                    .frame(minHeight: geometry.size.height, alignment: .top)
+                }
+                .scrollIndicators(.hidden)
+                .modifier(JournalInitialScrollAnchor(atLatest: atTimeline))
+                .id(atTimeline)
+                .coordinateSpace(name: "journal-scroll")
+                .highPriorityGesture(MagnifyGesture(minimumScaleDelta: 0.07).onEnded { value in
+                    let point = CGPoint(x: value.startAnchor.x * geometry.size.width,
+                                        y: value.startAnchor.y * geometry.size.height)
+                    zoomArchives(value.magnification, at: point)
+                }, including: archivesVisible ? .all : .none)
+                .onChange(of: returningToToday) {
+                    withAnimation(animation) { proxy.scrollTo(DiaryAnchor.latest, anchor: .bottom) }
+                }
+                .onChange(of: recordedMealID) { _, target in
+                    guard let target else { return }
+                    withAnimation(animation) { proxy.scrollTo(target, anchor: .bottom) }
+                    recordedMealID = nil
+                }
+                .onChange(of: mode) { _, _ in
+                    if let focusedDate {
+                        proxy.scrollTo(mode == .day ? focusedDate : journal.month(of: focusedDate), anchor: .top)
+                    }
+                }
+                .onChange(of: weekMonth) { _, month in
+                    if mode == .month {
+                        if month != nil { proxy.scrollTo(DiaryAnchor.archiveTop, anchor: .top) }
+                        else if let focusedDate { proxy.scrollTo(journal.month(of: focusedDate), anchor: .top) }
+                    }
+                }
+                .onPreferenceChange(JournalRecentOffset.self) { offset in
+                    guard mode == .day, archiveDate == nil, let offset else { return }
+                    showsEarlier = offset > 38
+                }
+                .onPreferenceChange(JournalArchiveFrames.self) { datedFrames = $0 }
+            }
+            .accessibilityIdentifier("meal-timeline")
         }
     }
+
+    private func timeline(viewport: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 0) {
+                if journal.precedingDays.isEmpty, journal.days.count > journal.recent.count {
+                    Color.clear.frame(height: 128).accessibilityHidden(true)
+                }
+                ForEach(journal.months(containing: journal.precedingDays)) { month in
+                    JournalDailySection(month: month, calendar: journal.calendar, store: store,
+                                        onOpenMeal: { path.append(.detail($0.id)) }, onShare: prepareShare,
+                                        onDelete: { archiveDeletion = $0 })
+                        .padding(.bottom, 22)
+                }
+            }
+            .modifier(JournalHorizontalSwipe(action: swipeArchives))
+            VStack(alignment: .leading, spacing: 24) {
+                if journal.recent.isEmpty {
+                    emptyDiary
+                        .frame(height: viewport)
+                        .accessibilityAction(named: Text("历史回顾")) { enterArchives() }
+                }
+                ForEach(journal.recent) { day in
+                    homeDay(day).journalArchiveAnchor(day.date)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: viewport, alignment: .topLeading)
+            .background {
+                GeometryReader { geometry in
+                    Color.clear.preference(key: JournalRecentOffset.self,
+                                           value: geometry.frame(in: .named("journal-scroll")).minY)
+                }
+            }
+            .id(DiaryAnchor.latest)
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 6)
+        .accessibilityAction(named: Text("历史回顾")) { enterArchives() }
+    }
+
+    private func homeDay(_ day: JournalDays.Day) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Text(day.date == journal.today ? "今天" : day.date == journal.yesterday ? "昨天" : shortDate(day.date))
+                .font(.system(.headline, design: .default).weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
+            ForEach(day.tables, id: \.first?.id) { meals in
+                JournalHomeTable(meals: meals, store: store, revealedMeal: $revealedMeal,
+                                 onOpen: openFromHome, onFollowUp: { path.append(.followUp($0.id)) },
+                                 onShare: prepareShare, onDelete: delete)
+            }
+        }
+    }
+
+    private var footer: some View {
+        Group {
+            if archivesVisible {
+                Button(action: returnToToday) {
+                    Label("回到今天", systemImage: "arrow.down.to.line")
+                        .frame(maxWidth: .infinity, minHeight: 55)
+                        .foregroundStyle(Palette.journalInk)
+                        .background(Palette.journalWash, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("back-to-today")
+            } else {
+                Button { showsCamera = true } label: {
+                    HStack(spacing: 10) {
+                        Image(decorative: "JournalCamera").resizable().frame(width: 24, height: 24)
+                        Text("记一餐")
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 60)
+                    .foregroundStyle(Color(rgb: 0xFFFAF2))
+                    .background(Palette.emptyDiaryButton, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("record-meal")
+                .disabled(store.loadFailed)
+            }
+        }
+        .font(.headline)
+        .padding(.horizontal, 24)
+        .padding(.top, 9)
+        .padding(.bottom, 4)
+        .background(canvas)
+    }
+
+    private func shortDate(_ date: Date) -> String {
+        let parts = journal.calendar.dateComponents([.month, .day], from: date)
+        return "\(parts.month ?? 1)月\(parts.day ?? 1)日"
+    }
+
+    private func returnToToday() {
+        withAnimation(animation) {
+            mode = .day
+            archiveDate = nil
+            weekMonth = nil
+            focusedDate = nil
+            showsEarlier = false
+            returningToToday += 1
+        }
+    }
+
+    private func enterArchives() {
+        selectDay(journal.precedingDays.last?.date ?? journal.days.last?.date ?? journal.today)
+    }
+
+    private func zoomArchives(_ scale: CGFloat, at point: CGPoint) {
+        if let date = nearestDate(to: point) { focusedDate = date }
+        if scale < 0.87 {
+            if weekMonth != nil { weekMonth = nil }
+            else if mode != .year { switchMode(by: 1) }
+        } else if scale > 1.14 {
+            if let weekMonth { selectDay(nearestMealDay(to: focusedDate ?? weekMonth)) }
+            else if mode != .day { switchMode(by: -1) }
+        }
+    }
+
+    private func swipeArchives(_ direction: Int) {
+        guard archivesVisible else { return }
+        if forwardDirection == nil { forwardDirection = direction }
+        switchMode(by: direction == forwardDirection ? 1 : -1)
+    }
+
+    private func switchMode(by step: Int) {
+        let next = JournalArchiveMode.allCases[(mode.rawValue + step + 3) % 3]
+        let anchor = focusedDate ?? journal.precedingDays.last?.date ?? journal.days.last?.date ?? journal.today
+        let date = next == .day ? nearestMealDay(to: anchor) : anchor
+        withAnimation(animation) {
+            focusedDate = date
+            weekMonth = nil
+            archiveDate = next == .day ? date : nil
+            mode = next
+        }
+    }
+
+    private func nearestDate(to point: CGPoint) -> Date? {
+        if let match = datedFrames.first(where: { $0.value.contains(point) }) { return match.key }
+        return datedFrames.min { abs($0.value.midY - point.y) < abs($1.value.midY - point.y) }?.key
+    }
+
+    private func nearestMealDay(to date: Date) -> Date {
+        journal.days.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }?.date ?? date
+    }
+
+    private func selectMonth(_ date: Date) {
+        withAnimation(animation) {
+            focusedDate = journal.months.first(where: { $0.date == date })?.days.first?.date ?? date
+            mode = .month
+            weekMonth = date
+        }
+    }
+
+    private func selectDay(_ date: Date) {
+        withAnimation(animation) {
+            focusedDate = date
+            mode = .day
+            weekMonth = nil
+            archiveDate = date
+        }
+    }
+
+    private func openDay(containing meal: Meal) {
+        if let day = journal.days.first(where: { $0.meals.contains(where: { $0.id == meal.id }) }) {
+            selectDay(day.date)
+        }
+    }
+
+    private func openFromHome(_ meal: Meal) {
+        path.append(.detail(meal.id))
+    }
+
+    private func prepareShare(_ meal: Meal) {
+        do {
+            sharePreview = try ShareImage.prepare(meal: meal, original: store.photoURL(for: meal),
+                                                 artwork: store.photoAsset(for: meal))
+        } catch {
+            issue = "无法生成分享图片，请重试。"
+        }
+    }
+
+    private func shareCard(_ item: ShareImage) -> some View {
+        return ZStack {
+            Color.black.opacity(0.44).ignoresSafeArea().onTapGesture { closeShare(item) }
+                .accessibilityHidden(true)
+            VStack(spacing: 14) {
+                Text("分享这餐").font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 28)
+                    .overlay(alignment: .trailing) {
+                        Button { closeShare(item) } label: {
+                            Image(systemName: "xmark").frame(width: 44, height: 44)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("关闭分享预览")
+                    }
+                MealPhotoView(asset: MealPhotoAsset(original: item.fileURL, vessel: nil, framed: false),
+                              maxPixels: 1180, originalOnly: true, onCloth: true)
+                    .aspectRatio(1, contentMode: .fit)
+                    .background(Palette.journalWash)
+                    .clipShape(.rect(cornerRadius: 14))
+                Button {
+                    systemShare = item
+                    sharePreview = nil
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(decorative: "JournalShareWhite").resizable().frame(width: 20, height: 20)
+                        Text("分享")
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .foregroundStyle(Color(rgb: 0xFFFAF2))
+                    .background(Palette.emptyDiaryButton, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .font(.headline)
+                .accessibilityIdentifier("share-meal")
+            }
+            .padding(18)
+            .background(Palette.journalCanvas, in: RoundedRectangle(cornerRadius: 26))
+            .padding(.horizontal, 24)
+            .accessibilityAddTraits(.isModal)
+        }
+    }
+
+    private func closeShare(_ item: ShareImage) {
+        sharePreview = nil
+        item.discard()
+    }
+
+    private func delete(_ meal: Meal) {
+        do {
+            try store.delete(meal.id)
+            Task { await MealActivityCoordinator.end(for: meal.id) }
+            if store.meals.isEmpty { returnToToday() }
+        } catch {
+            issue = "无法删除用餐记录，请重试。"
+        }
+    }
+
+    private func openMeal(_ url: URL) {
+        guard url.scheme == "fulltake", url.host == "meal",
+              let id = UUID(uuidString: url.lastPathComponent),
+              let meal = store.meals.first(where: { $0.id == id }) else { return }
+        path = [meal.fullness == nil ? .followUp(meal.id) : .detail(meal.id)]
+    }
+}
+
+private struct JournalRecentOffset: PreferenceKey {
+    static let defaultValue: CGFloat? = nil
+
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
+        value = nextValue() ?? value
+    }
+}
+
+private struct JournalInitialScrollAnchor: ViewModifier {
+    let atLatest: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.defaultScrollAnchor(atLatest ? .bottom : .top, for: .initialOffset)
+        } else {
+            content.defaultScrollAnchor(atLatest ? .bottom : .top)
+        }
+    }
+}
+
+private struct JournalHomeTable: View {
+    let meals: [Meal]
+    let store: MealStore
+    @Binding var revealedMeal: Meal.ID?
+    let onOpen: (Meal) -> Void
+    let onFollowUp: (Meal) -> Void
+    let onShare: (Meal) -> Void
+    let onDelete: (Meal) -> Void
 
     var body: some View {
-        let layout = TimelineMealLayout(fullness: meal.fullness, photoLeading: photoLeading, top: top, bottom: bottom)
-
-        layout {
-            photo
-            summary
+        VStack(spacing: 0) {
+            ForEach(meals) { meal in
+                JournalMealSwipe(
+                    meal: meal, asset: store.photoAsset(for: meal), single: meals.count == 1,
+                    revealedMeal: $revealedMeal, onOpen: { onOpen(meal) }, onFollowUp: { onFollowUp(meal) },
+                    onShare: { onShare(meal) }, onDelete: { onDelete(meal) }
+                )
+                .id(meal.id)
+            }
         }
-        .background {
-            layout.stroke
-                .stroke(Palette.journalLine, style: TimelineStroke.style)
-                .overlay {
-                    Circle()
-                        .fill(Palette.journalInk)
-                        .frame(width: TimelineMealLayout.dotRadius * 2, height: TimelineMealLayout.dotRadius * 2)
-                        .padding(3)
-                        .background(Palette.journalCanvas, in: Circle())
-                        .offset(x: layout.dotOffset)
+        .overlay {
+            if meals.count > 1, let fullness = meals.first?.fullness {
+                GeometryReader { geometry in
+                    CatArt(fullness: fullness)
+                        .frame(width: min(94, geometry.size.width * 0.24), height: 92)
+                        .position(x: geometry.size.width * 0.79, y: geometry.size.height / 2)
                 }
-                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+            }
         }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(meal.dateLabel)，\(meal.timeLabel)，\(meal.kind.title)，\(meal.fullness?.title ?? "待补记")")
+        .clipShape(.rect(cornerRadius: 5))
     }
+}
 
-    private var photo: some View {
-        MealPhotoView(asset: asset, maxPixels: 590)
-            .aspectRatio(1.35, contentMode: .fit)
-            .clipShape(asset.framed ? AnyShape(RoundedRectangle(cornerRadius: 12)) : AnyShape(Ellipse()))
+private struct JournalMealSwipe: View {
+    let meal: Meal
+    let asset: MealPhotoAsset
+    let single: Bool
+    @Binding var revealedMeal: Meal.ID?
+    let onOpen: () -> Void
+    let onFollowUp: () -> Void
+    let onShare: () -> Void
+    let onDelete: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var drag: CGFloat = 0
+    @State private var reveal: CGFloat = 0
+
+    private let revealDistance: CGFloat = 76
+    private let confirmDistance: CGFloat = 132
+    private var restingOffset: CGFloat { revealedMeal == meal.id ? reveal : 0 }
+    private var offset: CGFloat { min(152, max(-152, restingOffset + drag)) }
+    private var swipeAnimation: Animation? { reduceMotion ? nil : .easeOut(duration: 0.19) }
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: offset < 0 ? .trailing : .leading) {
+                if offset != 0 { swipeAction }
+                cloth(width: geometry.size.width)
+                    .offset(x: offset)
+            }
+            .clipShape(.rect(cornerRadius: single ? 5 : 0))
+            .contentShape(Rectangle())
             .overlay {
-                if !asset.framed { Ellipse().strokeBorder(Palette.journalLine.opacity(0.22), lineWidth: 1) }
-            }
-            .frame(maxWidth: .infinity)
-    }
-
-    private var summary: some View {
-        let alignment: HorizontalAlignment = photoLeading ? .leading : .trailing
-
-        return Group {
-            if let fullness = meal.fullness {
-                let cat = CatArt(fullness: fullness).frame(width: catSize.width, height: catSize.height)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6) {
-                        if !photoLeading { cat }
-                        words
-                        if photoLeading { cat }
-                    }
-                    VStack(alignment: alignment, spacing: 4) {
-                        words
-                        cat
+                JournalPanRegion { drag = $0 } onEnd: { distance, cancelled in
+                    drag = 0
+                    guard !cancelled else { return }
+                    let final = restingOffset + distance
+                    if abs(final) >= confirmDistance {
+                        finish(removes: final < 0)
+                    } else if abs(final) > 38 {
+                        expose(final < 0 ? -revealDistance : revealDistance)
+                    } else {
+                        close()
                     }
                 }
-            } else {
-                words
+                .allowsHitTesting(false)
             }
         }
-        .frame(maxWidth: .infinity, alignment: photoLeading ? .leading : .trailing)
+        .aspectRatio(382.0 / 142, contentMode: .fit)
     }
 
-    private var words: some View {
-        VStack(alignment: photoLeading ? .leading : .trailing, spacing: 4) {
-            Text(meal.timeLabel)
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(Palette.journalMuted)
-            if let fullness = meal.fullness {
-                Text(fullness.title)
-                    .font(.headline)
-                    .foregroundStyle(Palette.journalInk)
-            } else {
-                Text("饭后补记")
-                    .font(.footnote.bold())
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Palette.emptyDiaryButton, in: Capsule())
+    private func cloth(width: CGFloat) -> some View {
+        ZStack {
+            JournalCloth(kind: meal.kind)
+            Button {
+                if restingOffset == 0 { onOpen() }
+                else { close() }
+            } label: {
+                MealPhotoView(asset: asset, maxPixels: 440, onCloth: true)
+                    .frame(width: width * 0.31, height: width * 0.31)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    .padding(.leading, width * 0.18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(meal.kind.title)，\(meal.fullness?.title ?? "待补记")")
+            .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
+            .accessibilityAction(named: Text("分享")) { onShare() }
+            .accessibilityAction(named: Text("显示删除")) { expose(-revealDistance) }
+            if single {
+                if let fullness = meal.fullness {
+                    CatArt(fullness: fullness)
+                        .frame(width: width * 0.23, height: width * 0.25)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.trailing, width * 0.09)
+                        .allowsHitTesting(false)
+                } else {
+                    Button(action: onFollowUp) {
+                        JournalPaw().frame(width: 59, height: 53)
+                            .frame(width: 68, height: 60)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("饭后补记，\(meal.kind.title)")
+                    .accessibilityIdentifier("paw-\(meal.id)")
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, width * 0.115)
+                }
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-struct TimelineMealLayout: Layout {
-    static let contentGap: CGFloat = 14
-    static let dotRadius: CGFloat = 4
-    private static let curveClearance = TimelineStroke.style.lineWidth / 2 + contentGap
-
-    let fullness: Fullness?
-    let photoLeading: Bool
-    let top: TimelineStroke.Join
-    let bottom: TimelineStroke.Join
-
-    private var bend: CGFloat {
-        switch fullness {
-        case nil: 14
-        case .stillHungry: 16
-        case .justRight: 20
-        case .tooFull: 24
-        }
+        .overlay { JournalStitch() }
     }
 
-    private var summaryDirection: CGFloat { photoLeading ? 1 : -1 }
-    private var dotClearance: CGFloat { Self.dotRadius + Self.contentGap }
-    var dotOffset: CGFloat { -summaryDirection * bend }
-    var stroke: TimelineStroke { TimelineStroke(section: .meal(bend: dotOffset, top: top, bottom: bottom)) }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let proposedWidth = proposal.width ?? .infinity
-        let width = proposedWidth.isFinite ? proposedWidth : max(
-            2 * (subviews[0].sizeThatFits(.unspecified).width + bend + dotClearance),
-            2 * (subviews[1].sizeThatFits(.unspecified).width + Self.curveClearance)
-        )
-        let photo = subviews[0].sizeThatFits(ProposedViewSize(width: photoWidth(in: width), height: nil))
-        let summary = subviews[1].sizeThatFits(ProposedViewSize(width: summaryWidth(in: width), height: nil))
-        return CGSize(width: width, height: rowHeight(photo: photo.height, summary: summary.height))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let photoProposal = ProposedViewSize(width: photoWidth(in: bounds.width), height: nil)
-        let summaryProposal = ProposedViewSize(width: summaryWidth(in: bounds.width), height: nil)
-        let summaryHeight = subviews[1].sizeThatFits(summaryProposal).height
-        subviews[0].place(
-            at: CGPoint(x: photoEdge(in: bounds), y: bounds.midY), anchor: photoLeading ? .trailing : .leading,
-            proposal: photoProposal
-        )
-        subviews[1].place(
-            at: CGPoint(x: summaryEdge(in: bounds, height: summaryHeight), y: bounds.midY),
-            anchor: photoLeading ? .leading : .trailing, proposal: summaryProposal
-        )
-    }
-
-    func rowHeight(photo: CGFloat, summary: CGFloat) -> CGFloat {
-        // Give tall summaries room above and below so they stay near the bend instead of the joins.
-        max(156, photo + 10, summary + 44)
-    }
-
-    func photoWidth(in width: CGFloat) -> CGFloat {
-        max(0, width / 2 - bend - dotClearance)
-    }
-
-    func summaryWidth(in width: CGFloat) -> CGFloat {
-        max(0, width / 2 - Self.curveClearance)
-    }
-
-    func photoEdge(in bounds: CGRect) -> CGFloat {
-        bounds.midX + dotOffset - summaryDirection * dotClearance
-    }
-
-    func summaryEdge(in bounds: CGRect, height: CGFloat) -> CGFloat {
-        let dotEdge = bounds.midX + dotOffset + summaryDirection * dotClearance
-        let band = CGRect(x: bounds.minX, y: bounds.midY - height / 2, width: bounds.width, height: height)
-        // Measure the same curve that is drawn, padded by the desired gap and clipped to the summary's height.
-        let paddedCurve = stroke.path(in: bounds).cgPath.copy(
-            strokingWithWidth: Self.curveClearance * 2, lineCap: .round, lineJoin: .round, miterLimit: 1
-        )
-        let clearance = paddedCurve.intersection(CGPath(rect: band, transform: nil)).boundingBoxOfPath
-        guard !clearance.isNull else { return dotEdge }
-        return photoLeading ? max(dotEdge, clearance.maxX) : min(dotEdge, clearance.minX)
-    }
-}
-
-// The date heading stays on one side of the shared centerline.
-private struct TimelineColumns: Layout {
-    let leadingInset: CGFloat
-    let trailingInset: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? 2 * max(
-            subviews[0].sizeThatFits(.unspecified).width + leadingInset,
-            subviews[1].sizeThatFits(.unspecified).width + trailingInset
-        )
-        let leading = subviews[0].sizeThatFits(columnProposal(width, inset: leadingInset))
-        let trailing = subviews[1].sizeThatFits(columnProposal(width, inset: trailingInset))
-        return CGSize(width: width, height: max(leading.height, trailing.height))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews[0].place(
-            at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
-            proposal: columnProposal(bounds.width, inset: leadingInset)
-        )
-        subviews[1].place(
-            at: CGPoint(x: bounds.midX + trailingInset, y: bounds.midY), anchor: .leading,
-            proposal: columnProposal(bounds.width, inset: trailingInset)
-        )
-    }
-
-    private func columnProposal(_ totalWidth: CGFloat, inset: CGFloat) -> ProposedViewSize {
-        ProposedViewSize(width: max(0, totalWidth / 2 - inset), height: nil)
-    }
-}
-
-struct TimelineStroke: Shape {
-    static let style = StrokeStyle(lineWidth: 2.5, lineCap: .round)
-    static let dateOffset: CGFloat = 8
-
-    enum Join {
-        case terminal, meal, date
-
-        var offset: CGFloat { self == .date ? TimelineStroke.dateOffset : 0 }
-        var slope: CGFloat { self == .date ? 0.16 : 0.19 }
-    }
-
-    enum Section {
-        case meal(bend: CGFloat, top: Join, bottom: Join)
-        case date(direction: CGFloat)
-    }
-
-    let section: Section
-
-    func path(in rect: CGRect) -> Path {
-        switch section {
-        case let .meal(bend, top, bottom):
-            let direction: CGFloat = bend < 0 ? -1 : 1
-            let terminalInset = min(10, rect.height / 10)
-            let start = CGPoint(
-                x: rect.midX + direction * top.offset,
-                y: rect.minY + (top == .terminal ? terminalInset : 0)
-            )
-            let middle = CGPoint(x: rect.midX + bend, y: rect.midY)
-            let end = CGPoint(
-                x: rect.midX + direction * bottom.offset,
-                y: rect.maxY - (bottom == .terminal ? terminalInset : 0)
-            )
-            return Path { path in
-                path.move(to: start)
-                connect(&path, from: start, to: middle, slopes: (direction * top.slope, 0))
-                connect(&path, from: middle, to: end, slopes: (0, -direction * bottom.slope))
+    private var swipeAction: some View {
+        let removes = offset < 0
+        let confirmed = abs(offset) >= confirmDistance
+        return Button {
+            finish(removes: removes)
+        } label: {
+            Group {
+                if removes {
+                    JournalTrash(open: confirmed)
+                } else {
+                    Image(decorative: "JournalShare")
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                }
             }
-        case let .date(direction):
-            let start = CGPoint(x: rect.midX - direction * Self.dateOffset, y: rect.minY)
-            let end = CGPoint(x: rect.midX + direction * Self.dateOffset, y: rect.maxY)
-            let slope = direction * Join.date.slope
-            return Path { path in
-                path.move(to: start)
-                connect(&path, from: start, to: end, slopes: (slope, slope))
-            }
+            .frame(width: revealDistance)
+            .frame(maxHeight: .infinity)
+            .frame(width: abs(offset), alignment: removes ? .trailing : .leading)
+            .background(removes
+                        ? Color(rgb: confirmed ? 0xF1C4BD : 0xF4DED5)
+                        : Color(rgb: confirmed ? 0xC9DEC0 : 0xE2ECD9))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(removes ? "删除这餐" : "分享这餐")
+        .accessibilityIdentifier(removes ? "delete-meal" : "preview-share")
+    }
+
+    private func expose(_ distance: CGFloat) {
+        withAnimation(swipeAnimation) {
+            reveal = distance
+            revealedMeal = meal.id
         }
     }
 
-    // Each join has a shared dx/dy and zero curvature. The interior knots keep curvature continuous
-    // across three cubic Béziers even when rows and date headings have different heights.
-    private func connect(_ path: inout Path, from start: CGPoint, to end: CGPoint, slopes: (start: CGFloat, end: CGFloat)) {
-        let step = (end.y - start.y) / 9
-        let startHandle = step * slopes.start
-        let endHandle = step * slopes.end
-        let firstKnot = (5 * start.x + end.x) / 6 + 2 * startHandle - endHandle / 2
-        let secondKnot = (start.x + 5 * end.x) / 6 + startHandle / 2 - 2 * endHandle
-        let startControl = start.x + 2 * startHandle
-        let endControl = end.x - 2 * endHandle
-
-        func point(_ x: CGFloat, _ stepIndex: CGFloat) -> CGPoint {
-            CGPoint(x: x, y: start.y + step * stepIndex)
-        }
-
-        path.addCurve(to: point(firstKnot, 3),
-                      control1: point(start.x + startHandle, 1), control2: point(startControl, 2))
-        path.addCurve(to: point(secondKnot, 6),
-                      control1: point(2 * firstKnot - startControl, 4), control2: point(2 * secondKnot - endControl, 5))
-        path.addCurve(to: end,
-                      control1: point(endControl, 7), control2: point(end.x - endHandle, 8))
+    private func finish(removes: Bool) {
+        close()
+        if removes { onDelete() }
+        else { onShare() }
     }
-}
 
-struct PrimaryButtonStyle: ButtonStyle {
-    var fill: Color = Palette.button
-    var cornerRadius: CGFloat = 17
-
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(isEnabled ? .white : Palette.muted)
-            .background(isEnabled ? fill : Palette.blush, in: .rect(cornerRadius: cornerRadius))
-            .opacity(configuration.isPressed ? 0.82 : 1)
+    private func close() {
+        withAnimation(swipeAnimation) {
+            if revealedMeal == meal.id { revealedMeal = nil }
+            reveal = 0
+        }
     }
 }

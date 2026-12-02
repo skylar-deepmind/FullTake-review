@@ -1,0 +1,230 @@
+import SwiftUI
+import UIKit
+
+struct JournalCloth: View {
+    let kind: MealKind
+    var tiled = false
+
+    var body: some View {
+        GeometryReader { geometry in
+            if tiled, geometry.size.width > 0 {
+                let height = geometry.size.width * 142 / 382
+                let count = max(1, Int(ceil(geometry.size.height / height)))
+                VStack(spacing: 0) {
+                    ForEach(0..<count, id: \.self) { _ in
+                        Image(decorative: asset).resizable().frame(width: geometry.size.width, height: height)
+                    }
+                }
+                .frame(height: geometry.size.height, alignment: .top)
+                .clipped()
+            } else {
+                Image(decorative: asset)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geometry.size.width, height: geometry.size.height)
+                    .clipped()
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var asset: String {
+        switch kind {
+        case .breakfast: "BreakfastCloth"
+        case .lunch: "LunchCloth"
+        case .dinner: "DinnerCloth"
+        }
+    }
+}
+
+struct JournalStitch: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 3)
+            .strokeBorder(Color(rgb: 0xFFF9DF).opacity(0.58),
+                          style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+            .padding(5)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+struct JournalPaw: View {
+    var body: some View {
+        Image(decorative: "JournalPaw")
+            .resizable()
+            .scaledToFit()
+    }
+}
+
+struct JournalDays {
+    struct Day: Identifiable {
+        let date: Date
+        let meals: [Meal]
+
+        var id: Date { date }
+
+        var tables: [[Meal]] {
+            var tables: [[Meal]] = []
+            for meal in meals {
+                if let fullness = meal.fullness, tables.last?.last?.fullness == fullness {
+                    tables[tables.count - 1].append(meal)
+                } else {
+                    tables.append([meal])
+                }
+            }
+            return tables
+        }
+    }
+
+    struct Month: Identifiable {
+        let date: Date
+        let days: [Day]
+
+        var id: Date { date }
+        var meals: [Meal] { days.flatMap(\.meals) }
+    }
+
+    let days: [Day]
+    let calendar: Calendar
+    let today: Date
+
+    init(meals: [Meal], now: Date, timeZone: TimeZone = .current) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        calendar.firstWeekday = 2
+        calendar.minimumDaysInFirstWeek = 4
+        self.calendar = calendar
+        today = calendar.startOfDay(for: now)
+
+        let grouped = Dictionary(grouping: meals) { meal in
+            var captureCalendar = calendar
+            captureCalendar.timeZone = meal.captureTimeZone
+            let dateParts = captureCalendar.dateComponents([.year, .month, .day], from: meal.capturedAt)
+            return calendar.date(from: dateParts) ?? calendar.startOfDay(for: meal.capturedAt)
+        }
+        days = grouped.keys.sorted().map { Day(date: $0, meals: grouped[$0, default: []]) }
+    }
+
+    var yesterday: Date { calendar.date(byAdding: .day, value: -1, to: today) ?? today }
+    var recent: [Day] { days.filter { (yesterday...today).contains($0.date) } }
+
+    var precedingDays: [Day] {
+        let boundary = calendar.date(byAdding: .day, value: -6, to: today) ?? yesterday
+        return days.filter { (boundary..<yesterday).contains($0.date) }
+    }
+
+    var months: [Month] {
+        months(containing: days)
+    }
+
+    func months(containing days: [Day]) -> [Month] {
+        let grouped = Dictionary(grouping: days) { month(of: $0.date) }
+        return grouped.keys.sorted().map { Month(date: $0, days: grouped[$0, default: []]) }
+    }
+
+    func month(of date: Date) -> Date {
+        calendar.dateInterval(of: .month, for: date)?.start ?? date
+    }
+
+    func week(of date: Date) -> DateInterval? {
+        calendar.dateInterval(of: .weekOfYear, for: date)
+    }
+}
+
+struct JournalThumbnail: View {
+    let asset: MealPhotoAsset
+    var plated = true
+
+    var body: some View {
+        if plated, asset.vessel != nil {
+            MealPhotoView(asset: asset, maxPixels: 360, onCloth: true)
+        } else {
+            MealPhotoView(asset: asset, maxPixels: 360, originalOnly: true)
+        }
+    }
+}
+
+struct JournalTrash: View {
+    let open: Bool
+
+    var body: some View {
+        ZStack {
+            Image(decorative: open ? "JournalTrashBodyActive" : "JournalTrashBody")
+                .resizable()
+                .frame(width: 40, height: 40)
+            Image(decorative: open ? "JournalTrashCoverActive" : "JournalTrashCover")
+                .resizable()
+                .frame(width: 44, height: 44)
+                .rotationEffect(.degrees(open ? 25 : 0), anchor: UnitPoint(x: 0.72, y: 0.40))
+        }
+        .frame(width: 44, height: 44)
+        .accessibilityHidden(true)
+    }
+}
+
+// Listen on the scroll view so a vertical pan keeps scrolling and a horizontal
+// pan can start on either the tablecloth or a button inside it.
+struct JournalPanRegion: UIViewRepresentable {
+    let onChange: (CGFloat) -> Void
+    let onEnd: (CGFloat, Bool) -> Void
+
+    func makeUIView(context: Context) -> RegionView {
+        let view = RegionView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: RegionView, context: Context) {
+        view.onChange = onChange
+        view.onEnd = onEnd
+    }
+
+    final class RegionView: UIView, UIGestureRecognizerDelegate {
+        var onChange: ((CGFloat) -> Void)?
+        var onEnd: ((CGFloat, Bool) -> Void)?
+
+        private weak var viewport: UIScrollView?
+        private lazy var pan: UIPanGestureRecognizer = {
+            let recognizer = UIPanGestureRecognizer(target: self, action: #selector(didPan(_:)))
+            recognizer.maximumNumberOfTouches = 1
+            recognizer.delegate = self
+            return recognizer
+        }()
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            pan.view?.removeGestureRecognizer(pan)
+            viewport = superview.flatMap { view in
+                sequence(first: view, next: { $0.superview }).first { $0 is UIScrollView } as? UIScrollView
+            }
+            if let window { ((viewport as UIView?) ?? window).addGestureRecognizer(pan) }
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            guard bounds.contains(touch.location(in: self)), window?.bounds.contains(touch.location(in: window)) == true else {
+                return false
+            }
+            return viewport.map { $0.bounds.contains(touch.location(in: $0)) } ?? true
+        }
+
+        override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            let velocity = pan.velocity(in: pan.view)
+            return abs(velocity.x) > abs(velocity.y) * 1.25
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+            otherGestureRecognizer === viewport?.panGestureRecognizer
+        }
+
+        @objc private func didPan(_ recognizer: UIPanGestureRecognizer) {
+            let offset = recognizer.translation(in: recognizer.view).x
+            switch recognizer.state {
+            case .began, .changed: onChange?(offset)
+            case .ended: onEnd?(offset, false)
+            case .cancelled, .failed: onEnd?(offset, true)
+            default: break
+            }
+        }
+    }
+}

@@ -210,3 +210,9 @@
 - 2026-12-02 在取景页加入点按对焦和测光。上下拖动小太阳可实时调整曝光，快门等最新补偿生效后拍摄。重新点按时保留补偿，重拍时恢复默认值。曝光控件支持 VoiceOver 调节。
 - iPhone 15 Pro Max（iOS 27.2.1）通过对焦点切换、曝光双向拖动、边缘控件、实拍和重拍测试。比对同一场景的调亮和调暗画面，确认实时取景和实拍照片均有亮度变化。[真机测试报告](../DerivedData/Verification/T-026/device-final.xcresult)
 - iOS 18.6 模拟器通过 15 项测试，跳过 2 项真机用例。通用 iPhone 无签名 Release 构建通过。[模拟器测试报告](../DerivedData/Verification/T-026/simulator.xcresult) · [Release 日志](../DerivedData/Verification/T-026/release-final.log)
+
+## T-027 落地应用设计定稿并安装到 iPhone
+
+- 状态 **已完成**
+- 2026-12-02 将共桌日记、桌布滑动、分享卡、天体历史回顾及拍照补记界面接入原生应用。签名 Release 1.0（构建 2）已原位安装到 iPhone 15 Pro Max 并启动，7 条原有记录均保留。[真机安装与验证](tasks/T-027-final-design-install.md)
+- 最终 iOS 18.6 模拟器回归通过 17 项，跳过 2 项真机用例。真机验证相机曝光与实拍、历史及首次灵动岛补记回写。第二次灵动岛返回应用的入口在自动化中超时。[验证记录](tasks/T-027-final-design-install.md#真机安装与验收)

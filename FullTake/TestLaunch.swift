@@ -4,6 +4,11 @@ import UIKit
 
 @MainActor
 enum TestLaunch {
+    static var journalDate: Date? {
+        guard ProcessInfo.processInfo.arguments.contains("--ui-test-seed") else { return nil }
+        return ISO8601DateFormatter().date(from: "2026-11-28T11:00:00Z")
+    }
+
     enum CameraFixture: String, Sendable {
         case plated, original
     }
@@ -51,9 +56,22 @@ enum TestLaunch {
         let store = MealStore(root: root)
         if arguments.contains("--ui-test-seed"), !FileManager.default.fileExists(atPath: marker.path) {
             seed(store)
+            if arguments.contains("--ui-test-archive") { seedArchive(store) }
             try? Data().write(to: marker)
         }
         return store
+    }
+
+    private static func seedArchive(_ store: MealStore) {
+        let timestamps = ["2026-10-03T05:00:00Z", "2026-11-14T09:00:00Z", "2026-11-24T04:00:00Z"]
+        let timeZone = TimeZone(secondsFromGMT: 28_800) ?? .current
+        let formatter = ISO8601DateFormatter()
+        for (index, timestamp) in timestamps.enumerated() {
+            guard let date = formatter.date(from: timestamp),
+                  let jpeg = fixtureImage(index: index).jpegData(compressionQuality: 0.94),
+                  let meal = try? store.add(CapturedPhoto(jpeg: jpeg, date: date, timeZone: timeZone)) else { continue }
+            try? store.recordFullness(Fullness.allCases[index], for: meal.id)
+        }
     }
 
     private static func seed(_ store: MealStore) {

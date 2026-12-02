@@ -56,41 +56,38 @@ struct ShareImage: Identifiable {
 
     @MainActor
     private static func compose(photo: UIImage, plated: MealPhotoArtwork?, meal: Meal, fullness: Fullness) throws -> Data {
-        let width: CGFloat = 1080
-        let inset: CGFloat = 40
-        let photoWidth = width - 2 * inset
-        let photoHeight = plated != nil ? photoWidth / 1.35 : min(1350, photoWidth * photo.size.height / photo.size.width)
-        let footerHeight: CGFloat = 244
-        let height = inset + photoHeight + footerHeight
-        let canvas = VStack(spacing: 0) {
+        let date = meal.capturedAt.formatted(Date.VerbatimFormatStyle(
+            format: "\(month: .defaultDigits)月\(day: .defaultDigits)日",
+            locale: Locale(identifier: "zh_CN"), timeZone: meal.captureTimeZone, calendar: Calendar(identifier: .gregorian)
+        ))
+        let canvas = ZStack(alignment: .topLeading) {
+            JournalCloth(kind: meal.kind, tiled: true)
             Group {
-                if let plated { plated }
-                else { Image(uiImage: photo).resizable().scaledToFit() }
-            }
-            .frame(width: photoWidth, height: photoHeight)
-            .clipShape(.rect(cornerRadius: 24))
-            HStack {
-                HStack(spacing: 24) {
-                    Image(systemName: meal.kind.symbol)
-                        .font(.system(size: 52, weight: .medium))
-                        .foregroundStyle(Color(rgb: 0xA13C24))
-                    Text(meal.shareDateLabel)
-                        .font(.system(size: 52, weight: .medium, design: .monospaced))
-                        .foregroundStyle(Color(rgb: 0x34241D))
+                if let plated {
+                    plated.onTablecloth()
+                } else {
+                    Image(uiImage: photo).resizable().scaledToFit()
+                        .clipShape(.rect(cornerRadius: 10))
                 }
-                Spacer()
-                CatArt(fullness: fullness)
-                    .frame(width: 270, height: 216)
             }
-            .padding(.horizontal, 14)
-            .frame(width: photoWidth, height: footerHeight)
+            .frame(width: 208, height: 208)
+            .position(x: 124, y: 187)
+            CatArt(fullness: fullness)
+                .frame(width: 88, height: 109)
+                .position(x: 277, y: 213)
+            Text(date)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Color(rgb: 0x2D2823))
+                .frame(width: 85, height: 28)
+                .background(Color(rgb: 0xFFFAF2), in: RoundedRectangle(cornerRadius: 9))
+                .position(x: 285.5, y: 32)
         }
-        .padding(.top, inset)
-        .frame(width: width, height: height)
-        .background(Color(rgb: 0xFCF6EC))
+        .frame(width: 346, height: 350)
+        .background(Color(rgb: 0xFAF6ED))
         .environment(\.colorScheme, .light)
         .environment(\.dynamicTypeSize, .large)
         let renderer = ImageRenderer(content: canvas)
+        renderer.scale = 3
         renderer.isOpaque = true
         guard let data = renderer.uiImage?.jpegData(compressionQuality: 0.93) else {
             throw CocoaError(.fileWriteUnknown)

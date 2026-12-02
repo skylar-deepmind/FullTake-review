@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A02702000000000000000002 /* JournalArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02701000000000000000002 /* JournalArchive.swift */; };
+		A02702000000000000000001 /* JournalArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02701000000000000000001 /* JournalArtwork.swift */; };
 		A02210000000000000000001 /* FoodCoverageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02210000000000000000005 /* FoodCoverageModel.swift */; };
 		A02210000000000000000002 /* FoodCoverageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02210000000000000000005 /* FoodCoverageModel.swift */; };
 		A02210000000000000000003 /* FoodCoverage.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = A02210000000000000000006 /* FoodCoverage.mlpackage */; };
@@ -84,6 +86,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A02701000000000000000002 /* JournalArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalArchive.swift; sourceTree = "<group>"; };
+		A02701000000000000000001 /* JournalArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalArtwork.swift; sourceTree = "<group>"; };
 		A02210000000000000000005 /* FoodCoverageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodCoverageModel.swift; sourceTree = "<group>"; };
 		A02210000000000000000006 /* FoodCoverage.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; name = FoodCoverage.mlpackage; path = Models/FoodCoverage.mlpackage; sourceTree = "<group>"; };
 		A02210000000000000000007 /* FoodCoverage-Notice.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "FoodCoverage-Notice.txt"; path = "Models/FoodCoverage-Notice.txt"; sourceTree = "<group>"; };
@@ -139,6 +143,8 @@
 				BE45B9635E2511933564E792 /* FullTakeApp.swift */,
 				F01600000000000000000004 /* Info.plist */,
 				B671BEE15DC9EBC22980A8DA /* HistoryView.swift */,
+				A02701000000000000000002 /* JournalArchive.swift */,
+				A02701000000000000000001 /* JournalArtwork.swift */,
 				59C0B638CA20583E1AC5C558 /* Meal.swift */,
 				F01600000000000000000002 /* MealActivity.swift */,
 				68BC9A90D79B7D632D11C79D /* MealDetailView.swift */,
@@ -340,6 +346,8 @@
 				F0160000000000000000000A /* FollowUpView.swift in Sources */,
 				DF0DCCEF6241BFA1DFF83364 /* FullTakeApp.swift in Sources */,
 				84ED55D683B04EEE595D2C5D /* HistoryView.swift in Sources */,
+				A02702000000000000000002 /* JournalArchive.swift in Sources */,
+				A02702000000000000000001 /* JournalArtwork.swift in Sources */,
 				85F9B72A7238FA0512B1C137 /* Meal.swift in Sources */,
 				F0160000000000000000000B /* MealActivity.swift in Sources */,
 				3A1C34D7943B8320C5AE8EE5 /* MealDetailView.swift in Sources */,

@@ -44,14 +44,19 @@ struct MealActivityWidget: Widget {
             } compactLeading: {
                 ActivityMealPhoto(data: context.attributes.photo)
                     .frame(width: 24, height: 24)
+                    .clipShape(Circle())
                     .padding(.leading, 4)
             } compactTrailing: {
                 if context.state.saved {
-                    Image(systemName: "checkmark")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(MealActivityContent.badgeColor)
-                        .accessibilityLabel("已补记")
-                        .padding(.trailing, 4)
+                    HStack(spacing: 3) {
+                        Text(context.state.fullness.title)
+                            .font(.system(size: 9, weight: .semibold))
+                            .lineLimit(1)
+                            .fixedSize()
+                        CatArt(fullness: context.state.fullness)
+                            .frame(width: 17, height: 23)
+                    }
+                    .accessibilityLabel("已补记，\(context.state.fullness.title)")
                 } else {
                     Text("待补记")
                         .font(.system(size: 10, weight: .semibold))

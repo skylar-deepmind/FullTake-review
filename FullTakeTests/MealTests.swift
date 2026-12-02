@@ -70,61 +70,20 @@ final class MealTests: XCTestCase {
         }
     }
 
-    @MainActor
-    func testTimelineGapsAcrossStatesSidesAndJoins() {
-        let states: [Fullness?] = [nil, .stillHungry, .justRight, .tooFull]
-        let joins: [TimelineStroke.Join] = [.terminal, .meal, .date]
-        let joinPairs = joins.flatMap { top in joins.map { (top, $0) } }
-        let widths: [CGFloat] = [272, 327, 354, 392]
-        let heights: [CGFloat] = [38, 55, 86, 120, 175, 222]
-        let sizes = widths.flatMap { width in heights.map { CGSize(width: width, height: $0) } }
+    func testJournalGroupsAdjacentFullnessAndLimitsEarlierDays() throws {
+        var meals = try [
+            "2026-11-20T02:00:00Z", "2026-11-23T02:00:00Z", "2026-11-27T11:00:00Z",
+            "2026-11-28T00:00:00Z", "2026-11-28T04:00:00Z", "2026-11-28T11:00:00Z",
+            "2026-11-28T12:00:00Z"
+        ].map { Meal(capturedAt: try date($0), captureTimeZone: timeZone) }
+        for index in [2, 3, 4, 6] { meals[index].fullness = .justRight }
+        let journal = JournalDays(meals: meals, now: try date("2026-11-28T13:00:00Z"), timeZone: timeZone)
 
-        for state in states {
-            for photoLeading in [false, true] {
-                for (top, bottom) in joinPairs {
-                    let layout = TimelineMealLayout(fullness: state, photoLeading: photoLeading, top: top, bottom: bottom)
-                    for size in sizes {
-                        assertTimelineGaps(layout, width: size.width, summaryHeight: size.height)
-                    }
-                }
-            }
-        }
-    }
-
-    @MainActor
-    private func assertTimelineGaps(_ layout: TimelineMealLayout, width: CGFloat, summaryHeight: CGFloat) {
-        let photoWidth = layout.photoWidth(in: width)
-        let photoHeight = photoWidth / 1.35
-        let bounds = CGRect(x: 24, y: 60, width: width, height: layout.rowHeight(photo: photoHeight, summary: summaryHeight))
-        let summaryWidth = layout.summaryWidth(in: width)
-        let photoEdge = layout.photoEdge(in: bounds)
-        let summaryEdge = layout.summaryEdge(in: bounds, height: summaryHeight)
-        let direction: CGFloat = layout.photoLeading ? 1 : -1
-        let dot = bounds.midX + layout.dotOffset
-        let photoGap = direction * (dot - photoEdge) - TimelineMealLayout.dotRadius
-        let summaryGap = direction * (summaryEdge - dot) - TimelineMealLayout.dotRadius
-
-        let summary = CGRect(
-            x: layout.photoLeading ? summaryEdge : summaryEdge - summaryWidth,
-            y: bounds.midY - summaryHeight / 2, width: summaryWidth, height: summaryHeight
-        )
-        let photo = CGRect(
-            x: layout.photoLeading ? photoEdge - photoWidth : photoEdge,
-            y: bounds.midY - photoHeight / 2, width: photoWidth, height: photoHeight
-        )
-        let stroke = layout.stroke.path(in: bounds).cgPath
-        let tooClose = stroke.copy(strokingWithWidth: 2.5 + 2 * 13, lineCap: .round, lineJoin: .round, miterLimit: 1)
-        let nearEnough = stroke.copy(strokingWithWidth: 2.5 + 2 * 16, lineCap: .round, lineJoin: .round, miterLimit: 1)
-        let summaryPath = CGPath(rect: summary, transform: nil)
-        let context = "\(String(describing: layout.fullness)), photoLeading=\(layout.photoLeading), \(layout.top)/\(layout.bottom), \(width)×\(summaryHeight)"
-
-        XCTAssertEqual(photoGap, 14, accuracy: 0.01, context)
-        XCTAssertGreaterThanOrEqual(summaryGap, 13.99, context)
-        XCTAssertTrue(bounds.insetBy(dx: -0.01, dy: -0.01).contains(summary), context)
-        XCTAssertTrue(bounds.insetBy(dx: -0.01, dy: -0.01).contains(photo), context)
-        XCTAssertFalse(tooClose.intersects(summaryPath), context)
-        XCTAssertFalse(tooClose.intersects(CGPath(ellipseIn: photo, transform: nil)), context)
-        XCTAssertTrue(summaryGap <= 16 || nearEnough.intersects(summaryPath), context)
+        XCTAssertEqual(journal.recent.count, 2)
+        XCTAssertEqual(journal.recent[0].tables.map(\.count), [1])
+        XCTAssertEqual(journal.recent[1].tables.map(\.count), [2, 1, 1])
+        XCTAssertEqual(journal.precedingDays.flatMap(\.meals).map(\.id), [meals[1].id])
+        XCTAssertEqual(journal.months.flatMap(\.meals).map(\.id), meals.map(\.id))
     }
 
     func testMealKindBoundariesUseCaptureTimeZone() throws {
@@ -201,13 +160,14 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(completed.fileURL.lastPathComponent, "FullTake-2024.07.05.jpg")
 
         let output = try XCTUnwrap(UIImage(contentsOfFile: completed.fileURL.path)?.cgImage)
-        XCTAssertEqual(output.width, 1080)
-        XCTAssertEqual(output.height, 1034)
+        XCTAssertEqual(output.width, 1038)
+        XCTAssertEqual(output.height, 1050)
 
-        let dateRegion = try XCTUnwrap(output.cropping(to: CGRect(x: 128, y: 840, width: 380, height: 150)))
+        let dateRegion = try XCTUnwrap(output.cropping(to: CGRect(x: 725, y: 52, width: 260, height: 89)))
         let request = VNRecognizeTextRequest()
+        request.recognitionLanguages = ["zh-Hans", "en-US"]
         try VNImageRequestHandler(cgImage: dateRegion).perform([request])
-        XCTAssertEqual(request.results?.compactMap { $0.topCandidates(1).first?.string }, ["2024.07.05"])
+        XCTAssertEqual(request.results?.compactMap { $0.topCandidates(1).first?.string.replacingOccurrences(of: " ", with: "") }, ["7月5日"])
 
         var lunch = Meal(capturedAt: try date("2024-07-05T04:15:00Z"), captureTimeZone: timeZone)
         lunch.fullness = meal.fullness
@@ -218,17 +178,16 @@ final class MealTests: XCTestCase {
 
         let changedKind = try XCTUnwrap(UIImage(contentsOfFile: differentKind.fileURL.path)?.cgImage)
         let changedFullness = try XCTUnwrap(UIImage(contentsOfFile: differentFullness.fileURL.path)?.cgImage)
-        let photoRegion = CGRect(x: 100, y: 100, width: 800, height: 600)
-        let kindRegion = CGRect(x: 52, y: 850, width: 72, height: 130)
-        let catRegion = CGRect(x: 750, y: 801, width: 270, height: 215)
+        let photoRegion = CGRect(x: 280, y: 460, width: 160, height: 120)
+        let kindRegion = CGRect(x: 52, y: 80, width: 120, height: 100)
+        let catRegion = CGRect(x: 710, y: 490, width: 270, height: 295)
         XCTAssertEqual(pixels(output, in: photoRegion), pixels(changedKind, in: photoRegion))
         XCTAssertEqual(pixels(output, in: photoRegion), pixels(changedFullness, in: photoRegion))
-        let middle = pixels(output, in: CGRect(x: 500, y: 400, width: 1, height: 1))
+        let middle = pixels(output, in: CGRect(x: 370, y: 530, width: 1, height: 1))
         XCTAssertGreaterThan(Int(middle[2]), Int(middle[0]) + 100)
         XCTAssertNotEqual(pixels(output, in: kindRegion), pixels(changedKind, in: kindRegion))
         XCTAssertEqual(pixels(output, in: kindRegion), pixels(changedFullness, in: kindRegion))
         XCTAssertNotEqual(pixels(output, in: catRegion), pixels(changedFullness, in: catRegion))
-        XCTAssertEqual(pixels(output, in: catRegion), pixels(changedKind, in: catRegion))
     }
 
     @MainActor

@@ -437,22 +437,23 @@ struct CameraScreen: View {
 
     private var viewfinder: some View {
         let showsPreview = camera.state == .ready || camera.state == .capturing
-        return VStack(spacing: 12) {
+        let cameraCanvas = Color(rgb: 0x151412)
+        return VStack(spacing: 8) {
             HStack {
                 Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .font(.headline)
-                        .frame(width: 48, height: 48)
-                        .background(.black.opacity(0.6), in: Circle())
+                    Image(decorative: "CameraClose").resizable().frame(width: 24, height: 24)
+                        .frame(width: 44, height: 44)
+                        .background(Color(rgb: 0xFFFAF2), in: Circle())
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel("关闭相机")
                 .disabled(camera.state == .capturing)
                 Spacer()
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 24)
 
             ZStack {
-                Color.black
+                cameraCanvas
                 if showsPreview {
                     CameraPreview(session: camera.session, acceptsFocus: camera.state == .ready) { point, devicePoint in
                         focusPoint = point
@@ -492,20 +493,22 @@ struct CameraScreen: View {
                 }
             }
 
-            VStack(spacing: 16) {
+            VStack(spacing: 24) {
                 if showsPreview {
                     Text("退一点拍，把整餐和配菜都拍进去。")
                         .font(.footnote)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
+                        .foregroundStyle(Color(rgb: 0xF8EDDD))
+                        .padding(.vertical, 4)
                 }
                 captureControls(showsShutter: showsPreview)
             }
             .padding(.horizontal, 20)
         }
-        .padding(.vertical, 20)
-        .background(.black)
+        .padding(.top, 2)
+        .padding(.bottom, 24)
+        .background(cameraCanvas.ignoresSafeArea())
         .foregroundStyle(.white)
         .tint(.white)
         .task { await camera.start() }
@@ -521,14 +524,13 @@ struct CameraScreen: View {
     }
 
     private func captureControls(showsShutter: Bool) -> some View {
-        HStack(spacing: 24) {
+        HStack(spacing: 52) {
             Button {
                 showsPhotoLibrary = true
             } label: {
-                Image(systemName: "photo.on.rectangle.angled")
-                    .font(.system(size: 23, weight: .semibold))
-                    .frame(width: 52, height: 52)
-                    .background(.white.opacity(0.15), in: .circle)
+                Image(decorative: "CameraAlbum").resizable().frame(width: 24, height: 24)
+                    .frame(width: 44, height: 44)
+                    .background(Color(rgb: 0xFFFAF2), in: .circle)
                     .contentShape(.circle)
             }
             .buttonStyle(.plain)
@@ -542,9 +544,7 @@ struct CameraScreen: View {
                             stage = .processing(.capture(photo))
                         }
                     } label: {
-                        Circle()
-                            .strokeBorder(.white, lineWidth: 3)
-                            .overlay { Circle().fill(.white).padding(7) }
+                        Image(decorative: "CameraShutter").resizable().scaledToFit()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("拍摄")
@@ -552,9 +552,9 @@ struct CameraScreen: View {
                     Color.clear.accessibilityHidden(true)
                 }
             }
-            .frame(width: 70, height: 70)
+            .frame(width: 82, height: 82)
 
-            Spacer(minLength: 0).frame(width: 52)
+            Spacer(minLength: 0).frame(width: 44)
         }
         .disabled(camera.state == .capturing)
     }
@@ -674,26 +674,32 @@ private struct CaptureReviewView: View {
                 .font(.title3.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($headingFocused)
-            MealPhotoArtwork(
+            let preview = MealPhotoArtwork(
                 image: UIImage(cgImage: photo.foreground?.image ?? photo.original),
                 vessel: photo.prepared.cutout?.vessel, framed: true,
                 foregroundOutline: photo.foreground?.outline ?? [],
-                surface: Palette.capturePreviewSurface, frameColor: .clear
+                surface: Palette.journalWash, frameColor: .clear
             )
-            .clipShape(.rect(cornerRadius: 18))
-            .overlay {
-                RoundedRectangle(cornerRadius: 18).strokeBorder(Palette.journalLine.opacity(0.30), lineWidth: 1)
+            Group {
+                if photo.foreground == nil {
+                    preview
+                } else {
+                    preview.onTablecloth().background {
+                        JournalCloth(kind: .suggested(at: photo.date, in: photo.timeZone))
+                    }
+                }
             }
+            .clipShape(.rect(cornerRadius: 18))
             .accessibilityHidden(true)
 
-            HStack(spacing: 24) {
-                action(retryTitle, symbol: "arrow.counterclockwise", fill: Color(rgb: 0xAA303A), run: onRetry)
-                action("确认保存", symbol: "checkmark", fill: Color(rgb: 0x246747), run: onConfirm)
+            HStack(spacing: 37) {
+                action(retryTitle, symbol: "ReviewRetry", fill: Color(rgb: 0xA92935), run: onRetry)
+                action("确认保存", symbol: "ReviewCheck", fill: Color(rgb: 0x216748), run: onConfirm)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 15)
-        .padding(.bottom, 12)
+        .padding(.horizontal, 24)
+        .padding(.top, 20)
+        .padding(.bottom, 20)
         .foregroundStyle(Palette.journalInk)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
@@ -707,9 +713,9 @@ private struct CaptureReviewView: View {
 
     private func action(_ title: String, symbol: String, fill: Color, run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            Image(systemName: symbol)
-                .font(.system(size: 28, weight: .bold))
-                .foregroundStyle(.white)
+            Image(decorative: symbol)
+                .resizable()
+                .frame(width: 24, height: 24)
                 .frame(width: 52, height: 52)
                 .background(fill, in: .circle)
                 .contentShape(.circle)

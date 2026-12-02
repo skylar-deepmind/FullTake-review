@@ -11,9 +11,10 @@ struct FollowUpView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                MealPhotoView(asset: store.photoAsset(for: meal), maxPixels: 1440)
-                    .aspectRatio(382.0 / 282, contentMode: .fit)
-                    .clipShape(.rect(cornerRadius: 24))
+                MealPhotoView(asset: store.photoAsset(for: meal), maxPixels: 1440, onCloth: true)
+                    .aspectRatio(382.0 / 300, contentMode: .fit)
+                    .background { JournalCloth(kind: meal.kind) }
+                    .clipShape(.rect(cornerRadius: 18))
                 HStack {
                     Text(meal.kind.title)
                         .font(.subheadline.weight(.semibold))
@@ -69,7 +70,7 @@ private struct FullnessCarousel: View {
         VStack(spacing: 16) {
             VStack(spacing: 7) {
                 FullnessTrack(position: position, style: .screen, drag: reduceMotion ? 0 : translation)
-                    .frame(height: 124)
+                    .frame(height: 172)
                 Text(selection.title)
                     .font(.title2.weight(.bold))
                     .foregroundStyle(Palette.journalInk)
@@ -126,7 +127,11 @@ private struct FullnessCarousel: View {
         Button {
             select(direction)
         } label: {
-            Color.clear
+            Image(systemName: direction == .previous ? "chevron.left" : "chevron.right")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Palette.journalInk)
+                .frame(width: 44, height: 44)
+                .background(Palette.surface, in: Circle())
                 .frame(width: 96)
                 .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())

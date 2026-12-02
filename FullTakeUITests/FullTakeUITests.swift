@@ -173,6 +173,62 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
+    func testPhysicalCameraTapFocusAndDragExposure() throws {
+        #if targetEnvironment(simulator)
+        throw XCTSkip("需要 iPhone 真机相机。")
+        #else
+        continueAfterFailure = false
+        let app = launch(seed: false)
+        let viewfinder = app.buttons["取景画面"]
+        let exposure = app.descendants(matching: .any)["曝光补偿"]
+        let shutter = app.buttons["拍摄"]
+        let retake = app.buttons["重拍"]
+        app.buttons["record-meal"].tap()
+        allowCameraIfNeeded(on: XCUIApplication(bundleIdentifier: "com.apple.springboard"))
+        XCTAssertTrue(viewfinder.waitForExistence(timeout: 10))
+        XCTAssertFalse(exposure.exists)
+
+        let firstSubject = viewfinder.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.48))
+        firstSubject.tap()
+        XCTAssertTrue(exposure.waitForExistence(timeout: 5))
+        XCTAssertEqual(exposure.value as? String, "0.0")
+        XCTAssertGreaterThan(exposure.frame.midX, firstSubject.screenPoint.x)
+
+        func dragExposure(by distance: CGFloat) {
+            let sun = exposure.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            sun.press(forDuration: 0.1, thenDragTo: sun.withOffset(CGVector(dx: 0, dy: distance)))
+        }
+
+        dragExposure(by: -145)
+        XCTAssertEqual(exposure.value as? String, "3.0")
+        screenshot("曝光调亮")
+        dragExposure(by: 260)
+        XCTAssertEqual(exposure.value as? String, "-3.0")
+        screenshot("曝光调暗")
+
+        let nextSubject = viewfinder.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.54))
+        nextSubject.tap()
+        XCTAssertEqual(exposure.value as? String, "-3.0")
+        XCTAssertLessThan(exposure.frame.midX, nextSubject.screenPoint.x)
+        firstSubject.tap()
+        shutter.tap()
+        XCTAssertTrue(retake.waitForExistence(timeout: 20))
+        screenshot("实拍调暗")
+
+        retake.tap()
+        XCTAssertTrue(viewfinder.waitForExistence(timeout: 10))
+        XCTAssertFalse(exposure.exists)
+        firstSubject.tap()
+        XCTAssertTrue(exposure.waitForExistence(timeout: 5))
+        XCTAssertEqual(exposure.value as? String, "0.0")
+        dragExposure(by: -145)
+        shutter.tap()
+        XCTAssertTrue(retake.waitForExistence(timeout: 20))
+        screenshot("实拍调亮")
+        #endif
+    }
+
+    @MainActor
     func testPhysicalCameraAndLiveActivity() throws {
         #if targetEnvironment(simulator)
         throw XCTSkip("需要带灵动岛和相机的 iPhone 真机。")

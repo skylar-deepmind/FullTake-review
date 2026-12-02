@@ -12,11 +12,14 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
     }
 
     @MainActor @Published private(set) var state: State = .starting
+    @MainActor @Published private(set) var exposureBias: Float = 0
+    @MainActor private(set) var exposureRange: ClosedRange<Float>?
     let session = AVCaptureSession()
 
     private let queue = DispatchQueue(label: "FullTake.camera", qos: .userInitiated)
     private let output = AVCapturePhotoOutput()
-    private var configured = false
+    private var device: AVCaptureDevice?
+    private var exposureChange: DispatchGroup?
     private var captureTime: (Date, TimeZone)?
     private var capturedJPEG: Data?
     @MainActor private var onPhoto: ((CapturedPhoto) -> Void)?
@@ -47,10 +50,22 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
         }
         queue.async { [self] in
             do {
-                if !configured { try configure() }
+                if device == nil { try configure() }
                 session.startRunning()
                 let running = session.isRunning
-                DispatchQueue.main.async { [self] in state = running ? .ready : .failed }
+                exposureChange = nil
+                let range = exposureRangeForDevice()
+                configureRunningDevice { device in
+                    setMetering(on: device, at: CGPoint(x: 0.5, y: 0.5), focusMode: .continuousAutoFocus)
+                    if let range, range.contains(0), device.exposureTargetBias != 0 {
+                        applyExposureBias(0, to: device)
+                    }
+                }
+                DispatchQueue.main.async { [self] in
+                    exposureRange = range
+                    exposureBias = 0
+                    state = running ? .ready : .failed
+                }
             } catch {
                 DispatchQueue.main.async { [self] in state = .failed }
             }
@@ -60,6 +75,28 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
     func stop() {
         queue.async { [self] in
             if session.isRunning { session.stopRunning() }
+        }
+    }
+
+    @MainActor
+    func focus(at point: CGPoint) {
+        guard state == .ready else { return }
+        queue.async { [self] in
+            configureRunningDevice { device in
+                setMetering(on: device, at: point, focusMode: .autoFocus)
+            }
+        }
+    }
+
+    @MainActor
+    func setExposureBias(_ requestedBias: Float) {
+        guard state == .ready, let exposureRange else { return }
+        let steppedBias = (requestedBias * 10).rounded() / 10
+        let bias = min(max(steppedBias, exposureRange.lowerBound), exposureRange.upperBound)
+        guard bias != exposureBias else { return }
+        exposureBias = bias
+        queue.async { [self] in
+            configureRunningDevice { device in applyExposureBias(bias, to: device) }
         }
     }
 
@@ -75,13 +112,57 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
         }
         #endif
         queue.async { [self] in
-            guard session.isRunning else {
-                DispatchQueue.main.async { [self] in finishCapture(nil) }
-                return
+            let takePhoto: @Sendable () -> Void = { [self] in
+                guard session.isRunning else {
+                    DispatchQueue.main.async { [self] in finishCapture(nil) }
+                    return
+                }
+                let settings = AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.jpeg])
+                output.capturePhoto(with: settings, delegate: self)
             }
-            let settings = AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.jpeg])
-            output.capturePhoto(with: settings, delegate: self)
+            if let exposureChange {
+                exposureChange.notify(queue: queue, execute: takePhoto)
+            } else {
+                takePhoto()
+            }
         }
+    }
+
+    private func configureRunningDevice(_ configure: (AVCaptureDevice) -> Void) {
+        guard session.isRunning, let device else { return }
+        do {
+            try device.lockForConfiguration()
+        } catch {
+            return
+        }
+        defer { device.unlockForConfiguration() }
+        configure(device)
+    }
+
+    private func setMetering(on device: AVCaptureDevice, at point: CGPoint, focusMode: AVCaptureDevice.FocusMode) {
+        if device.isFocusPointOfInterestSupported, device.isFocusModeSupported(focusMode) {
+            device.focusPointOfInterest = point
+            device.focusMode = focusMode
+        }
+        if device.isExposurePointOfInterestSupported, device.isExposureModeSupported(.continuousAutoExposure) {
+            device.exposurePointOfInterest = point
+            device.exposureMode = .continuousAutoExposure
+        }
+    }
+
+    private func exposureRangeForDevice() -> ClosedRange<Float>? {
+        guard let device, device.isExposureModeSupported(.continuousAutoExposure) else { return nil }
+        let lower = max(device.minExposureTargetBias, -3)
+        let upper = min(device.maxExposureTargetBias, 3)
+        return lower < upper ? lower...upper : nil
+    }
+
+    private func applyExposureBias(_ bias: Float, to device: AVCaptureDevice) {
+        // The shutter waits for the frame where the latest compensation takes effect.
+        let change = DispatchGroup()
+        change.enter()
+        exposureChange = change
+        device.setExposureTargetBias(bias) { _ in change.leave() }
     }
 
     @MainActor
@@ -111,7 +192,7 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
         if let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(90) {
             connection.videoRotationAngle = 90
         }
-        configured = true
+        self.device = device
     }
 }
 
@@ -150,20 +231,31 @@ extension Camera: AVCapturePhotoCaptureDelegate {
 
 private struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
+    let acceptsFocus: Bool
+    let onFocus: (CGPoint, CGPoint) -> Void
 
     func makeUIView(context: Context) -> PreviewView {
         let view = PreviewView()
         view.preview.session = session
         view.preview.videoGravity = .resizeAspect
+        view.addGestureRecognizer(UITapGestureRecognizer(target: view, action: #selector(PreviewView.focusOnTap(_:))))
         return view
     }
 
-    func updateUIView(_ view: PreviewView, context: Context) {}
+    func updateUIView(_ view: PreviewView, context: Context) {
+        view.onFocus = acceptsFocus ? onFocus : nil
+        view.isUserInteractionEnabled = acceptsFocus
+        view.isAccessibilityElement = acceptsFocus
+        view.accessibilityLabel = "取景画面"
+        view.accessibilityHint = "轻点两下对焦到画面中央"
+        view.accessibilityTraits = .button
+    }
 
     final class PreviewView: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
 
         var preview: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+        var onFocus: ((CGPoint, CGPoint) -> Void)?
 
         override func layoutSubviews() {
             super.layoutSubviews()
@@ -171,6 +263,86 @@ private struct CameraPreview: UIViewRepresentable {
                 connection.videoRotationAngle = 90
             }
         }
+
+        @objc func focusOnTap(_ tap: UITapGestureRecognizer) {
+            focus(at: tap.location(in: self))
+        }
+
+        override func accessibilityActivate() -> Bool {
+            focus(at: CGPoint(x: bounds.midX, y: bounds.midY))
+        }
+
+        @discardableResult
+        private func focus(at point: CGPoint) -> Bool {
+            guard let onFocus, preview.connection != nil else { return false }
+            let imageBounds = preview.layerRectConverted(fromMetadataOutputRect: CGRect(x: 0, y: 0, width: 1, height: 1))
+            guard imageBounds.contains(point) else { return false }
+            let devicePoint = preview.captureDevicePointConverted(fromLayerPoint: point)
+            guard (0...1).contains(devicePoint.x), (0...1).contains(devicePoint.y) else { return false }
+            onFocus(point, devicePoint)
+            return true
+        }
+    }
+}
+
+private struct CameraFocusControls: View {
+    let point: CGPoint
+    let bias: Float
+    let range: ClosedRange<Float>?
+    let onAdjust: (Float) -> Void
+
+    @GestureState private var isDragging = false
+    @State private var dragStartBias: Float?
+
+    var body: some View {
+        GeometryReader { geometry in
+            let x = min(max(point.x, 32), geometry.size.width - 32)
+            let y = min(max(point.y, 32), geometry.size.height - 32)
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(.yellow, lineWidth: 1.5)
+                .frame(width: 64, height: 64)
+                .shadow(color: .black.opacity(0.65), radius: 2)
+                .position(x: x, y: y)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+
+            if let range {
+                let sunX = x + (x + 72 <= geometry.size.width ? 50 : -50)
+                let sunY = min(max(y - CGFloat(bias) * 18, 24), geometry.size.height - 24)
+                Image(systemName: "sun.max")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.yellow)
+                    .frame(width: 28, height: 28)
+                    .background(.black.opacity(0.55), in: Circle())
+                    .frame(width: 44, height: 48)
+                    .contentShape(Rectangle())
+                    .gesture(exposureDrag)
+                    .onChange(of: isDragging) { _, dragging in
+                        if !dragging { dragStartBias = nil }
+                    }
+                    .accessibilityElement()
+                    .accessibilityLabel("曝光补偿")
+                    .accessibilityValue(Text(bias, format: .number.precision(.fractionLength(1))))
+                    .accessibilityAdjustableAction { direction in
+                        switch direction {
+                        case .increment: onAdjust(min(range.upperBound, bias + 0.5))
+                        case .decrement: onAdjust(max(range.lowerBound, bias - 0.5))
+                        @unknown default: break
+                        }
+                    }
+                    .position(x: sunX, y: sunY)
+            }
+        }
+    }
+
+    private var exposureDrag: some Gesture {
+        DragGesture(minimumDistance: 3, coordinateSpace: .global)
+            .updating($isDragging) { _, isDragging, _ in isDragging = true }
+            .onChanged { drag in
+                let start = dragStartBias ?? bias
+                dragStartBias = start
+                onAdjust(start - Float(drag.translation.height) / 36)
+            }
     }
 }
 
@@ -179,6 +351,7 @@ struct CameraScreen: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var camera = Camera()
+    @State private var focusPoint: CGPoint?
     @State private var stage = Stage.camera
     @State private var showsPhotoLibrary = false
     @State private var selectedPhoto: PhotosPickerItem?
@@ -281,8 +454,14 @@ struct CameraScreen: View {
             ZStack {
                 Color.black
                 if showsPreview {
-                    CameraPreview(session: camera.session)
-                        .accessibilityHidden(true)
+                    CameraPreview(session: camera.session, acceptsFocus: camera.state == .ready) { point, devicePoint in
+                        focusPoint = point
+                        camera.focus(at: devicePoint)
+                    }
+                }
+                if camera.state == .ready, let focusPoint {
+                    CameraFocusControls(point: focusPoint, bias: camera.exposureBias, range: camera.exposureRange,
+                                        onAdjust: camera.setExposureBias)
                 }
 
                 switch camera.state {
@@ -330,6 +509,10 @@ struct CameraScreen: View {
         .foregroundStyle(.white)
         .tint(.white)
         .task { await camera.start() }
+        .onDisappear { focusPoint = nil }
+        .onChange(of: camera.state) { _, state in
+            if state != .ready { focusPoint = nil }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, camera.state == .denied {
                 Task { await camera.start() }

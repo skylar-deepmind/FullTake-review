@@ -105,3 +105,7 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 
 - 以同样的 324 × 240 pt 画面复核 36 张已有圆盘餐照和蒙版。前景投影面积均增加，中位数为 77%，可见轮廓均在内沿内。松饼由约 133 × 75 pt 变为 132 × 118 pt。[逐图测量](../../DerivedData/Verification/T-022/PlateVolume/plate-audit.csv)
 - iOS 26.3.1 模拟器全套通过 15 项。iOS 18.6 的 4 项界面测试全部通过，同轮单元测试有一条比例断言受整数像素取整影响，改为以像素误差判定后，重跑 11 项单元测试全部通过。新增断言覆盖横、方、竖三种比例的矩形及圆形前景。真机专用用例跳过，配对 iPhone 暂不可用。通用 iPhone 无签名 Release 构建及 macOS 餐照批测工具编译通过。[拍后装盘截图](../../DerivedData/Verification/T-022/PlateVolume/Capture/plated.png) · [iOS 18.6 界面测试](../../DerivedData/Verification/T-022/PlateVolume/ios18.xcresult) · [iOS 18.6 单元复测](../../DerivedData/Verification/T-022/PlateVolume/ios18-units.xcresult) · [iOS 26.3.1 报告](../../DerivedData/Verification/T-022/PlateVolume/ios26.xcresult) · [Release 构建日志](../../DerivedData/Verification/T-022/PlateVolume/release.log)
+
+## 装盘新版真机安装
+
+2026-12-02 iPhone 15 Pro Max 连线后，用提交 `6fa0cb7` 构建签名 Release 1.0（Build 2），沿用原签名团队和应用标识，原位更新。安装前设备显示 Build 1，安装后查询确认是 Build 2。用户将用自己的餐照体验装盘。[签名构建](../../DerivedData/Verification/T-022/PlateVolume/Device/signed-release.log) · [安装回执](../../DerivedData/Verification/T-022/PlateVolume/Device/install.json) · [设备版本核验](../../DerivedData/Verification/T-022/PlateVolume/Device/installed-app.json)

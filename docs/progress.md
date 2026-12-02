@@ -159,6 +159,7 @@
 - 已修复取景比拍后原图更近的问题。iPhone 15 Pro Max 实拍构图对照、重拍与保存通过，iOS 18.6 模拟器及通用 iPhone Release 构建通过。[取景与确认验证](tasks/T-022-meal-photo-processing.md#拍摄取景与确认画面对齐)
 - 2026-12-02 修复食物悬出餐盘的问题。圆盘和木托板按盘面角度投影并在内沿留白，深碗和杯垫按实际摆放位置对齐。两台模拟器各通过 15 项测试，通用 iPhone Release 构建通过。[装盘前后对照与验证](tasks/T-022-meal-photo-processing.md#装盘角度与盘沿对齐)
 - 2026-12-02 改用轻俯视圆盘并按食物轮廓放大，保留松饼等食物的高度。36 张圆盘样本均在内沿内。模拟器测试和通用 iPhone Release 构建通过。[前后对照与验证](tasks/T-022-meal-photo-processing.md#放大圆盘食物并保留立体感)
+- 2026-12-02 iPhone 15 Pro Max 连线后，已原位更新并核验装盘新版 1.0（Build 2）。[真机安装记录](tasks/T-022-meal-photo-processing.md#装盘新版真机安装)
 
 ## T-023 从相册导入餐照
 

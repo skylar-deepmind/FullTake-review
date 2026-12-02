@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FullTake · 用餐日记首页设计</title>
+  <link rel="stylesheet" href="design.css">
+  <script src="prototype.js" defer></script>
+</head>
+<body>
+  <main class="board">
+    <header class="board-heading">
+      <div>
+        <span class="wordmark" lang="en">FullTake</span>
+        <h1>用餐日记首页</h1>
+      </div>
+      <p>点餐照可看原图。点「记一餐」可试放自己的照片。</p>
+    </header>
+    <p class="photo-error" role="alert" hidden>这张照片无法打开。请选一张 JPEG、PNG 或 WebP 照片。</p>
+
+    <div class="comparison">
+      <section class="concept" data-layout="list" aria-labelledby="option-a">
+        <header class="concept-heading">
+          <h2 id="option-a"><span>A</span>单列日记</h2>
+          <p>餐照贴着时间与小猫，扫一眼就知道是哪一餐。</p>
+        </header>
+        <div class="device"></div>
+      </section>
+      <section class="concept" data-layout="photo" aria-labelledby="option-b">
+        <header class="concept-heading">
+          <h2 id="option-b"><span>B</span>照片日记</h2>
+          <p>横拍铺开，竖拍居中。完整照片是每条记录的主角。</p>
+        </header>
+        <div class="device"></div>
+      </section>
+      <section class="concept" data-layout="album" aria-labelledby="option-c">
+        <header class="concept-heading">
+          <h2 id="option-c"><span>C</span>每日相簿</h2>
+          <p>每天一组，双栏缩略图。点开可看完整照片。</p>
+        </header>
+        <div class="device"></div>
+      </section>
+    </div>
+  </main>
+
+  <template id="device-template">
+    <div class="status-bar" aria-hidden="true">
+      <span>12:17</span>
+      <span class="island"></span>
+      <span class="status-icons"><span>5G</span><span class="battery"></span></span>
+    </div>
+    <div class="diary-heading">
+      <p>日记</p>
+      <img src="../../../FullTake/Assets.xcassets/EmptyDiaryCat.imageset/EmptyDiaryCat.png" alt="" width="309" height="138">
+    </div>
+    <div class="diary" tabindex="0" aria-label="用餐记录，由旧到新"></div>
+    <div class="camera-bar">
+      <button class="camera-button" type="button"><span class="camera-icon" aria-hidden="true"></span>记一餐</button>
+      <span class="home-indicator" aria-hidden="true"></span>
+    </div>
+  </template>
+
+  <input id="photo-picker" type="file" accept="image/*" hidden>
+  <p class="sr-only" role="status" id="notice"></p>
+  <dialog id="meal-detail" aria-labelledby="detail-title">
+    <div class="dialog-header">
+      <div><h2 id="detail-title"></h2><p class="detail-date"></p></div>
+      <form method="dialog"><button class="close-button" aria-label="关闭" autofocus>×</button></form>
+    </div>
+    <img class="detail-photo" alt="">
+    <button class="original-toggle" type="button" hidden>看原图</button>
+    <div class="detail-fullness"></div>
+  </dialog>
+</body>
+</html>

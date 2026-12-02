@@ -2,6 +2,10 @@
 
 FullTake 是一款以餐食照片和小猫饱腹状态为核心的轻量用餐记录应用，面向 iOS 17.0 及以上的 iPhone。
 
+## 设计参照
+
+应用界面和交互的唯一设计参照是 [Figma · FullTake 应用设计定稿](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791)。历史回顾的可编辑画板和手势预览都在该页。旧 Figma 页面、本地设计和会话原型保留作历史记录。
+
 ## 项目文档
 
 - 开始或继续任务、更新记录、提交或合并时，按当前操作查阅[任务工作方式](docs/task-workflow.md)的相关小节。

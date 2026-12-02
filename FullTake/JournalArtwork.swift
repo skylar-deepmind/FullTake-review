@@ -223,6 +223,65 @@ private extension UIView {
     }
 }
 
+struct JournalFullnessPress: UIViewRepresentable {
+    let onBegin: () -> Void
+    let onChange: (CGSize) -> Void
+    let onEnd: (CGSize?) -> Void
+
+    func makeUIView(context: Context) -> RegionView {
+        let view = RegionView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: RegionView, context: Context) {
+        view.onBegin = onBegin
+        view.onChange = onChange
+        view.onEnd = onEnd
+    }
+
+    final class RegionView: UIView, UIGestureRecognizerDelegate {
+        var onBegin: (() -> Void)?
+        var onChange: ((CGSize) -> Void)?
+        var onEnd: ((CGSize?) -> Void)?
+
+        private var origin = CGPoint.zero
+        private lazy var press: UILongPressGestureRecognizer = {
+            let recognizer = UILongPressGestureRecognizer(target: self, action: #selector(didPress(_:)))
+            recognizer.minimumPressDuration = 0.4
+            recognizer.allowableMovement = 14
+            recognizer.delegate = self
+            return recognizer
+        }()
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            press.view?.removeGestureRecognizer(press)
+            if let window { ((enclosingJournalScrollView as UIView?) ?? window).addGestureRecognizer(press) }
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            guard bounds.contains(touch.location(in: self)), let window,
+                  window.bounds.contains(touch.location(in: window)) else { return false }
+            return enclosingJournalScrollView.map { $0.bounds.contains(touch.location(in: $0)) } ?? true
+        }
+
+        @objc private func didPress(_ recognizer: UILongPressGestureRecognizer) {
+            let point = recognizer.location(in: window)
+            let translation = CGSize(width: point.x - origin.x, height: point.y - origin.y)
+            switch recognizer.state {
+            case .began:
+                origin = point
+                onBegin?()
+            case .changed: onChange?(translation)
+            case .ended: onEnd?(translation)
+            case .cancelled: onEnd?(nil)
+            default: break
+            }
+        }
+    }
+}
+
 // Listen on the scroll view so a vertical pan keeps scrolling and a horizontal
 // pan can start on either the tablecloth or a button inside it.
 struct JournalPanRegion: UIViewRepresentable {

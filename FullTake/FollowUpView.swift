@@ -56,85 +56,84 @@ struct FollowUpView: View {
     }
 }
 
-struct HomeFullnessEditor: View {
-    struct Selection: Identifiable {
-        let first: Meal
-        let others: [Meal]
-        var id: Meal.ID { first.id }
+struct HomeFullnessScrub {
+    static let pitch: CGFloat = 48
+
+    let meals: [Meal]
+    let anchor: CGRect
+    private(set) var mealIndex: Int
+    private(set) var step = 0
+    private(set) var drag: CGFloat = 0
+    private(set) var hasSelected = false
+    private var horizontalOrigin: CGFloat = 0
+
+    init(meals: [Meal], anchor: CGRect) {
+        self.meals = meals
+        self.anchor = anchor
+        mealIndex = meals.count - 1
     }
 
-    let selection: Selection
-    let onSave: (Meal, Fullness) throws -> Void
+    var meal: Meal { meals[mealIndex] }
+    var position: Int { (meal.fullness ?? .stillHungry).carouselIndex + step }
+    var fullness: Fullness { .atCarouselPosition(position) }
 
-    @Environment(\.dismiss) private var dismiss
+    mutating func move(_ translation: CGSize) {
+        let distance = translation.width - horizontalOrigin
+        if !hasSelected, meals.count > 1, abs(translation.height) > abs(distance) * 1.25 {
+            let rows = Int((translation.height / 42).rounded())
+            let nextMeal = min(meals.count - 1, max(0, meals.count - 1 + rows))
+            if nextMeal != mealIndex {
+                mealIndex = nextMeal
+                horizontalOrigin = translation.width
+            }
+            drag = 0
+            return
+        }
+
+        let fraction = min(2, max(-2, -distance / Self.pitch))
+        let next = Int(fraction.rounded())
+        if next != step, abs(fraction - CGFloat(step)) >= 0.57 {
+            step = next
+            hasSelected = true
+        }
+        drag = (CGFloat(step) - fraction) * Self.pitch
+    }
+}
+
+struct HomeFullnessPicker: View {
+    let scrub: HomeFullnessScrub
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var meal: Meal
-    @State private var position: Int
-    @State private var failed = false
-
-    init(selection: Selection, onSave: @escaping (Meal, Fullness) throws -> Void) {
-        self.selection = selection
-        self.onSave = onSave
-        _meal = State(initialValue: selection.first)
-        _position = State(initialValue: (selection.first.fullness ?? .stillHungry).carouselIndex)
-    }
 
     var body: some View {
-        VStack(spacing: 12) {
-            HStack {
-                if selection.others.isEmpty {
-                    Text(mealLabel(meal)).accessibilityAddTraits(.isHeader)
-                } else {
-                    Menu {
-                        ForEach(selection.others + [selection.first]) { option in
-                            Button {
-                                meal = option
-                                withAnimation(reduceMotion ? nil : FullnessCarousel.settle) {
-                                    position = (option.fullness ?? .stillHungry).carouselIndex
-                                }
-                            } label: {
-                                if option.id == meal.id {
-                                    Label(mealLabel(option), systemImage: "checkmark")
-                                } else {
-                                    Text(mealLabel(option))
-                                }
-                            }
-                        }
-                    } label: {
-                        Label(mealLabel(meal), systemImage: "chevron.down")
-                    }
-                    .accessibilityIdentifier("fullness-edit-meal")
+        GeometryReader { geometry in
+            let width = min(176, geometry.size.width - 24)
+            let height: CGFloat = scrub.meals.count > 1 ? 128 : 102
+            let x = min(geometry.size.width - width / 2 - 12, max(width / 2 + 12, scrub.anchor.midX))
+            let above = scrub.anchor.minY - height / 2 - 7
+            let y = above >= height / 2 + 6 ? above : scrub.anchor.maxY + height / 2 + 7
+            VStack(spacing: 3) {
+                if scrub.meals.count > 1 {
+                    Label("\(scrub.meal.kind.title) · \(scrub.meal.timeLabel)", systemImage: "chevron.up.chevron.down")
+                        .font(.caption.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(Palette.journalMuted)
+                        .padding(.bottom, 3)
                 }
-                Spacer()
-                Button("关闭", systemImage: "xmark") { dismiss() }
-                    .labelStyle(.iconOnly)
-                    .frame(width: 44, height: 44)
-                    .accessibilityIdentifier("close-fullness-editor")
+                FullnessTrack(position: scrub.position, style: .journalPicker, drag: reduceMotion ? 0 : scrub.drag)
+                    .frame(width: HomeFullnessScrub.pitch * 3, height: 61)
+                Text(scrub.fullness.title)
+                    .font(.subheadline.weight(.semibold))
+                    .contentTransition(reduceMotion ? .identity : .opacity)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: scrub.fullness)
             }
-            .font(.headline)
-            FullnessCarousel(position: $position, onSave: save)
+            .frame(width: width, height: height)
+            .background(Palette.journalCanvas, in: .rect(cornerRadius: 19))
+            .overlay { RoundedRectangle(cornerRadius: 19).strokeBorder(Palette.journalWash) }
+            .shadow(color: .black.opacity(0.20), radius: 10, y: 4)
+            .position(x: x, y: y)
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .foregroundStyle(Palette.journalInk)
-        .presentationDetents([.height(330)])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(Palette.journalCanvas)
-        .alert("无法保存饱腹感", isPresented: $failed) {
-            Button("好", role: .cancel) {}
-        }
-    }
-
-    private func mealLabel(_ meal: Meal) -> String { "\(meal.kind.title) · \(meal.timeLabel)" }
-
-    private func save() {
-        do {
-            try onSave(meal, .atCarouselPosition(position))
-            dismiss()
-        } catch {
-            failed = true
-        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

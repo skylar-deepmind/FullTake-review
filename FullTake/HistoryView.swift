@@ -23,7 +23,8 @@ struct HistoryView: View {
     @State private var dayBoundaryFeedback = 0
     @State private var scrollActivity = JournalScrollActivity()
     @State private var revealedMeal: Meal.ID?
-    @State private var fullnessEditor: HomeFullnessEditor.Selection?
+    @State private var fullnessScrub: HomeFullnessScrub?
+    @State private var fullnessFeedback = 0
     @State private var sharePreview: ShareImage?
     @State private var systemShare: ShareImage?
     @State private var archiveDeletion: Meal?
@@ -79,7 +80,13 @@ struct HistoryView: View {
                 if let sharePreview {
                     shareCard(sharePreview)
                 }
+                if let fullnessScrub {
+                    HomeFullnessPicker(scrub: fullnessScrub)
+                        .transition(reduceMotion ? .opacity : .scale(scale: 0.96, anchor: .trailing).combined(with: .opacity))
+                }
             }
+            .coordinateSpace(name: JournalFullnessHandleSpace.name)
+            .sensoryFeedback(.selection, trigger: fullnessFeedback)
             .foregroundStyle(Palette.journalInk)
             .background(canvas.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
@@ -109,9 +116,6 @@ struct HistoryView: View {
             }
             .sheet(item: $systemShare) { item in
                 SystemShareSheet(item: item)
-            }
-            .sheet(item: $fullnessEditor) { selection in
-                HomeFullnessEditor(selection: selection, onSave: updateFullness)
             }
             .confirmationDialog("删除这餐？", isPresented: Binding(
                 get: { archiveDeletion != nil }, set: { if !$0 { archiveDeletion = nil } }
@@ -356,7 +360,7 @@ struct HistoryView: View {
                 .accessibilityAddTraits(.isHeader)
             ForEach(day.tables, id: \.first?.id) { meals in
                 JournalHomeTable(meals: meals, store: store, revealedMeal: $revealedMeal,
-                                 onEdit: editFullness,
+                                 onFullness: handleFullness,
                                  onShare: prepareShare, onDelete: delete)
             }
         }
@@ -492,15 +496,37 @@ struct HistoryView: View {
         }
     }
 
-    private func editFullness(_ meals: [Meal]) {
-        guard let latest = meals.last else { return }
-        revealedMeal = nil
-        fullnessEditor = .init(first: latest, others: Array(meals.dropLast()))
+    private func handleFullness(_ action: JournalFullnessAction) {
+        switch action {
+        case let .begin(meals, anchor):
+            revealedMeal = nil
+            withAnimation(orbitSettle) { fullnessScrub = .init(meals: meals, anchor: anchor) }
+        case let .move(translation):
+            guard var scrub = fullnessScrub else { return }
+            let previous = scrub.fullness
+            scrub.move(translation)
+            fullnessScrub = scrub
+            if scrub.fullness != previous { fullnessFeedback += 1 }
+        case let .end(translation):
+            guard var scrub = fullnessScrub else { return }
+            withAnimation(orbitSettle) { fullnessScrub = nil }
+            guard let translation else { return }
+            let previous = scrub.fullness
+            scrub.move(translation)
+            if scrub.fullness != previous { fullnessFeedback += 1 }
+            if scrub.hasSelected { updateFullness(scrub.meal, scrub.fullness) }
+        case let .select(meal, fullness):
+            updateFullness(meal, fullness)
+        }
     }
 
-    private func updateFullness(_ meal: Meal, _ fullness: Fullness) throws {
-        try withAnimation(orbitSettle) { try store.updateFullness(fullness, for: meal.id) }
-        Task { await MealActivityCoordinator.end(for: meal.id) }
+    private func updateFullness(_ meal: Meal, _ fullness: Fullness) {
+        do {
+            try withAnimation(orbitSettle) { try store.updateFullness(fullness, for: meal.id) }
+            Task { await MealActivityCoordinator.end(for: meal.id) }
+        } catch {
+            issue = "无法保存饱腹感，请重试。"
+        }
     }
 
     private func prepareShare(_ meal: Meal) {
@@ -647,7 +673,7 @@ private struct JournalHomeTable: View {
     let meals: [Meal]
     let store: MealStore
     @Binding var revealedMeal: Meal.ID?
-    let onEdit: ([Meal]) -> Void
+    let onFullness: (JournalFullnessAction) -> Void
     let onShare: (Meal) -> Void
     let onDelete: (Meal) -> Void
 
@@ -656,7 +682,7 @@ private struct JournalHomeTable: View {
             ForEach(meals) { meal in
                 JournalMealSwipe(
                     meal: meal, asset: store.photoAsset(for: meal), single: meals.count == 1,
-                    revealedMeal: $revealedMeal, onEdit: { onEdit([meal]) },
+                    revealedMeal: $revealedMeal, onFullness: onFullness,
                     onShare: { onShare(meal) }, onDelete: { onDelete(meal) }
                 )
                 .id(meal.id)
@@ -665,9 +691,8 @@ private struct JournalHomeTable: View {
         .overlay {
             if meals.count > 1, let first = meals.first, let fullness = first.fullness {
                 GeometryReader { geometry in
-                    JournalFullnessHandle(label: "修改饱腹感，共桌，\(fullness.title)", identifier: "cat-\(first.id)") {
-                        onEdit(meals)
-                    } artwork: {
+                    JournalFullnessHandle(label: "修改饱腹感，共桌，\(fullness.title)", identifier: "cat-\(first.id)",
+                                          meals: meals, enabled: !isRevealed, onAction: onFullness) {
                         CatArt(fullness: fullness)
                             .frame(width: min(94, geometry.size.width * 0.24), height: 92)
                     }
@@ -683,36 +708,58 @@ private struct JournalHomeTable: View {
     private var isRevealed: Bool { meals.contains { $0.id == revealedMeal } }
 }
 
+private enum JournalFullnessAction {
+    case begin([Meal], CGRect)
+    case move(CGSize)
+    case end(CGSize?)
+    case select(Meal, Fullness)
+}
+
+private enum JournalFullnessHandleSpace {
+    static let name = "journal-fullness-overlay"
+}
+
 private struct JournalFullnessHandle<Artwork: View>: View {
     let label: String
     let identifier: String
-    let onEdit: () -> Void
+    let meals: [Meal]
+    var enabled = true
+    let onAction: (JournalFullnessAction) -> Void
     @ViewBuilder let artwork: () -> Artwork
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var pressing = false
-    @State private var opened = false
 
     var body: some View {
         artwork()
             .frame(minWidth: 58, minHeight: 48)
-            .contentShape(Rectangle())
-            .scaleEffect(pressing && !reduceMotion ? 0.94 : 1)
-            .animation(reduceMotion ? nil : .spring(response: 0.27, dampingFraction: 0.76), value: pressing)
-            .onLongPressGesture(minimumDuration: 0.4, maximumDistance: 14, perform: open,
-                                onPressingChanged: { pressing = $0 })
+            .background {
+                if enabled {
+                    GeometryReader { geometry in
+                        JournalFullnessPress {
+                            let anchor = geometry.frame(in: .named(JournalFullnessHandleSpace.name))
+                            onAction(.begin(meals, anchor))
+                        } onChange: {
+                            onAction(.move($0))
+                        } onEnd: {
+                            onAction(.end($0))
+                        }
+                    }
+                    .allowsHitTesting(false)
+                }
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label)
-            .accessibilityHint("长按打开饱腹感选择")
+            .accessibilityHint("长按后左右滑动，或使用操作菜单")
             .accessibilityIdentifier(identifier)
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { open() }
-            .sensoryFeedback(.selection, trigger: opened)
-    }
-
-    private func open() {
-        opened.toggle()
-        onEdit()
+            .accessibilityActions {
+                ForEach(meals) { meal in
+                    ForEach(Fullness.allCases) { fullness in
+                        let action = "设为\(fullness.title)"
+                        Button(meals.count == 1 ? action : "\(meal.kind.title) · \(meal.timeLabel)，\(action)") {
+                            onAction(.select(meal, fullness))
+                        }
+                    }
+                }
+            }
     }
 }
 
@@ -721,7 +768,7 @@ private struct JournalMealSwipe: View {
     let asset: MealPhotoAsset
     let single: Bool
     @Binding var revealedMeal: Meal.ID?
-    let onEdit: () -> Void
+    let onFullness: (JournalFullnessAction) -> Void
     let onShare: () -> Void
     let onDelete: () -> Void
 
@@ -781,7 +828,7 @@ private struct JournalMealSwipe: View {
             if single {
                 let label = meal.fullness.map { "修改饱腹感，\(meal.kind.title)，\($0.title)" } ?? "饭后补记，\(meal.kind.title)"
                 let identifier = meal.fullness == nil ? "paw-\(meal.id)" : "cat-\(meal.id)"
-                JournalFullnessHandle(label: label, identifier: identifier, onEdit: onEdit) {
+                JournalFullnessHandle(label: label, identifier: identifier, meals: [meal], onAction: onFullness) {
                     if let fullness = meal.fullness {
                         CatArt(fullness: fullness)
                             .frame(width: width * 0.23, height: width * 0.25)

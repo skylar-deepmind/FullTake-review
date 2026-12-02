@@ -113,6 +113,30 @@ final class MealTests: XCTestCase {
         XCTAssertNil(JournalDayDetent.earliestTarget(todayPosition: 400, todayTop: 100))
     }
 
+    func testHomeFullnessScrubChangesAtEachStepAndKeepsTheChosenMeal() {
+        var breakfast = Meal(capturedAt: .distantPast, captureTimeZone: timeZone)
+        var lunch = Meal(capturedAt: .now, captureTimeZone: timeZone)
+        breakfast.fullness = .justRight
+        lunch.fullness = .justRight
+        var scrub = HomeFullnessScrub(meals: [breakfast, lunch], anchor: .zero)
+        XCTAssertEqual(scrub.meal.id, lunch.id)
+        XCTAssertFalse(scrub.hasSelected)
+
+        scrub.move(CGSize(width: 0, height: -42))
+        XCTAssertEqual(scrub.meal.id, breakfast.id)
+        XCTAssertFalse(scrub.hasSelected)
+        scrub.move(CGSize(width: -48, height: -42))
+        XCTAssertEqual(scrub.fullness, .tooFull)
+        scrub.move(CGSize(width: -96, height: 0))
+        XCTAssertEqual(scrub.fullness, .stillHungry)
+        scrub.move(CGSize(width: -48, height: 0))
+        XCTAssertEqual(scrub.fullness, .tooFull)
+        scrub.move(CGSize(width: 48, height: 0))
+        XCTAssertEqual(scrub.fullness, .stillHungry)
+        XCTAssertEqual(scrub.meal.id, breakfast.id)
+        XCTAssertTrue(scrub.hasSelected)
+    }
+
     func testMealKindBoundariesUseCaptureTimeZone() throws {
         let cases: [(String, MealKind)] = [
             ("2026-11-27T20:59:00Z", .dinner),

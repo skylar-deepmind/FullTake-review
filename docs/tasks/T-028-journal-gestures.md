@@ -24,3 +24,10 @@
 - 饱腹感统一使用定稿的橘猫原图。[还饿](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=382-785) · [刚刚好](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=382-787) · [很撑](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=382-789)
 - iPhone 15 Pro Max（iOS 27.2.1）通过两项测试，覆盖短划后切换标题且「昨天」仍留在屏幕外、继续翻阅与返回，以及实拍后首屏保持在今天。签名 Release 1.0（构建 5）已原位安装并启动，升级前后的 5 条本机记录标识一致。[真机测试](../../DerivedData/Verification/T-028/Refinement/iphone-final.xcresult) · [签名构建](../../DerivedData/Verification/T-028/Refinement/signed-final.log) · [安装](../../DerivedData/Verification/T-028/Refinement/install.log)
 - iOS 18.6 模拟器整轮回归通过 19 项，2 项真机用例按预期跳过。[模拟器回归](../../DerivedData/Verification/T-028/Refinement/regression-final.xcresult)
+
+## 首页原位滑动修改饱腹感
+
+- 长按首页猫咪或待补记爪贴时，在触点旁展开三档橘猫。保持同一次触摸左右滑，猫咪跟手切换，每次换档发出一次系统选择触感，松手保存。只按住未换档，或手势被系统取消时，保留原状态。
+- 共桌从最新一餐开始。可在同一次长按里先上下选择餐次，再水平换档，仅写入选中的餐。辅助功能可从猫咪或爪贴的操作菜单直接为对应餐次设档。
+- iOS 18.6 模拟器通过 20 项回归，2 项真机用例按预期跳过。单元测试覆盖共桌切换目标、连续跨档和反向滑动；界面测试及录屏核对原位展开、单次手势修改、共桌默认目标、分享、删除与重启保存。[回归](../../DerivedData/Verification/T-028/Scrub/regression.xcresult) · [录屏](../../DerivedData/Verification/T-028/Scrub/fullness-scrub.mp4)
+- iPhone 15 Pro Max 上两项测试通过，覆盖爪贴与猫咪连续长按滑动、仅更新共桌中的目标餐，以及实拍后返回今天并从爪贴补记。签名 Release 1.0（构建 6）已原位安装并启动，更新前后 9 条本机记录的标识一致。[真机测试](../../DerivedData/Verification/T-028/Scrub/iphone.xcresult) · [签名构建](../../DerivedData/Verification/T-028/Scrub/signed.log) · [安装](../../DerivedData/Verification/T-028/Scrub/install.log)

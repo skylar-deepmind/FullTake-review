@@ -8,7 +8,6 @@ final class FullTakeUITests: XCTestCase {
         let breakfast = row(app, "breakfast")
         let lunch = row(app, "lunch")
         let dinner = row(app, "dinner")
-        let save = app.buttons["save-selected-fullness"]
         let paw = paw(app, kind: "早餐")
 
         XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
@@ -17,39 +16,23 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertLessThan(lunch.frame.minY, dinner.frame.minY)
         breakfast.tap()
         paw.tap()
-        XCTAssertFalse(save.exists)
+        paw.press(forDuration: 0.55)
+        XCTAssertTrue(breakfast.label.contains("待补记"))
         XCTAssertFalse(app.navigationBars.firstMatch.exists)
 
-        paw.press(forDuration: 0.55)
-        XCTAssertTrue(save.waitForExistence(timeout: 5))
-        XCTAssertEqual(save.label, "还饿")
-        screenshot("长按爪贴补记")
-        app.buttons["fullness-previous"].tap()
-        XCTAssertEqual(save.label, "很撑")
-        app.buttons["fullness-next"].tap()
-        XCTAssertEqual(save.label, "还饿")
-        save.swipeLeft()
-        XCTAssertEqual(save.label, "刚刚好")
-        save.tap()
-        XCTAssertTrue(save.waitForNonExistence(timeout: 5))
+        scrubFullness(paw, by: 48)
+        XCTAssertTrue(breakfast.label.contains("很撑"))
+        let breakfastCat = app.buttons["修改饱腹感，早餐，很撑"]
+        XCTAssertTrue(breakfastCat.waitForExistence(timeout: 5))
+        scrubFullness(breakfastCat, by: 48)
         XCTAssertTrue(breakfast.label.contains("刚刚好"))
 
         let sharedCat = app.buttons["修改饱腹感，共桌，刚刚好"]
         XCTAssertTrue(sharedCat.waitForExistence(timeout: 5))
-        sharedCat.press(forDuration: 0.55)
-        XCTAssertTrue(save.waitForExistence(timeout: 5))
-        XCTAssertEqual(save.label, "刚刚好")
-        let picker = app.buttons["fullness-edit-meal"]
-        XCTAssertTrue(picker.label.contains("午餐"))
-        picker.tap()
-        app.buttons["早餐 · 07:35"].tap()
-        save.swipeLeft()
-        XCTAssertEqual(save.label, "很撑")
-        screenshot("共桌任选一餐修改")
-        save.tap()
-        XCTAssertTrue(save.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(breakfast.label.contains("很撑"))
-        XCTAssertTrue(lunch.label.contains("刚刚好"))
+        scrubFullness(sharedCat, by: -48)
+        XCTAssertTrue(breakfast.label.contains("刚刚好"))
+        XCTAssertTrue(lunch.label.contains("很撑"))
+        screenshot("长按共桌猫咪滑动后仅更新午餐")
 
         horizontalDrag(lunch, from: 0.73, to: 0.54)
         XCTAssertTrue(app.buttons["delete-meal"].waitForExistence(timeout: 5))
@@ -61,7 +44,7 @@ final class FullTakeUITests: XCTestCase {
 
         XCTAssertFalse(row(app, "lunch").exists)
         XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
-        XCTAssertTrue(breakfast.label.contains("很撑"))
+        XCTAssertTrue(breakfast.label.contains("刚刚好"))
     }
 
     @MainActor
@@ -291,10 +274,9 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertEqual(today.frame.minY, todayTop, accuracy: 2)
 
         #if !targetEnvironment(simulator)
-        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "paw-")).firstMatch.press(forDuration: 0.55)
-        let save = app.buttons["save-selected-fullness"]
-        XCTAssertTrue(save.waitForExistence(timeout: 5))
-        save.tap()
+        let capturedPaw = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "paw-")).firstMatch
+        scrubFullness(capturedPaw, by: -48)
+        XCTAssertTrue(pending.waitForNonExistence(timeout: 5))
         #endif
     }
 
@@ -461,22 +443,8 @@ final class FullTakeUITests: XCTestCase {
         let selection = app.buttons["save-selected-fullness"]
         XCTAssertTrue(selection.waitForExistence(timeout: 8))
         app.navigationBars["饭后补记"].buttons.firstMatch.tap()
-        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "paw-")).firstMatch.press(forDuration: 0.55)
-        XCTAssertTrue(selection.waitForExistence(timeout: 8))
-        XCTAssertEqual(selection.label, "还饿")
-        for label in ["刚刚好", "很撑", "还饿"] {
-            selection.swipeLeft()
-            XCTAssertEqual(selection.label, label)
-        }
-        screenshot("真机-应用内左滑回绕")
-        for label in ["很撑", "刚刚好", "还饿"] {
-            selection.swipeRight()
-            XCTAssertEqual(selection.label, label)
-        }
-        screenshot("真机-应用内右滑回绕")
-        selection.swipeRight()
-        XCTAssertEqual(selection.label, "很撑")
-        selection.tap()
+        let capturedPaw = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "paw-")).firstMatch
+        scrubFullness(capturedPaw, by: 48)
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 8))
         XCTAssertFalse(pending.exists)
         let veryFull = app.descendants(matching: .any).matching(NSPredicate(
@@ -523,6 +491,13 @@ final class FullTakeUITests: XCTestCase {
     @MainActor
     private func paw(_ app: XCUIApplication, kind: String) -> XCUIElement {
         app.buttons["饭后补记，\(kind)"]
+    }
+
+    @MainActor
+    private func scrubFullness(_ handle: XCUIElement, by distance: CGFloat) {
+        let start = handle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.55, thenDragTo: start.withOffset(CGVector(dx: distance, dy: 0)),
+                    withVelocity: .slow, thenHoldForDuration: 0.35)
     }
 
     @MainActor

@@ -44,6 +44,7 @@ enum ExpandedIslandCats {
 struct FullnessTrack: View, Animatable {
     enum Style {
         case screen
+        case journalPicker
         case liveActivity
         case expandedIsland
     }
@@ -100,7 +101,7 @@ struct FullnessTrack: View, Animatable {
     private func pitch(in width: CGFloat) -> CGFloat {
         switch style {
         case .screen: max(1, (width - 96) / 2)
-        case .liveActivity: width / 3
+        case .journalPicker, .liveActivity: width / 3
         case .expandedIsland: ExpandedIslandCats.pitch
         }
     }
@@ -108,6 +109,7 @@ struct FullnessTrack: View, Animatable {
     private func baseline(in height: CGFloat, focus: CGFloat) -> CGFloat {
         switch style {
         case .screen: height - 4 - (1 - focus) * 6
+        case .journalPicker: height - 1 - (1 - focus) * 4
         case .liveActivity: height - 6
         case .expandedIsland: height / 2 + ExpandedIslandCats.baselineOffset
         }

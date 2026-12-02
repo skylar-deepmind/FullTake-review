@@ -54,12 +54,26 @@ enum TestLaunch {
         let root = URL.temporaryDirectory.appending(path: "UITest-\(id.uuidString)", directoryHint: .isDirectory)
         let marker = root.appending(path: ".seeded")
         let store = MealStore(root: root)
-        if arguments.contains("--ui-test-seed"), !FileManager.default.fileExists(atPath: marker.path) {
-            seed(store)
-            if arguments.contains("--ui-test-archive") { seedArchive(store) }
-            try? Data().write(to: marker)
+        if !FileManager.default.fileExists(atPath: marker.path) {
+            if arguments.contains("--ui-test-seed") {
+                seed(store)
+                if arguments.contains("--ui-test-archive") { seedArchive(store) }
+                try? Data().write(to: marker)
+            } else if arguments.contains("--ui-test-yesterday-only") {
+                seedYesterday(store)
+                try? Data().write(to: marker)
+            }
         }
         return store
+    }
+
+    private static func seedYesterday(_ store: MealStore) {
+        let calendar = Calendar.current
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: .now),
+              let lunch = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: yesterday),
+              let jpeg = fixtureImage(index: 0).jpegData(compressionQuality: 0.94),
+              let meal = try? store.add(CapturedPhoto(jpeg: jpeg, date: lunch, timeZone: calendar.timeZone)) else { return }
+        try? store.recordFullness(.justRight, for: meal.id)
     }
 
     private static func seedArchive(_ store: MealStore) {

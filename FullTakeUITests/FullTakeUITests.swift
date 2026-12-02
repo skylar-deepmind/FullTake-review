@@ -237,6 +237,58 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
+    func testSavingFirstMealTodayKeepsYesterdayAboveTheViewport() {
+        continueAfterFailure = false
+        #if targetEnvironment(simulator)
+        let app = launch(seed: false, cameraFixture: "original", yesterdayOnly: true)
+        #else
+        let app = launch(seed: false, yesterdayOnly: true)
+        #endif
+        let timeline = app.scrollViews["meal-timeline"]
+        let today = app.staticTexts["今天"]
+        let yesterday = app.staticTexts["昨天"]
+        let record = app.buttons["record-meal"]
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        XCTAssertTrue(today.isHittable)
+        XCTAssertFalse(yesterday.isHittable)
+        let todayTop = today.frame.minY
+
+        record.tap()
+        #if !targetEnvironment(simulator)
+        allowCameraIfNeeded(on: XCUIApplication(bundleIdentifier: "com.apple.springboard"))
+        #endif
+        let shutter = app.buttons["拍摄"]
+        XCTAssertTrue(shutter.waitForExistence(timeout: 10))
+        shutter.tap()
+        let confirm = app.buttons["确认保存"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 20))
+        confirm.tap()
+        XCTAssertTrue(record.waitForExistence(timeout: 10))
+        XCTAssertTrue(today.isHittable)
+        XCTAssertEqual(today.frame.minY, todayTop, accuracy: 2)
+        XCTAssertFalse(yesterday.isHittable)
+        let pending = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "待补记"
+        )).firstMatch
+        XCTAssertTrue(pending.isHittable)
+        XCTAssertLessThan(pending.frame.maxY, timeline.frame.midY)
+        screenshot("拍照返回今天，昨天位于取景范围外")
+
+        timeline.swipeDown()
+        XCTAssertTrue(yesterday.isHittable)
+        timeline.swipeUp()
+        XCTAssertFalse(yesterday.isHittable)
+        XCTAssertEqual(today.frame.minY, todayTop, accuracy: 2)
+
+        #if !targetEnvironment(simulator)
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "paw-")).firstMatch.press(forDuration: 0.55)
+        let save = app.buttons["save-selected-fullness"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+        #endif
+    }
+
+    @MainActor
     func testPhysicalCameraTapFocusAndDragExposure() throws {
         #if targetEnvironment(simulator)
         throw XCTSkip("需要 iPhone 真机相机。")
@@ -438,7 +490,8 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
-    private func launch(seed: Bool, cameraFixture: String? = nil, archive: Bool = false) -> XCUIApplication {
+    private func launch(seed: Bool, cameraFixture: String? = nil, archive: Bool = false,
+                        yesterdayOnly: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "--ui-test-store", UUID().uuidString,
@@ -446,6 +499,7 @@ final class FullTakeUITests: XCTestCase {
         ]
         if seed { app.launchArguments.append("--ui-test-seed") }
         if archive { app.launchArguments.append("--ui-test-archive") }
+        if yesterdayOnly { app.launchArguments.append("--ui-test-yesterday-only") }
         if let cameraFixture { app.launchArguments += ["--ui-test-camera", cameraFixture] }
         app.launch()
         return app

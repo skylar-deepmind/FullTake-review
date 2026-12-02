@@ -182,6 +182,47 @@ struct JournalTrash: View {
     }
 }
 
+@MainActor
+final class JournalScrollActivity {
+    weak var viewport: UIScrollView?
+
+    var isUserScrolling: Bool {
+        guard let viewport else { return false }
+        return viewport.isDragging || viewport.isDecelerating
+    }
+}
+
+struct JournalScrollProbe: UIViewRepresentable {
+    let activity: JournalScrollActivity
+
+    func makeUIView(context: Context) -> ProbeView {
+        let view = ProbeView()
+        view.activity = activity
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: ProbeView, context: Context) {}
+
+    final class ProbeView: UIView {
+        weak var activity: JournalScrollActivity?
+        private weak var viewport: UIScrollView?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if activity?.viewport === viewport { activity?.viewport = nil }
+            viewport = window == nil ? nil : enclosingJournalScrollView
+            if let viewport { activity?.viewport = viewport }
+        }
+    }
+}
+
+private extension UIView {
+    var enclosingJournalScrollView: UIScrollView? {
+        sequence(first: self, next: { $0.superview }).first { $0 is UIScrollView } as? UIScrollView
+    }
+}
+
 // Listen on the scroll view so a vertical pan keeps scrolling and a horizontal
 // pan can start on either the tablecloth or a button inside it.
 struct JournalPanRegion: UIViewRepresentable {
@@ -214,9 +255,7 @@ struct JournalPanRegion: UIViewRepresentable {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             pan.view?.removeGestureRecognizer(pan)
-            viewport = superview.flatMap { view in
-                sequence(first: view, next: { $0.superview }).first { $0 is UIScrollView } as? UIScrollView
-            }
+            viewport = enclosingJournalScrollView
             if let window { ((viewport as UIView?) ?? window).addGestureRecognizer(pan) }
         }
 

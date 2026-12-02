@@ -94,14 +94,19 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(progress.last?.lid, 1)
         XCTAssertTrue(zip(progress, progress.dropFirst()).allSatisfy { $0.tint < $1.tint && $0.lid < $1.lid })
         XCTAssertEqual(progress[2].tint, JournalSwipeProgress(distance: 76).tint)
-        XCTAssertFalse(JournalHistoryDetent.isInHistory(offset: 40, wasInHistory: false))
-        XCTAssertTrue(JournalHistoryDetent.isInHistory(offset: 40, wasInHistory: true))
-        XCTAssertTrue(JournalHistoryDetent.isInHistory(offset: 56, wasInHistory: false))
-        XCTAssertFalse(JournalHistoryDetent.isInHistory(offset: 18, wasInHistory: true))
-        XCTAssertEqual(JournalHistoryDetent.displacement(at: 0), 0)
-        XCTAssertGreaterThan(JournalHistoryDetent.displacement(at: 35), 0)
-        XCTAssertLessThan(JournalHistoryDetent.displacement(at: 49), 0)
-        XCTAssertEqual(JournalHistoryDetent.displacement(at: 90), 0)
+        XCTAssertFalse(JournalArchiveEntrance.isInHistory(offset: 40, wasInHistory: false))
+        XCTAssertTrue(JournalArchiveEntrance.isInHistory(offset: 40, wasInHistory: true))
+        XCTAssertTrue(JournalArchiveEntrance.isInHistory(offset: 56, wasInHistory: false))
+        XCTAssertFalse(JournalArchiveEntrance.isInHistory(offset: 18, wasInHistory: true))
+
+        XCTAssertEqual(JournalDayDetent.displacement(at: 0), 0)
+        XCTAssertLessThan(JournalDayDetent.displacement(at: 30), -14)
+        XCTAssertEqual(JournalDayDetent.displacement(at: 128), 0)
+        XCTAssertFalse(JournalDayDetent.isPastBoundary(todayTop: 24, wasPast: false, usesResistance: true))
+        XCTAssertTrue(JournalDayDetent.isPastBoundary(todayTop: 24, wasPast: true, usesResistance: true))
+        XCTAssertTrue(JournalDayDetent.isPastBoundary(todayTop: 30, wasPast: false, usesResistance: true))
+        XCTAssertFalse(JournalDayDetent.isPastBoundary(todayTop: 22, wasPast: true, usesResistance: true))
+        XCTAssertTrue(JournalDayDetent.isPastBoundary(todayTop: 14, wasPast: false, usesResistance: false))
     }
 
     func testMealKindBoundariesUseCaptureTimeZone() throws {

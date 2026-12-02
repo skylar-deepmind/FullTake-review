@@ -9,3 +9,11 @@
 
 - iOS 18.6 模拟器通过 18 项，跳过 2 项真机用例。iOS 26.3.1 模拟器通过 3 项针对性用例，覆盖历史层级、首页长按与重启、删除及系统分享。[整轮回归](../../DerivedData/Verification/T-028/regression.xcresult) · [iOS 26 手势回归](../../DerivedData/Verification/T-028/sim26.xcresult) · [验证录屏](../../DerivedData/Verification/T-028/gestures.mp4)
 - iPhone 15 Pro Max（iOS 27.2.1）通过首页今天优先、历史横滑与下钻、长按爪贴及共桌猫咪、重新分组、删除和重启保留两项流程测试。签名 Release 1.0（构建 3）已安装并启动，升级前后 6 条本机记录的标识一致。[真机测试](../../DerivedData/Verification/T-028/iphone.xcresult) · [签名构建](../../DerivedData/Verification/T-028/signed-final.log) · [安装](../../DerivedData/Verification/T-028/install.log)
+
+## 日期交界与拍照返回首页修正
+
+- 触感改在昨天最后一餐和「今天」标题之间触发。往返跨越各触发一次中等力度的反馈，扩大缓速范围和最大位移差。进入历史的标题切换与日期触感独立处理。
+- 今天的照片保存后，按整段今天内容对齐首页。今天的餐照较少时，保留它们下方的留白；较早相片仍按原拍摄日期定位。
+- 模拟器复现旧版保存后「今天」标题下移约 185 点。修正后在 iPhone 15 Pro Max 用真实相机拍摄当天第一餐，核对「今天」保持原位、昨天留在首屏之外，以及手动往返两天。[复现](../../DerivedData/Verification/T-028/Boundary/before.xcresult) · [真机复测](../../DerivedData/Verification/T-028/Boundary/device-recheck.xcresult)
+- iOS 18.6 模拟器通过 19 项、跳过 2 项真机用例。新用例确认从拍照返回时没有跨界反馈，手动来回各跨界一次时各请求一次反馈。[模拟器回归](../../DerivedData/Verification/T-028/Boundary/regression.xcresult) · [触感条件记录](../../DerivedData/Verification/T-028/Boundary/feedback-simulator.log)
+- 签名 Release 1.0（构建 4）已原位安装并启动。升级前后 5 条原有记录标识一致。[构建](../../DerivedData/Verification/T-028/Boundary/signed-build.log) · [安装](../../DerivedData/Verification/T-028/Boundary/install.log)

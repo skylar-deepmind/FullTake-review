@@ -119,3 +119,7 @@
 延展晚餐原有月亮织纹，让桌布覆盖已补记分享图的整个 346 × 350 px 画幅。移除左下角猫头图案，将拍摄日期放到右上角的米白小签。首页弹窗和系统分享面板的缩略图复用同一成图组件。[首页分享弹窗](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=391-2974) · [系统分享面板](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=391-1721)
 
 目视核对待补记及分享弹窗截图。通过 Figma 图层回读确认四个紧凑态纵向中心统一为 19.5 px，旧黑色胶囊已移除，三档收起和首页弹窗打开系统分享的原型目标正确。此轮验证覆盖 Figma 设计稿。
+
+#### 桶盖中轴校正
+
+在 Figma 的普通和红色桶盖组件中对齐把手、盖沿和桶身的中轴，保留原有圆头描边。读回五处合盖和两处开盖实例，确认合盖时三者的中轴都在图标的 20 px 处，开盖仍绕桶口右侧同一铰点转动。目视核对两态的六倍放大图。[合盖画板](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=391-2760) · [开盖画板](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=391-2814)

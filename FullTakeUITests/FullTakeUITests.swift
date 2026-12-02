@@ -89,6 +89,15 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertFalse(orbit.exists)
         XCTAssertTrue(app.staticTexts["今天"].isHittable)
         XCTAssertFalse(app.staticTexts["昨天"].isHittable)
+        let timeline = app.scrollViews["meal-timeline"]
+        let todayTop = app.staticTexts["今天"].frame.minY
+        let start = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.67))
+        start.press(forDuration: 0.08, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 64)),
+                    withVelocity: .default, thenHoldForDuration: 0)
+        XCTAssertTrue(app.staticTexts["历史回顾"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["昨天"].isHittable)
+        XCTAssertLessThan(app.staticTexts["今天"].frame.minY - todayTop, 30)
+        screenshot("短划离开今天，历史标题已切换")
         app.swipeDown()
         XCTAssertTrue(app.staticTexts["昨天"].isHittable)
         if !orbit.exists { app.swipeDown() }
@@ -125,6 +134,7 @@ final class FullTakeUITests: XCTestCase {
         app.buttons["back-to-today"].tap()
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
         XCTAssertFalse(orbit.exists)
+        XCTAssertEqual(app.staticTexts["今天"].frame.minY, todayTop, accuracy: 2)
     }
 
     @MainActor

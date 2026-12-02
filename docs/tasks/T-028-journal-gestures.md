@@ -17,3 +17,10 @@
 - 模拟器复现旧版保存后「今天」标题下移约 185 点。修正后在 iPhone 15 Pro Max 用真实相机拍摄当天第一餐，核对「今天」保持原位、昨天留在首屏之外，以及手动往返两天。[复现](../../DerivedData/Verification/T-028/Boundary/before.xcresult) · [真机复测](../../DerivedData/Verification/T-028/Boundary/device-recheck.xcresult)
 - iOS 18.6 模拟器通过 19 项、跳过 2 项真机用例。新用例确认从拍照返回时没有跨界反馈，手动来回各跨界一次时各请求一次反馈。[模拟器回归](../../DerivedData/Verification/T-028/Boundary/regression.xcresult) · [触感条件记录](../../DerivedData/Verification/T-028/Boundary/feedback-simulator.log)
 - 签名 Release 1.0（构建 4）已原位安装并启动。升级前后 5 条原有记录标识一致。[构建](../../DerivedData/Verification/T-028/Boundary/signed-build.log) · [安装](../../DerivedData/Verification/T-028/Boundary/install.log)
+
+## 加强日期交界并同步饱腹感定稿
+
+- 列表刚离开「今天」就切换到「历史回顾」。加强昨天最后一餐与今天标题之间的阻力，限制短划松手后的惯性，继续拖动可顺畅进入历史。往返跨过交界时继续提供触感。
+- 饱腹感统一使用定稿的橘猫原图。[还饿](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=382-785) · [刚刚好](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=382-787) · [很撑](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=382-789)
+- iPhone 15 Pro Max（iOS 27.2.1）通过两项测试，覆盖短划后切换标题且「昨天」仍留在屏幕外、继续翻阅与返回，以及实拍后首屏保持在今天。签名 Release 1.0（构建 5）已原位安装并启动，升级前后的 5 条本机记录标识一致。[真机测试](../../DerivedData/Verification/T-028/Refinement/iphone-final.xcresult) · [签名构建](../../DerivedData/Verification/T-028/Refinement/signed-final.log) · [安装](../../DerivedData/Verification/T-028/Refinement/install.log)
+- iOS 18.6 模拟器整轮回归通过 19 项，2 项真机用例按预期跳过。[模拟器回归](../../DerivedData/Verification/T-028/Refinement/regression-final.xcresult)

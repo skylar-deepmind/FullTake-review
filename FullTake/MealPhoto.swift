@@ -92,16 +92,16 @@ struct MealPhotoArtwork: View {
             let size = geometry.size
             let unit = min(size.width, size.height)
             let photo = Image(uiImage: image).resizable()
-            if let vessel {
+            if let vessel, unit > 0, image.size.width > 0, image.size.height > 0 {
+                let serving = MealServingLayout(vessel: vessel, photo: image.size, canvas: size)
                 ZStack {
                     surface
-                    dish(vessel, unit: unit)
-                        .offset(y: unit * 0.09)
+                    dish(vessel, size: serving.dishSize, unit: unit)
+                        .offset(y: serving.dishCenterY)
                     photo
-                        .scaledToFit()
-                        .frame(width: min(size.width * 0.76, unit * 1.03), height: unit * 0.72)
-                        .shadow(color: .black.opacity(0.20), radius: unit * 0.024, y: unit * 0.017)
-                        .offset(y: -unit * 0.045)
+                        .frame(width: serving.photoSize.width, height: serving.photoSize.height)
+                        .shadow(color: .black.opacity(0.18), radius: unit * 0.015, y: unit * 0.010)
+                        .offset(y: serving.photoCenterY)
                 }
             } else if framed {
                 ZStack {
@@ -120,14 +120,14 @@ struct MealPhotoArtwork: View {
     }
 
     @ViewBuilder
-    private func dish(_ vessel: MealVessel, unit: CGFloat) -> some View {
+    private func dish(_ vessel: MealVessel, size: CGSize, unit: CGFloat) -> some View {
         switch vessel {
         case .plate:
             Ellipse()
                 .fill(Color(rgb: 0xFAF1E4))
                 .overlay { Ellipse().strokeBorder(Color(rgb: 0xB56545), lineWidth: unit * 0.025) }
                 .overlay { Ellipse().strokeBorder(Color(rgb: 0xD5A488), lineWidth: max(1, unit * 0.006)).padding(unit * 0.065) }
-                .frame(width: unit * 0.98, height: unit * 0.57)
+                .frame(width: size.width, height: size.height)
                 .shadow(color: .black.opacity(0.13), radius: unit * 0.03, y: unit * 0.024)
         case .bowl:
             ZStack(alignment: .top) {
@@ -139,9 +139,9 @@ struct MealPhotoArtwork: View {
                 Ellipse()
                     .fill(Color(rgb: 0xE8F0E9))
                     .overlay { Ellipse().strokeBorder(Color(rgb: 0x6A8B83), lineWidth: unit * 0.024) }
-                    .frame(height: unit * 0.38)
+                    .frame(height: size.width * MealServingLayout.bowlOpeningRatio)
             }
-            .frame(width: unit * 0.78, height: unit * 0.61)
+            .frame(width: size.width, height: size.height)
             .shadow(color: .black.opacity(0.14), radius: unit * 0.025, y: unit * 0.026)
         case .board:
             RoundedRectangle(cornerRadius: unit * 0.12)
@@ -151,16 +151,67 @@ struct MealPhotoArtwork: View {
                     RoundedRectangle(cornerRadius: unit * 0.12)
                         .strokeBorder(Color(rgb: 0xAD754E), lineWidth: unit * 0.014)
                 }
-                .frame(width: unit * 1.17, height: unit * 0.53)
+                .frame(width: size.width, height: size.height)
                 .shadow(color: .black.opacity(0.15), radius: unit * 0.032, y: unit * 0.027)
         case .coaster:
             Ellipse()
                 .fill(Color(rgb: 0xCB976F))
                 .overlay { Ellipse().strokeBorder(Color(rgb: 0x966049), lineWidth: unit * 0.016) }
                 .overlay { Ellipse().strokeBorder(Color(rgb: 0xE5B791), lineWidth: max(1, unit * 0.006)).padding(unit * 0.05) }
-                .frame(width: unit * 0.53, height: unit * 0.22)
-                .offset(y: unit * 0.20)
+                .frame(width: size.width, height: size.height)
                 .shadow(color: .black.opacity(0.15), radius: unit * 0.025, y: unit * 0.017)
         }
+    }
+}
+
+private struct MealServingLayout {
+    static let bowlOpeningRatio: CGFloat = 0.38 / 0.78
+
+    let dishSize: CGSize
+    let dishCenterY: CGFloat
+    let photoSize: CGSize
+    let photoCenterY: CGFloat
+
+    init(vessel: MealVessel, photo: CGSize, canvas: CGSize) {
+        let unit = min(canvas.width, canvas.height)
+        switch vessel {
+        case .plate:
+            let plate = CGSize(width: unit * 0.98, height: unit * 0.57)
+            let rimInset = unit * 0.075
+            let projectedHeight = photo.height * plate.height / plate.width
+            // Place the corners of the projected photo inside the inner oval.
+            let scale = 1 / hypot(photo.width / (plate.width - 2 * rimInset),
+                                  projectedHeight / (plate.height - 2 * rimInset))
+            dishSize = plate
+            dishCenterY = unit * 0.09
+            photoSize = CGSize(width: photo.width * scale, height: projectedHeight * scale)
+            photoCenterY = dishCenterY
+        case .bowl:
+            let bowl = CGSize(width: unit * 0.78, height: unit * 0.61)
+            let openingHeight = bowl.width * Self.bowlOpeningRatio
+            dishSize = bowl
+            dishCenterY = unit * 0.09
+            photoSize = Self.fit(photo, width: bowl.width * 0.86, height: bowl.height * 0.82)
+            photoCenterY = dishCenterY + (openingHeight - bowl.height) / 2 + unit * 0.035
+        case .board:
+            let board = CGSize(width: min(unit * 1.17, canvas.width * 0.94), height: unit * 0.53)
+            // Project a board whose unforeshortened top has a 3:2 aspect ratio.
+            let projectedPhoto = CGSize(width: photo.width, height: photo.height * board.height / board.width * 1.5)
+            dishSize = board
+            dishCenterY = unit * 0.09
+            photoSize = Self.fit(projectedPhoto, width: board.width - unit * 0.14, height: board.height - unit * 0.14)
+            photoCenterY = dishCenterY
+        case .coaster:
+            let coaster = CGSize(width: unit * 0.53, height: unit * 0.22)
+            dishSize = coaster
+            dishCenterY = unit * 0.29
+            photoSize = Self.fit(photo, width: coaster.width * 0.92, height: unit * 0.66)
+            photoCenterY = dishCenterY - photoSize.height / 2
+        }
+    }
+
+    private static func fit(_ photo: CGSize, width: CGFloat, height: CGFloat) -> CGSize {
+        let scale = min(width / photo.width, height / photo.height)
+        return CGSize(width: photo.width * scale, height: photo.height * scale)
     }
 }

@@ -91,3 +91,10 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 - 2026-12-01 相机改为按比例显示完整取景画面，提示和快门在画面下方。确认页上方按同一构图显示完整原图，下方显示装盘结果或带框原图。[AVFoundation 取景缩放](https://developer.apple.com/documentation/avfoundation/avlayervideogravity/resizeaspect)
 - iPhone 15 Pro Max（iOS 27.2.1）同一次拍摄的取景和确认原图均为竖向 3:4。统一到 600 × 800 像素后匹配了 248 个特征点，90% 的偏移小于 1 像素。真机重拍、确认两餐及实时活动补记通过。[截图位置与构图测量](../../DerivedData/Verification/T-022/Framing/frame-match.json) · [真机报告](../../DerivedData/Verification/T-022/Framing/device.xcresult)
 - iOS 18.6 模拟器 12 项通过，1 项真机专用测试跳过。iPhone SE（第 3 代）深色模式下核对了装盘和原图预览，两个结果均通过重拍和保存。通用 iPhone 无签名 Release 构建通过。[模拟器报告](../../DerivedData/Verification/T-022/Framing/ios18.xcresult) · [紧凑屏幕报告](../../DerivedData/Verification/T-022/Framing/ios18-compact.xcresult) · [Release 构建日志](../../DerivedData/Verification/T-022/Framing/release.log)
+
+## 装盘角度与盘沿对齐
+
+2026-12-02 修复食物前景看起来悬出餐盘的问题。圆盘用盘面椭圆的宽高比投影食物前景，并把完整前景缩放到内沿。木托板按板面角度和内边距放置。深碗和杯垫保留前景比例，分别按碗口和杯垫定位。拍照与相册预览、日记、详情和已补记分享图都使用这套装盘方式，已经保存的餐照打开时也按此绘制。
+
+- 用横、方、竖三个宽高比渲染圆盘，检查食物的位置、投影比例和盘沿留白。另目视核对三张真实圆盘餐照及木托板、深碗、杯垫的修正前后效果。带框原图的前后渲染文件逐字节一致。[圆盘前后对照](../../DerivedData/Verification/T-022/PlatePerspective/PlateComparison.png) · [其他餐具前后对照](../../DerivedData/Verification/T-022/PlatePerspective/VesselComparison.png)
+- iOS 18.6 和 26.3.1 模拟器各通过 15 项测试，跳过 1 项真机专用测试。已核对装盘和带框原图确认页，重拍、确认保存、重启回看与系统分享通过。通用 iPhone 无签名 Release 构建通过，配对的 iPhone 暂不可用。[拍后装盘截图](../../DerivedData/Verification/T-022/PlatePerspective/Capture/plated.png) · [iOS 18.6 报告](../../DerivedData/Verification/T-022/PlatePerspective/ios18.xcresult) · [iOS 26.3.1 报告](../../DerivedData/Verification/T-022/PlatePerspective/ios26.xcresult) · [Release 构建日志](../../DerivedData/Verification/T-022/PlatePerspective/release.log)

@@ -1,4 +1,5 @@
 import ImageIO
+import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 import Vision
@@ -7,6 +8,40 @@ import XCTest
 
 final class MealTests: XCTestCase {
     private let timeZone = TimeZone(identifier: "Asia/Shanghai")!
+
+    @MainActor
+    func testPlatedFoodFollowsThePlateAngleAndStaysInsideItsRim() throws {
+        let canvas = CGRect(x: 0, y: 0, width: 270, height: 200)
+        let plateCenter = CGPoint(x: 135, y: 118)
+        let photos = [CGSize(width: 140, height: 60), CGSize(width: 100, height: 100), CGSize(width: 60, height: 140)]
+
+        for size in photos {
+            let photo = UIGraphicsImageRenderer(size: size).image { context in
+                UIColor.blue.setFill()
+                context.fill(CGRect(origin: .zero, size: size))
+            }
+            let renderer = ImageRenderer(content: MealPhotoArtwork(image: photo, vessel: .plate, framed: true)
+                .frame(width: canvas.width, height: canvas.height))
+            let image = try XCTUnwrap(renderer.cgImage)
+            let bytes = pixels(image, in: canvas)
+            var food = CGRect.null
+            for y in 0..<image.height {
+                for x in 0..<image.width {
+                    let index = (y * image.width + x) * 4
+                    if bytes[index + 2] > 200 && bytes[index] < 30 {
+                        food = food.union(CGRect(x: x, y: y, width: 1, height: 1))
+                    }
+                }
+            }
+
+            XCTAssertFalse(food.isEmpty, "\(size)")
+            XCTAssertEqual(food.midX, plateCenter.x, accuracy: 1, "\(size)")
+            XCTAssertEqual(food.midY, plateCenter.y, accuracy: 1, "\(size)")
+            XCTAssertEqual(food.height / food.width, size.height / size.width * 57 / 98, accuracy: 0.04, "\(size)")
+            let cornerDistance = hypot((food.maxX - plateCenter.x) / 83, (food.maxY - plateCenter.y) / 42)
+            XCTAssertLessThanOrEqual(cornerDistance, 1.02, "\(size)")
+        }
+    }
 
     @MainActor
     func testTimelineGapsAcrossStatesSidesAndJoins() {

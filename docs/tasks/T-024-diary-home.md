@@ -123,3 +123,9 @@
 #### 桶盖中轴校正
 
 在 Figma 的普通和红色桶盖组件中对齐把手、盖沿和桶身的中轴，保留原有圆头描边。读回五处合盖和两处开盖实例，确认合盖时三者的中轴都在图标的 20 px 处，开盖仍绕桶口右侧同一铰点转动。目视核对两态的六倍放大图。[合盖画板](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=391-2760) · [开盖画板](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=391-2814)
+
+#### 定稿可点击原型
+
+将共桌首页设为第一个 Figma 流程起点，另有首次记录、已补记桌布和灵动岛入口。首页和已补记示例的晚餐桌布均先露出分享或垃圾桶，继续拖动才进入下一状态。用鼠标时可以点桌布左半边或右半边，再点露出的图标确认，或点回桌布取消。分享弹窗及系统分享示意面板可点关闭或遮罩返回。[共桌首页](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs/FullTake?page-id=381%3A791&node-id=382-843&starting-point-node-id=382%3A843&scaling=scale-down&content-scaling=fixed) · [已补记桌布](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs/FullTake?page-id=381%3A791&node-id=391-2198&starting-point-node-id=391%3A2198&scaling=scale-down&content-scaling=fixed) · [灵动岛](https://www.figma.com/proto/z371eGnHTKk5a1lNtXUtXs/FullTake?page-id=381%3A791&node-id=382-1719&starting-point-node-id=382%3A1719&scaling=scale-down&content-scaling=fixed)
+
+回读并核对 45 条原型连线。通过浏览器实点拍照和相册示例保存、点爪补记及刚刚好三餐共桌、待补记原照和已补记合成图分享、两段右拖分享、两段左拖删除及撤销露出的操作，还验证了长按灵动岛、点侧猫切换、保存收起、点 FullTake 图标回到日记。相机、相册和系统分享均在 Figma 中使用示例。

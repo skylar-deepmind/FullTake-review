@@ -2,59 +2,66 @@ import XCTest
 
 final class FullTakeUITests: XCTestCase {
     @MainActor
-    func testHistoryFollowUpReadOnlyDetailDeleteAndRelaunch() throws {
+    func testHomeLongPressEditsOneMealAndSurvivesRelaunch() {
         continueAfterFailure = false
         let app = launch(seed: true)
         let breakfast = row(app, "breakfast")
         let lunch = row(app, "lunch")
         let dinner = row(app, "dinner")
+        let save = app.buttons["save-selected-fullness"]
+        let paw = paw(app, kind: "早餐")
 
         XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
         XCTAssertTrue(breakfast.label.contains("待补记"))
-        XCTAssertTrue(lunch.label.contains("刚刚好"))
         XCTAssertLessThan(breakfast.frame.minY, lunch.frame.minY)
         XCTAssertLessThan(lunch.frame.minY, dinner.frame.minY)
-        screenshot("01-历史")
+        breakfast.tap()
+        paw.tap()
+        XCTAssertFalse(save.exists)
+        XCTAssertFalse(app.navigationBars.firstMatch.exists)
 
-        paw(app, kind: "早餐").tap()
-        let save = app.buttons["save-selected-fullness"]
+        paw.press(forDuration: 0.55)
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         XCTAssertEqual(save.label, "还饿")
-        XCTAssertFalse(app.buttons["open-meal-detail"].exists)
-        XCTAssertFalse(app.buttons["用餐详情"].exists)
-        screenshot("02-待补记")
-
+        screenshot("长按爪贴补记")
         app.buttons["fullness-previous"].tap()
         XCTAssertEqual(save.label, "很撑")
         app.buttons["fullness-next"].tap()
         XCTAssertEqual(save.label, "还饿")
         save.swipeLeft()
         XCTAssertEqual(save.label, "刚刚好")
-        XCTAssertTrue(app.navigationBars["饭后补记"].exists)
         save.tap()
-        XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
+        XCTAssertTrue(save.waitForNonExistence(timeout: 5))
         XCTAssertTrue(breakfast.label.contains("刚刚好"))
 
-        breakfast.tap()
-        let detail = app.navigationBars["11月28日"]
-        XCTAssertTrue(detail.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "早餐")).firstMatch.exists)
-        assertReadOnlyDetail(app)
-        screenshot("03-只读用餐详情")
-        detail.buttons.firstMatch.tap()
+        let sharedCat = app.buttons["修改饱腹感，共桌，刚刚好"]
+        XCTAssertTrue(sharedCat.waitForExistence(timeout: 5))
+        sharedCat.press(forDuration: 0.55)
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertEqual(save.label, "刚刚好")
+        let picker = app.buttons["fullness-edit-meal"]
+        XCTAssertTrue(picker.label.contains("午餐"))
+        picker.tap()
+        app.buttons["早餐 · 07:35"].tap()
+        save.swipeLeft()
+        XCTAssertEqual(save.label, "很撑")
+        screenshot("共桌任选一餐修改")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(breakfast.label.contains("很撑"))
+        XCTAssertTrue(lunch.label.contains("刚刚好"))
 
         horizontalDrag(lunch, from: 0.73, to: 0.54)
         XCTAssertTrue(app.buttons["delete-meal"].waitForExistence(timeout: 5))
+        screenshot("垃圾桶半开")
         horizontalDrag(lunch, from: 0.80, to: 0.48)
-        XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
-        XCTAssertFalse(lunch.exists)
+        XCTAssertTrue(lunch.waitForNonExistence(timeout: 5))
         app.terminate()
         app.launch()
 
         XCTAssertFalse(row(app, "lunch").exists)
         XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
-        XCTAssertTrue(breakfast.label.contains("早餐"))
-        XCTAssertTrue(breakfast.label.contains("刚刚好"))
+        XCTAssertTrue(breakfast.label.contains("很撑"))
     }
 
     @MainActor
@@ -80,7 +87,11 @@ final class FullTakeUITests: XCTestCase {
         let orbit = app.buttons["journal-orbit"]
         XCTAssertTrue(row(app, "dinner").waitForExistence(timeout: 5))
         XCTAssertFalse(orbit.exists)
+        XCTAssertTrue(app.staticTexts["今天"].isHittable)
+        XCTAssertFalse(app.staticTexts["昨天"].isHittable)
         app.swipeDown()
+        XCTAssertTrue(app.staticTexts["昨天"].isHittable)
+        if !orbit.exists { app.swipeDown() }
         XCTAssertTrue(orbit.waitForExistence(timeout: 5))
         XCTAssertEqual(orbit.value as? String, "日视图")
         screenshot("历史日视图")
@@ -109,6 +120,7 @@ final class FullTakeUITests: XCTestCase {
         meal.tap()
         XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["share-meal"].exists)
+        assertReadOnlyDetail(app)
         app.navigationBars.firstMatch.buttons.firstMatch.tap()
         app.buttons["back-to-today"].tap()
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
@@ -121,6 +133,7 @@ final class FullTakeUITests: XCTestCase {
         let app = launch(seed: true, archive: true)
         let orbit = app.buttons["journal-orbit"]
         app.swipeDown()
+        if !orbit.exists { app.swipeDown() }
         XCTAssertTrue(orbit.waitForExistence(timeout: 5))
         let timeline = app.scrollViews["meal-timeline"]
         timeline.pinch(withScale: 0.55, velocity: -1)
@@ -179,7 +192,7 @@ final class FullTakeUITests: XCTestCase {
             let shutter = app.buttons["拍摄"]
             let retake = app.buttons["重拍"]
             let confirm = app.buttons["确认保存"]
-            let pending = app.buttons.matching(NSPredicate(
+            let pending = app.descendants(matching: .any).matching(NSPredicate(
                 format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "待补记"
             ))
 
@@ -218,8 +231,7 @@ final class FullTakeUITests: XCTestCase {
             XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))
             XCTAssertEqual(pending.count, 1)
             pending.firstMatch.tap()
-            XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 5))
-            XCTAssertEqual(app.buttons["看原图"].exists, fixture == "plated")
+            XCTAssertFalse(app.navigationBars.firstMatch.exists)
             app.terminate()
         }
     }
@@ -288,7 +300,7 @@ final class FullTakeUITests: XCTestCase {
         continueAfterFailure = false
         let app = launch(seed: false)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let pending = app.buttons.matching(NSPredicate(
+        let pending = app.descendants(matching: .any).matching(NSPredicate(
             format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "待补记"
         )).firstMatch
         let shutter = app.buttons["拍摄"]
@@ -372,7 +384,7 @@ final class FullTakeUITests: XCTestCase {
         screenshot("真机-灵动岛已收起")
 
         app.activate()
-        let completed = app.buttons.matching(NSPredicate(
+        let completed = app.descendants(matching: .any).matching(NSPredicate(
             format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "刚刚好"
         )).firstMatch
         XCTAssertTrue(completed.waitForExistence(timeout: 8))
@@ -387,7 +399,7 @@ final class FullTakeUITests: XCTestCase {
         let selection = app.buttons["save-selected-fullness"]
         XCTAssertTrue(selection.waitForExistence(timeout: 8))
         app.navigationBars["饭后补记"].buttons.firstMatch.tap()
-        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "paw-")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "paw-")).firstMatch.press(forDuration: 0.55)
         XCTAssertTrue(selection.waitForExistence(timeout: 8))
         XCTAssertEqual(selection.label, "还饿")
         for label in ["刚刚好", "很撑", "还饿"] {
@@ -405,7 +417,7 @@ final class FullTakeUITests: XCTestCase {
         selection.tap()
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 8))
         XCTAssertFalse(pending.exists)
-        let veryFull = app.buttons.matching(NSPredicate(
+        let veryFull = app.descendants(matching: .any).matching(NSPredicate(
             format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "很撑"
         )).firstMatch
         XCTAssertTrue(veryFull.waitForExistence(timeout: 8))

@@ -86,6 +86,24 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(journal.months.flatMap(\.meals).map(\.id), meals.map(\.id))
     }
 
+    func testJournalGestureProgressAndHistoryDetent() {
+        let steps: [CGFloat] = [0, 30, 76, 105, 132]
+        let progress = steps.map { JournalSwipeProgress(distance: -$0) }
+        XCTAssertEqual(progress.map(\.isArmed), [false, false, false, false, true])
+        XCTAssertEqual(progress.first?.lid, 0)
+        XCTAssertEqual(progress.last?.lid, 1)
+        XCTAssertTrue(zip(progress, progress.dropFirst()).allSatisfy { $0.tint < $1.tint && $0.lid < $1.lid })
+        XCTAssertEqual(progress[2].tint, JournalSwipeProgress(distance: 76).tint)
+        XCTAssertFalse(JournalHistoryDetent.isInHistory(offset: 40, wasInHistory: false))
+        XCTAssertTrue(JournalHistoryDetent.isInHistory(offset: 40, wasInHistory: true))
+        XCTAssertTrue(JournalHistoryDetent.isInHistory(offset: 56, wasInHistory: false))
+        XCTAssertFalse(JournalHistoryDetent.isInHistory(offset: 18, wasInHistory: true))
+        XCTAssertEqual(JournalHistoryDetent.displacement(at: 0), 0)
+        XCTAssertGreaterThan(JournalHistoryDetent.displacement(at: 35), 0)
+        XCTAssertLessThan(JournalHistoryDetent.displacement(at: 49), 0)
+        XCTAssertEqual(JournalHistoryDetent.displacement(at: 90), 0)
+    }
+
     func testMealKindBoundariesUseCaptureTimeZone() throws {
         let cases: [(String, MealKind)] = [
             ("2026-11-27T20:59:00Z", .dinner),
@@ -123,6 +141,8 @@ final class MealTests: XCTestCase {
 
         try reopened.recordFullness(.justRight, for: oldest.id)
         try reopened.recordFullness(.tooFull, for: oldest.id)
+        XCTAssertEqual(reopened.meals.first?.fullness, .justRight)
+        try reopened.updateFullness(.tooFull, for: oldest.id)
         try reopened.delete(latest.id)
 
         let final = MealStore(root: root)
@@ -131,7 +151,7 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(updated.id, oldest.id)
         XCTAssertEqual(updated.capturedAt, oldest.capturedAt)
         XCTAssertEqual(updated.captureTimeZone, timeZone)
-        XCTAssertEqual(updated.fullness, .justRight)
+        XCTAssertEqual(updated.fullness, .tooFull)
         XCTAssertEqual(updated.kind, .breakfast)
         XCTAssertFalse(FileManager.default.fileExists(atPath: final.photoURL(for: latest).path))
         XCTAssertEqual(try Data(contentsOf: final.photoURL(for: updated)), photo)

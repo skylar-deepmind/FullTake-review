@@ -82,12 +82,20 @@ final class MealStore {
     }
 
     func recordFullness(_ fullness: Fullness, for id: Meal.ID) throws {
+        try persistFullness(fullness, for: id, onlyIfPending: true)
+    }
+
+    func updateFullness(_ fullness: Fullness, for id: Meal.ID) throws {
+        try persistFullness(fullness, for: id, onlyIfPending: false)
+    }
+
+    private func persistFullness(_ fullness: Fullness, for id: Meal.ID, onlyIfPending: Bool) throws {
         try requireLoaded()
         guard let index = meals.firstIndex(where: { $0.id == id }) else {
             throw CocoaError(.fileNoSuchFile)
         }
         var meal = meals[index]
-        guard meal.fullness == nil else { return }
+        guard meal.fullness != fullness, !onlyIfPending || meal.fullness == nil else { return }
         meal.fullness = fullness
         try write(meal, in: directory(for: meal))
         meals[index] = meal

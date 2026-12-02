@@ -3,6 +3,10 @@ import SwiftUI
 enum JournalArchiveMode: Int, CaseIterable {
     case day, month, year
 
+    func advanced(by step: Int) -> Self {
+        Self.allCases[(rawValue + step + Self.allCases.count) % Self.allCases.count]
+    }
+
     var title: String {
         switch self {
         case .day: "日视图"
@@ -14,26 +18,33 @@ enum JournalArchiveMode: Int, CaseIterable {
 
 struct JournalOrbit: View {
     let mode: JournalArchiveMode
+    let destination: JournalArchiveMode
+    let progress: CGFloat
     let onAdvance: () -> Void
 
     var body: some View {
         Button(action: onAdvance) {
             ZStack(alignment: .topLeading) {
-                switch mode {
-                case .day:
-                    artwork("EarthTrack", width: 167, height: 56).position(x: 83.5, y: 28)
-                    earth(size: 34).position(x: 114, y: 27)
-                case .month:
-                    artwork("MoonTrack", width: 93, height: 32)
-                        .rotationEffect(.degrees(-14)).position(x: 91, y: 28)
-                    earth(size: 19).position(x: 85, y: 30)
-                    artwork("OrbitMoon", width: 25, height: 25).position(x: 132, y: 23)
-                case .year:
-                    artwork("SunTrack", width: 124, height: 33)
-                        .rotationEffect(.degrees(-8)).position(x: 82, y: 28)
-                    artwork("OrbitSun", width: 42, height: 42).position(x: 77, y: 27)
-                    earth(size: 12.5).position(x: 140, y: 22)
-                }
+                artwork("EarthTrack", width: 167, height: 56)
+                    .position(x: 83.5, y: 28)
+                    .opacity(weight(.day))
+                artwork("MoonTrack", width: 93, height: 32)
+                    .rotationEffect(.degrees(-14)).position(x: 91, y: 28)
+                    .opacity(weight(.month))
+                artwork("SunTrack", width: 124, height: 33)
+                    .rotationEffect(.degrees(-8)).position(x: 82, y: 28)
+                    .opacity(weight(.year))
+
+                let moon = planet(from: Self.moon, at: mode)
+                artwork("OrbitMoon", width: moon.size, height: moon.size)
+                    .position(x: moon.x, y: moon.y).opacity(weight(.month))
+
+                let sun = planet(from: Self.sun, at: mode)
+                artwork("OrbitSun", width: sun.size, height: sun.size)
+                    .position(x: sun.x, y: sun.y).opacity(weight(.year))
+
+                let globe = planet(from: Self.globe, at: mode)
+                earth(size: globe.size).position(x: globe.x, y: globe.y)
             }
             .frame(width: 167, height: 56)
             .contentShape(Rectangle())
@@ -42,6 +53,34 @@ struct JournalOrbit: View {
         .accessibilityLabel("切换历史视图")
         .accessibilityValue(mode.title)
         .accessibilityIdentifier("journal-orbit")
+    }
+
+    private struct Planet {
+        let x: CGFloat
+        let y: CGFloat
+        let size: CGFloat
+    }
+
+    private static let globe = [
+        Planet(x: 114, y: 27, size: 34), Planet(x: 85, y: 30, size: 19), Planet(x: 140, y: 22, size: 12.5)
+    ]
+    private static let moon = [
+        Planet(x: 117, y: 28, size: 12), Planet(x: 132, y: 23, size: 25), Planet(x: 144, y: 20, size: 9)
+    ]
+    private static let sun = [
+        Planet(x: 99, y: 30, size: 18), Planet(x: 59, y: 34, size: 20), Planet(x: 77, y: 27, size: 42)
+    ]
+
+    private func planet(from poses: [Planet], at mode: JournalArchiveMode) -> Planet {
+        let current = poses[mode.rawValue]
+        let next = poses[destination.rawValue]
+        return Planet(x: blend(current.x, next.x), y: blend(current.y, next.y), size: blend(current.size, next.size))
+    }
+
+    private func blend(_ current: CGFloat, _ next: CGFloat) -> CGFloat { current + (next - current) * progress }
+
+    private func weight(_ target: JournalArchiveMode) -> Double {
+        Double(blend(mode == target ? 1 : 0, destination == target ? 1 : 0))
     }
 
     private func artwork(_ name: String, width: CGFloat, height: CGFloat) -> some View {
@@ -60,20 +99,13 @@ struct JournalOrbit: View {
 }
 
 struct JournalHorizontalSwipe: ViewModifier {
-    let action: (Int) -> Void
-
-    @State private var hasSwitched = false
+    let onChange: (CGFloat) -> Void
+    let onEnd: (CGFloat, Bool) -> Void
 
     func body(content: Content) -> some View {
         content.overlay {
-            JournalPanRegion { offset in
-                guard !hasSwitched, abs(offset) >= 24 else { return }
-                hasSwitched = true
-                action(offset > 0 ? 1 : -1)
-            } onEnd: { _, _ in
-                hasSwitched = false
-            }
-            .allowsHitTesting(false)
+            JournalPanRegion(onChange: onChange, onEnd: onEnd)
+                .allowsHitTesting(false)
         }
     }
 }

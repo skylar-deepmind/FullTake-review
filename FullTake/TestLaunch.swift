@@ -63,14 +63,14 @@ enum TestLaunch {
     }
 
     private static func seedArchive(_ store: MealStore) {
-        let timestamps = ["2026-10-03T05:00:00Z", "2026-11-14T09:00:00Z", "2026-11-24T04:00:00Z"]
+        let timestamps = ["2026-10-03T05:00:00Z", "2026-11-14T09:00:00Z", "2026-11-24T04:00:00Z", "2026-11-27T04:00:00Z"]
         let timeZone = TimeZone(secondsFromGMT: 28_800) ?? .current
         let formatter = ISO8601DateFormatter()
         for (index, timestamp) in timestamps.enumerated() {
             guard let date = formatter.date(from: timestamp),
-                  let jpeg = fixtureImage(index: index).jpegData(compressionQuality: 0.94),
+                  let jpeg = fixtureImage(index: index % Fullness.allCases.count).jpegData(compressionQuality: 0.94),
                   let meal = try? store.add(CapturedPhoto(jpeg: jpeg, date: date, timeZone: timeZone)) else { continue }
-            try? store.recordFullness(Fullness.allCases[index], for: meal.id)
+            try? store.recordFullness(Fullness.atCarouselPosition(index), for: meal.id)
         }
     }
 

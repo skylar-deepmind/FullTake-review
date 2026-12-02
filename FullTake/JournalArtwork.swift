@@ -144,21 +144,41 @@ struct JournalThumbnail: View {
     }
 }
 
+struct JournalSwipeProgress {
+    static let revealDistance: CGFloat = 76
+    static let confirmDistance: CGFloat = 132
+
+    let distance: CGFloat
+
+    var isArmed: Bool { abs(distance) >= Self.confirmDistance }
+    var tint: CGFloat { eased(from: 0, to: Self.confirmDistance) }
+    var lid: CGFloat { eased(from: 18, to: Self.confirmDistance) }
+
+    private func eased(from start: CGFloat, to end: CGFloat) -> CGFloat {
+        let t = min(1, max(0, (abs(distance) - start) / (end - start)))
+        return t * t * (3 - 2 * t)
+    }
+}
+
 struct JournalTrash: View {
-    let open: Bool
+    let progress: CGFloat
 
     var body: some View {
         ZStack {
-            Image(decorative: open ? "JournalTrashBodyActive" : "JournalTrashBody")
-                .resizable()
-                .frame(width: 40, height: 40)
-            Image(decorative: open ? "JournalTrashCoverActive" : "JournalTrashCover")
-                .resizable()
-                .frame(width: 44, height: 44)
-                .rotationEffect(.degrees(open ? 25 : 0), anchor: UnitPoint(x: 0.72, y: 0.40))
+            artwork("JournalTrashBody", active: "JournalTrashBodyActive", size: 40)
+            artwork("JournalTrashCover", active: "JournalTrashCoverActive", size: 44)
+                .rotationEffect(.degrees(30 * progress), anchor: UnitPoint(x: 0.72, y: 0.40))
         }
         .frame(width: 44, height: 44)
         .accessibilityHidden(true)
+    }
+
+    private func artwork(_ normal: String, active: String, size: CGFloat) -> some View {
+        ZStack {
+            Image(decorative: normal).resizable().opacity(1 - progress)
+            Image(decorative: active).resizable().opacity(progress)
+        }
+        .frame(width: size, height: size)
     }
 }
 

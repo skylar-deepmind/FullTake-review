@@ -41,7 +41,7 @@ enum ExpandedIslandCats {
 
 // The ordinal identifies each copy of a cat, including the copies beyond either
 // edge. Only the appearance wraps. Every surviving view moves by one slot.
-struct FullnessTrack: View {
+struct FullnessTrack: View, Animatable {
     enum Style {
         case screen
         case liveActivity
@@ -50,21 +50,34 @@ struct FullnessTrack: View {
 
     static let animation = Animation.easeOut(duration: 0.28)
 
-    let position: Int
+    private var position: CGFloat
     let style: Style
-    var drag: CGFloat = 0
-    var showsNeighbors = true
+    var drag: CGFloat
+    var showsNeighbors: Bool
+
+    init(position: Int, style: Style, drag: CGFloat = 0, showsNeighbors: Bool = true) {
+        self.position = CGFloat(position)
+        self.style = style
+        self.drag = drag
+        self.showsNeighbors = showsNeighbors
+    }
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(position, drag) }
+        set { (position, drag) = (newValue.first, newValue.second) }
+    }
 
     var body: some View {
         GeometryReader { bounds in
             let width = bounds.size.width
             let pitch = pitch(in: width)
-            let displacement = min(pitch, max(-pitch, drag))
+            let center = position - min(pitch, max(-pitch, drag)) / pitch
+            let ordinalCenter = Int(center.rounded())
             let centerX = style == .expandedIsland ? ExpandedIslandCats.centerX(in: width) : width / 2
 
             ZStack {
-                ForEach((position - 2)...(position + 2), id: \.self) { ordinal in
-                    let relative = CGFloat(ordinal - position) + displacement / pitch
+                ForEach((ordinalCenter - 2)...(ordinalCenter + 2), id: \.self) { ordinal in
+                    let relative = CGFloat(ordinal) - center
                     let focus = max(0, 1 - abs(relative))
                     let fullness = Fullness.atCarouselPosition(ordinal)
                     let size = artworkSize(for: fullness, focus: focus)

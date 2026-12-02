@@ -16,7 +16,10 @@ struct HistoryView: View {
     @State private var focusedDate: Date?
     @State private var datedFrames: [Date: CGRect] = [:]
     @State private var forwardDirection: Int?
+    @State private var orbitDrag: CGFloat = 0
+    @State private var historyBoundary: CGFloat = 0
     @State private var revealedMeal: Meal.ID?
+    @State private var fullnessEditor: HomeFullnessEditor.Selection?
     @State private var sharePreview: ShareImage?
     @State private var systemShare: ShareImage?
     @State private var archiveDeletion: Meal?
@@ -44,6 +47,10 @@ struct HistoryView: View {
     private var archivesVisible: Bool { mode != .day || archiveDate != nil || showsEarlier }
     private var canvas: Color { archivesVisible ? Palette.archiveCanvas : Palette.journalCanvas }
     private var animation: Animation? { reduceMotion ? nil : .easeInOut(duration: 0.22) }
+    private var orbitSettle: Animation? { reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.88) }
+    private var archiveSwipe: JournalHorizontalSwipe {
+        JournalHorizontalSwipe(onChange: moveOrbit, onEnd: finishOrbit)
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -99,6 +106,9 @@ struct HistoryView: View {
             .sheet(item: $systemShare) { item in
                 SystemShareSheet(item: item)
             }
+            .sheet(item: $fullnessEditor) { selection in
+                HomeFullnessEditor(selection: selection, onSave: updateFullness)
+            }
             .confirmationDialog("删除这餐？", isPresented: Binding(
                 get: { archiveDeletion != nil }, set: { if !$0 { archiveDeletion = nil } }
             ), titleVisibility: .visible, presenting: archiveDeletion) { meal in
@@ -110,7 +120,10 @@ struct HistoryView: View {
                 Text(issue ?? "")
             }
             .onChange(of: archivesVisible) { _, visible in
-                if !visible { forwardDirection = nil }
+                if !visible {
+                    forwardDirection = nil
+                    orbitDrag = 0
+                }
                 revealedMeal = nil
             }
         }
@@ -126,8 +139,9 @@ struct HistoryView: View {
                         .frame(height: 44, alignment: .center)
                     if mode != .day { JournalLegend() }
                 }
-                JournalOrbit(mode: mode) { switchMode(by: 1) }
-                    .modifier(JournalHorizontalSwipe(action: swipeArchives))
+                JournalOrbit(mode: mode, destination: mode.advanced(by: orbitStep(for: orbitDrag)),
+                             progress: reduceMotion ? 0 : min(1, abs(orbitDrag) / 100)) { switchMode(by: 1) }
+                    .modifier(archiveSwipe)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
                 Image(decorative: "JournalBrand")
@@ -177,7 +191,7 @@ struct HistoryView: View {
                             .id(weekMonth)
                             Spacer(minLength: 1)
                                 .frame(maxWidth: .infinity)
-                                .modifier(JournalHorizontalSwipe(action: swipeArchives))
+                                .modifier(archiveSwipe)
                         }
                     }
                     .frame(minHeight: geometry.size.height, alignment: .top)
@@ -212,9 +226,12 @@ struct HistoryView: View {
                 }
                 .onPreferenceChange(JournalRecentOffset.self) { offset in
                     guard mode == .day, archiveDate == nil, let offset else { return }
-                    showsEarlier = offset > 38
+                    historyBoundary = offset.inContent
+                    let next = JournalHistoryDetent.isInHistory(offset: offset.inViewport, wasInHistory: showsEarlier)
+                    if next != showsEarlier { withAnimation(animation) { showsEarlier = next } }
                 }
                 .onPreferenceChange(JournalArchiveFrames.self) { datedFrames = $0 }
+                .sensoryFeedback(.selection, trigger: showsEarlier) { _, entered in entered }
             }
             .accessibilityIdentifier("meal-timeline")
         }
@@ -233,29 +250,38 @@ struct HistoryView: View {
                         .padding(.bottom, 22)
                 }
             }
-            .modifier(JournalHorizontalSwipe(action: swipeArchives))
+            .modifier(archiveSwipe)
             VStack(alignment: .leading, spacing: 24) {
-                if journal.recent.isEmpty {
-                    emptyDiary
-                        .frame(height: viewport)
-                        .accessibilityAction(named: Text("历史回顾")) { enterArchives() }
+                if let yesterday = journal.recent.first(where: { $0.date == journal.yesterday }) {
+                    homeDay(yesterday).journalArchiveAnchor(yesterday.date)
                 }
-                ForEach(journal.recent) { day in
-                    homeDay(day).journalArchiveAnchor(day.date)
+                VStack(alignment: .leading, spacing: 9) {
+                    if let today = journal.recent.first(where: { $0.date == journal.today }) {
+                        homeDay(today).journalArchiveAnchor(today.date)
+                    } else {
+                        Text("今天").font(.headline).accessibilityAddTraits(.isHeader)
+                        emptyDiary.frame(height: max(200, viewport - 80))
+                    }
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, minHeight: max(0, viewport - 6), alignment: .topLeading)
+                .id(DiaryAnchor.latest)
             }
-            .frame(minHeight: viewport, alignment: .topLeading)
             .background {
                 GeometryReader { geometry in
-                    Color.clear.preference(key: JournalRecentOffset.self,
-                                           value: geometry.frame(in: .named("journal-scroll")).minY)
+                    Color.clear.preference(key: JournalRecentOffset.self, value: .init(
+                        inContent: geometry.frame(in: .named("journal-content")).minY,
+                        inViewport: geometry.frame(in: .named("journal-scroll")).minY
+                    ))
                 }
             }
-            .id(DiaryAnchor.latest)
         }
+        .coordinateSpace(name: "journal-content")
         .padding(.horizontal, 24)
         .padding(.bottom, 6)
+        .visualEffect { [historyBoundary, reduceMotion] content, geometry in
+            let offset = geometry.frame(in: .named("journal-scroll")).minY + historyBoundary
+            return content.offset(y: reduceMotion ? 0 : JournalHistoryDetent.displacement(at: offset))
+        }
         .accessibilityAction(named: Text("历史回顾")) { enterArchives() }
     }
 
@@ -266,7 +292,7 @@ struct HistoryView: View {
                 .accessibilityAddTraits(.isHeader)
             ForEach(day.tables, id: \.first?.id) { meals in
                 JournalHomeTable(meals: meals, store: store, revealedMeal: $revealedMeal,
-                                 onOpen: openFromHome, onFollowUp: { path.append(.followUp($0.id)) },
+                                 onEdit: editFullness,
                                  onShare: prepareShare, onDelete: delete)
             }
         }
@@ -317,6 +343,7 @@ struct HistoryView: View {
             weekMonth = nil
             focusedDate = nil
             showsEarlier = false
+            orbitDrag = 0
             returningToToday += 1
         }
     }
@@ -336,21 +363,35 @@ struct HistoryView: View {
         }
     }
 
-    private func swipeArchives(_ direction: Int) {
-        guard archivesVisible else { return }
-        if forwardDirection == nil { forwardDirection = direction }
-        switchMode(by: direction == forwardDirection ? 1 : -1)
+    private func moveOrbit(_ distance: CGFloat) {
+        if archivesVisible { orbitDrag = distance }
+    }
+
+    private func orbitStep(for distance: CGFloat) -> Int {
+        guard distance != 0 else { return 0 }
+        let direction = distance > 0 ? 1 : -1
+        return direction == (forwardDirection ?? direction) ? 1 : -1
+    }
+
+    private func finishOrbit(_ distance: CGFloat, cancelled: Bool) {
+        guard archivesVisible, !cancelled, abs(distance) >= 24 else {
+            withAnimation(orbitSettle) { orbitDrag = 0 }
+            return
+        }
+        if forwardDirection == nil { forwardDirection = distance > 0 ? 1 : -1 }
+        switchMode(by: orbitStep(for: distance))
     }
 
     private func switchMode(by step: Int) {
-        let next = JournalArchiveMode.allCases[(mode.rawValue + step + 3) % 3]
+        let next = mode.advanced(by: step)
         let anchor = focusedDate ?? journal.precedingDays.last?.date ?? journal.days.last?.date ?? journal.today
         let date = next == .day ? nearestMealDay(to: anchor) : anchor
-        withAnimation(animation) {
+        withAnimation(orbitSettle) {
             focusedDate = date
             weekMonth = nil
             archiveDate = next == .day ? date : nil
             mode = next
+            orbitDrag = 0
         }
     }
 
@@ -386,8 +427,15 @@ struct HistoryView: View {
         }
     }
 
-    private func openFromHome(_ meal: Meal) {
-        path.append(.detail(meal.id))
+    private func editFullness(_ meals: [Meal]) {
+        guard let latest = meals.last else { return }
+        revealedMeal = nil
+        fullnessEditor = .init(first: latest, others: Array(meals.dropLast()))
+    }
+
+    private func updateFullness(_ meal: Meal, _ fullness: Fullness) throws {
+        try withAnimation(orbitSettle) { try store.updateFullness(fullness, for: meal.id) }
+        Task { await MealActivityCoordinator.end(for: meal.id) }
     }
 
     private func prepareShare(_ meal: Meal) {
@@ -447,7 +495,7 @@ struct HistoryView: View {
 
     private func delete(_ meal: Meal) {
         do {
-            try store.delete(meal.id)
+            try withAnimation(orbitSettle) { try store.delete(meal.id) }
             Task { await MealActivityCoordinator.end(for: meal.id) }
             if store.meals.isEmpty { returnToToday() }
         } catch {
@@ -464,10 +512,29 @@ struct HistoryView: View {
 }
 
 private struct JournalRecentOffset: PreferenceKey {
-    static let defaultValue: CGFloat? = nil
+    struct Measurement: Equatable {
+        let inContent: CGFloat
+        let inViewport: CGFloat
+    }
 
-    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
+    static let defaultValue: Measurement? = nil
+
+    static func reduce(value: inout Measurement?, nextValue: () -> Measurement?) {
         value = nextValue() ?? value
+    }
+}
+
+enum JournalHistoryDetent {
+    static func isInHistory(offset: CGFloat, wasInHistory: Bool) -> Bool {
+        wasInHistory ? offset > 18 : offset >= 56
+    }
+
+    static func displacement(at offset: CGFloat) -> CGFloat {
+        let distance = offset - 42
+        guard abs(distance) < 40 else { return 0 }
+        let t = distance / 40
+        let weight = 1 - t * t
+        return -distance * 0.56 * weight * weight
     }
 }
 
@@ -487,8 +554,7 @@ private struct JournalHomeTable: View {
     let meals: [Meal]
     let store: MealStore
     @Binding var revealedMeal: Meal.ID?
-    let onOpen: (Meal) -> Void
-    let onFollowUp: (Meal) -> Void
+    let onEdit: ([Meal]) -> Void
     let onShare: (Meal) -> Void
     let onDelete: (Meal) -> Void
 
@@ -497,23 +563,63 @@ private struct JournalHomeTable: View {
             ForEach(meals) { meal in
                 JournalMealSwipe(
                     meal: meal, asset: store.photoAsset(for: meal), single: meals.count == 1,
-                    revealedMeal: $revealedMeal, onOpen: { onOpen(meal) }, onFollowUp: { onFollowUp(meal) },
+                    revealedMeal: $revealedMeal, onEdit: { onEdit([meal]) },
                     onShare: { onShare(meal) }, onDelete: { onDelete(meal) }
                 )
                 .id(meal.id)
             }
         }
         .overlay {
-            if meals.count > 1, let fullness = meals.first?.fullness {
+            if meals.count > 1, let first = meals.first, let fullness = first.fullness {
                 GeometryReader { geometry in
-                    CatArt(fullness: fullness)
-                        .frame(width: min(94, geometry.size.width * 0.24), height: 92)
-                        .position(x: geometry.size.width * 0.79, y: geometry.size.height / 2)
+                    JournalFullnessHandle(label: "修改饱腹感，共桌，\(fullness.title)", identifier: "cat-\(first.id)") {
+                        onEdit(meals)
+                    } artwork: {
+                        CatArt(fullness: fullness)
+                            .frame(width: min(94, geometry.size.width * 0.24), height: 92)
+                    }
+                    .opacity(isRevealed ? 0 : 1)
+                    .allowsHitTesting(!isRevealed)
+                    .position(x: geometry.size.width * 0.79, y: geometry.size.height / 2)
                 }
-                .allowsHitTesting(false)
             }
         }
         .clipShape(.rect(cornerRadius: 5))
+    }
+
+    private var isRevealed: Bool { meals.contains { $0.id == revealedMeal } }
+}
+
+private struct JournalFullnessHandle<Artwork: View>: View {
+    let label: String
+    let identifier: String
+    let onEdit: () -> Void
+    @ViewBuilder let artwork: () -> Artwork
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pressing = false
+    @State private var opened = false
+
+    var body: some View {
+        artwork()
+            .frame(minWidth: 58, minHeight: 48)
+            .contentShape(Rectangle())
+            .scaleEffect(pressing && !reduceMotion ? 0.94 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.27, dampingFraction: 0.76), value: pressing)
+            .onLongPressGesture(minimumDuration: 0.4, maximumDistance: 14, perform: open,
+                                onPressingChanged: { pressing = $0 })
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+            .accessibilityHint("长按打开饱腹感选择")
+            .accessibilityIdentifier(identifier)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { open() }
+            .sensoryFeedback(.selection, trigger: opened)
+    }
+
+    private func open() {
+        opened.toggle()
+        onEdit()
     }
 }
 
@@ -522,8 +628,7 @@ private struct JournalMealSwipe: View {
     let asset: MealPhotoAsset
     let single: Bool
     @Binding var revealedMeal: Meal.ID?
-    let onOpen: () -> Void
-    let onFollowUp: () -> Void
+    let onEdit: () -> Void
     let onShare: () -> Void
     let onDelete: () -> Void
 
@@ -531,11 +636,10 @@ private struct JournalMealSwipe: View {
     @State private var drag: CGFloat = 0
     @State private var reveal: CGFloat = 0
 
-    private let revealDistance: CGFloat = 76
-    private let confirmDistance: CGFloat = 132
     private var restingOffset: CGFloat { revealedMeal == meal.id ? reveal : 0 }
     private var offset: CGFloat { min(152, max(-152, restingOffset + drag)) }
-    private var swipeAnimation: Animation? { reduceMotion ? nil : .easeOut(duration: 0.19) }
+    private var progress: JournalSwipeProgress { .init(distance: offset) }
+    private var swipeAnimation: Animation? { reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.87) }
 
     var body: some View {
         GeometryReader { geometry in
@@ -548,19 +652,20 @@ private struct JournalMealSwipe: View {
             .contentShape(Rectangle())
             .overlay {
                 JournalPanRegion { drag = $0 } onEnd: { distance, cancelled in
-                    drag = 0
-                    guard !cancelled else { return }
                     let final = restingOffset + distance
-                    if abs(final) >= confirmDistance {
+                    if cancelled {
+                        withAnimation(swipeAnimation) { drag = 0 }
+                    } else if JournalSwipeProgress(distance: final).isArmed {
                         finish(removes: final < 0)
                     } else if abs(final) > 38 {
-                        expose(final < 0 ? -revealDistance : revealDistance)
+                        expose(final < 0 ? -JournalSwipeProgress.revealDistance : JournalSwipeProgress.revealDistance)
                     } else {
                         close()
                     }
                 }
                 .allowsHitTesting(false)
             }
+            .sensoryFeedback(.impact(weight: .light), trigger: progress.isArmed) { _, armed in armed }
         }
         .aspectRatio(382.0 / 142, contentMode: .fit)
     }
@@ -568,40 +673,31 @@ private struct JournalMealSwipe: View {
     private func cloth(width: CGFloat) -> some View {
         ZStack {
             JournalCloth(kind: meal.kind)
-            Button {
-                if restingOffset == 0 { onOpen() }
-                else { close() }
-            } label: {
-                MealPhotoView(asset: asset, maxPixels: 440, onCloth: true)
-                    .frame(width: width * 0.31, height: width * 0.31)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                    .padding(.leading, width * 0.18)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("\(meal.kind.title)，\(meal.fullness?.title ?? "待补记")")
-            .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
-            .accessibilityAction(named: Text("分享")) { onShare() }
-            .accessibilityAction(named: Text("显示删除")) { expose(-revealDistance) }
+            MealPhotoView(asset: asset, maxPixels: 440, onCloth: true)
+                .frame(width: width * 0.31, height: width * 0.31)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .padding(.leading, width * 0.18)
+                .contentShape(Rectangle())
+                .onTapGesture { if restingOffset != 0 { close() } }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(meal.kind.title)，\(meal.fullness?.title ?? "待补记")")
+                .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
+                .accessibilityAction(named: Text("分享")) { onShare() }
+                .accessibilityAction(named: Text("显示删除")) { expose(-JournalSwipeProgress.revealDistance) }
+
             if single {
-                if let fullness = meal.fullness {
-                    CatArt(fullness: fullness)
-                        .frame(width: width * 0.23, height: width * 0.25)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.trailing, width * 0.09)
-                        .allowsHitTesting(false)
-                } else {
-                    Button(action: onFollowUp) {
+                let label = meal.fullness.map { "修改饱腹感，\(meal.kind.title)，\($0.title)" } ?? "饭后补记，\(meal.kind.title)"
+                let identifier = meal.fullness == nil ? "paw-\(meal.id)" : "cat-\(meal.id)"
+                JournalFullnessHandle(label: label, identifier: identifier, onEdit: onEdit) {
+                    if let fullness = meal.fullness {
+                        CatArt(fullness: fullness)
+                            .frame(width: width * 0.23, height: width * 0.25)
+                    } else {
                         JournalPaw().frame(width: 59, height: 53)
-                            .frame(width: 68, height: 60)
-                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("饭后补记，\(meal.kind.title)")
-                    .accessibilityIdentifier("paw-\(meal.id)")
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.trailing, width * 0.115)
                 }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.trailing, width * 0.10)
             }
         }
         .overlay { JournalStitch() }
@@ -609,25 +705,30 @@ private struct JournalMealSwipe: View {
 
     private var swipeAction: some View {
         let removes = offset < 0
-        let confirmed = abs(offset) >= confirmDistance
+        let base = removes ? Palette.adaptive(0xF8E8E1, dark: 0x53302B) : Palette.adaptive(0xEAF1E4, dark: 0x2B4132)
+        let active = removes ? Palette.adaptive(0xE7A69B, dark: 0xA94E43) : Palette.adaptive(0xA9CC9E, dark: 0x4F8357)
+
         return Button {
             finish(removes: removes)
         } label: {
             Group {
                 if removes {
-                    JournalTrash(open: confirmed)
+                    JournalTrash(progress: progress.lid)
                 } else {
-                    Image(decorative: "JournalShare")
-                        .resizable()
-                        .frame(width: 20, height: 20)
+                    Image(decorative: "JournalShare").resizable().frame(width: 20, height: 20)
                 }
             }
-            .frame(width: revealDistance)
+            .scaleEffect(reduceMotion ? 1 : 0.80 + 0.27 * progress.tint)
+            .opacity(min(1.0, Double(abs(offset)) / 46))
+            .frame(width: min(abs(offset), JournalSwipeProgress.revealDistance))
             .frame(maxHeight: .infinity)
             .frame(width: abs(offset), alignment: removes ? .trailing : .leading)
-            .background(removes
-                        ? Color(rgb: confirmed ? 0xF1C4BD : 0xF4DED5)
-                        : Color(rgb: confirmed ? 0xC9DEC0 : 0xE2ECD9))
+            .background {
+                ZStack {
+                    base
+                    active.opacity(progress.tint)
+                }
+            }
         }
         .buttonStyle(.plain)
         .accessibilityLabel(removes ? "删除这餐" : "分享这餐")
@@ -636,6 +737,7 @@ private struct JournalMealSwipe: View {
 
     private func expose(_ distance: CGFloat) {
         withAnimation(swipeAnimation) {
+            drag = 0
             reveal = distance
             revealedMeal = meal.id
         }
@@ -649,6 +751,7 @@ private struct JournalMealSwipe: View {
 
     private func close() {
         withAnimation(swipeAnimation) {
+            drag = 0
             if revealedMeal == meal.id { revealedMeal = nil }
             reveal = 0
         }

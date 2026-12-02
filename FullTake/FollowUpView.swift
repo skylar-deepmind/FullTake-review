@@ -56,13 +56,96 @@ struct FollowUpView: View {
     }
 }
 
-private struct FullnessCarousel: View {
+struct HomeFullnessEditor: View {
+    struct Selection: Identifiable {
+        let first: Meal
+        let others: [Meal]
+        var id: Meal.ID { first.id }
+    }
+
+    let selection: Selection
+    let onSave: (Meal, Fullness) throws -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var meal: Meal
+    @State private var position: Int
+    @State private var failed = false
+
+    init(selection: Selection, onSave: @escaping (Meal, Fullness) throws -> Void) {
+        self.selection = selection
+        self.onSave = onSave
+        _meal = State(initialValue: selection.first)
+        _position = State(initialValue: (selection.first.fullness ?? .stillHungry).carouselIndex)
+    }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack {
+                if selection.others.isEmpty {
+                    Text(mealLabel(meal)).accessibilityAddTraits(.isHeader)
+                } else {
+                    Menu {
+                        ForEach(selection.others + [selection.first]) { option in
+                            Button {
+                                meal = option
+                                withAnimation(reduceMotion ? nil : FullnessCarousel.settle) {
+                                    position = (option.fullness ?? .stillHungry).carouselIndex
+                                }
+                            } label: {
+                                if option.id == meal.id {
+                                    Label(mealLabel(option), systemImage: "checkmark")
+                                } else {
+                                    Text(mealLabel(option))
+                                }
+                            }
+                        }
+                    } label: {
+                        Label(mealLabel(meal), systemImage: "chevron.down")
+                    }
+                    .accessibilityIdentifier("fullness-edit-meal")
+                }
+                Spacer()
+                Button("关闭", systemImage: "xmark") { dismiss() }
+                    .labelStyle(.iconOnly)
+                    .frame(width: 44, height: 44)
+                    .accessibilityIdentifier("close-fullness-editor")
+            }
+            .font(.headline)
+            FullnessCarousel(position: $position, onSave: save)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .foregroundStyle(Palette.journalInk)
+        .presentationDetents([.height(330)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Palette.journalCanvas)
+        .alert("无法保存饱腹感", isPresented: $failed) {
+            Button("好", role: .cancel) {}
+        }
+    }
+
+    private func mealLabel(_ meal: Meal) -> String { "\(meal.kind.title) · \(meal.timeLabel)" }
+
+    private func save() {
+        do {
+            try onSave(meal, .atCarouselPosition(position))
+            dismiss()
+        } catch {
+            failed = true
+        }
+    }
+}
+
+struct FullnessCarousel: View {
+    static let settle = Animation.spring(response: 0.34, dampingFraction: 0.86)
+
     @Binding var position: Int
     let onSave: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @GestureState(resetTransaction: Transaction(animation: FullnessTrack.animation))
-    private var translation: CGFloat = 0
+    @State private var translation: CGFloat = 0
 
     private var selection: Fullness { .atCarouselPosition(position) }
 
@@ -94,20 +177,14 @@ private struct FullnessCarousel: View {
                 }
             }
             .contentShape(Rectangle())
-            .highPriorityGesture(
-                DragGesture(minimumDistance: 16)
-                    .updating($translation) { gesture, state, _ in
-                        if abs(gesture.translation.width) > abs(gesture.translation.height) {
-                            state = gesture.translation.width
-                        }
-                    }
-                    .onEnded { gesture in
-                        let width = gesture.translation.width
-                        guard abs(width) > abs(gesture.translation.height),
-                              abs(gesture.predictedEndTranslation.width) >= 28 else { return }
-                        select(width < 0 ? .next : .previous)
-                    }
-            )
+            .overlay {
+                JournalPanRegion { translation = $0 } onEnd: { distance, cancelled in
+                    let direction: Fullness.Direction? = !cancelled && abs(distance) >= 24
+                        ? (distance < 0 ? .next : .previous) : nil
+                    select(direction)
+                }
+                .allowsHitTesting(false)
+            }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("fullness-carousel")
 
@@ -141,9 +218,10 @@ private struct FullnessCarousel: View {
         .accessibilityIdentifier(direction == .previous ? "fullness-previous" : "fullness-next")
     }
 
-    private func select(_ direction: Fullness.Direction) {
-        withAnimation(reduceMotion ? nil : FullnessTrack.animation) {
-            position += direction.rawValue
+    private func select(_ direction: Fullness.Direction?) {
+        withAnimation(reduceMotion ? nil : Self.settle) {
+            position += direction?.rawValue ?? 0
+            translation = 0
         }
     }
 }

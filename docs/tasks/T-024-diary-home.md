@@ -111,3 +111,11 @@
 三档收起态统一为左边餐照、中间所选饱腹感、右边对应猫咪。保存对勾留在展开回执，收起时三项各占独立位置。垃圾桶盖以桶口右侧为铰接点，继续左滑时另一端抬起，桶身和桶盖一起转红。[收起过渡](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=391-2539) · [开盖确认](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=391-2814)
 
 核对 Figma 三档状态文字、图片位置和收起目标。七处删除图标复用同一套桶身与桶盖，两张开盖画板和闭合态使用相同的桶口铰接坐标。目视核对收起过渡和开盖确认效果。
+
+#### 待补记胶囊与满版分享图
+
+旧系统胶囊比自定义胶囊下缘多出约 0.7 px。待补记和三档收起过渡均移除这层叠放，文字、餐照及出现的小猫各沿自定义胶囊的垂直中心对齐。三档结束画板仍显示系统胶囊。[待补记画板](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=382-1719)
+
+延展晚餐原有月亮织纹，让桌布覆盖已补记分享图的整个 346 × 350 px 画幅。移除左下角猫头图案，将拍摄日期放到右上角的米白小签。首页弹窗和系统分享面板的缩略图复用同一成图组件。[首页分享弹窗](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=391-2974) · [系统分享面板](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=391-1721)
+
+目视核对待补记及分享弹窗截图。通过 Figma 图层回读确认四个紧凑态纵向中心统一为 19.5 px，旧黑色胶囊已移除，三档收起和首页弹窗打开系统分享的原型目标正确。此轮验证覆盖 Figma 设计稿。

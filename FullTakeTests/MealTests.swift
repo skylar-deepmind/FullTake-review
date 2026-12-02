@@ -10,36 +10,63 @@ final class MealTests: XCTestCase {
     private let timeZone = TimeZone(identifier: "Asia/Shanghai")!
 
     @MainActor
-    func testPlatedFoodFollowsThePlateAngleAndStaysInsideItsRim() throws {
+    func testPlatedFoodUsesItsSilhouetteAndStaysInsideTheRim() throws {
         let canvas = CGRect(x: 0, y: 0, width: 270, height: 200)
         let plateCenter = CGPoint(x: 135, y: 118)
         let photos = [CGSize(width: 140, height: 60), CGSize(width: 100, height: 100), CGSize(width: 60, height: 140)]
 
         for size in photos {
+            let bounds = CGRect(origin: .zero, size: size)
             let photo = UIGraphicsImageRenderer(size: size).image { context in
                 UIColor.blue.setFill()
-                context.fill(CGRect(origin: .zero, size: size))
+                context.fill(bounds)
             }
-            let renderer = ImageRenderer(content: MealPhotoArtwork(image: photo, vessel: .plate, framed: true)
-                .frame(width: canvas.width, height: canvas.height))
-            let image = try XCTUnwrap(renderer.cgImage)
-            let bytes = pixels(image, in: canvas)
-            var food = CGRect.null
-            for y in 0..<image.height {
-                for x in 0..<image.width {
-                    let index = (y * image.width + x) * 4
-                    if bytes[index + 2] > 200 && bytes[index] < 30 {
-                        food = food.union(CGRect(x: x, y: y, width: 1, height: 1))
+            let source = try XCTUnwrap(photo.cgImage)
+            let mask = try XCTUnwrap(CGContext(
+                data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8,
+                bytesPerRow: Int(size.width), space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGImageAlphaInfo.none.rawValue
+            ))
+            var rectangleWidth: CGFloat = 0
+            for rounded in [false, true] {
+                mask.setFillColor(gray: 0, alpha: 1)
+                mask.fill(bounds)
+                mask.setFillColor(gray: 1, alpha: 1)
+                if rounded { mask.fillEllipse(in: bounds) } else { mask.fill(bounds) }
+                let foreground = try XCTUnwrap(MealPhotoProcessing.foreground(
+                    of: source, mask: try XCTUnwrap(mask.makeImage()), tracesOutline: true
+                ))
+                let renderer = ImageRenderer(content: MealPhotoArtwork(
+                    image: UIImage(cgImage: foreground.image), vessel: .plate, framed: true,
+                    foregroundOutline: foreground.outline
+                ).frame(width: canvas.width, height: canvas.height))
+                let image = try XCTUnwrap(renderer.cgImage)
+                let bytes = pixels(image, in: canvas)
+                var food = CGRect.null
+                var farthest: CGFloat = 0
+                for y in 0..<image.height {
+                    for x in 0..<image.width {
+                        let index = (y * image.width + x) * 4
+                        if bytes[index + 2] > 200 && bytes[index] < 30 {
+                            food = food.union(CGRect(x: x, y: y, width: 1, height: 1))
+                            farthest = max(farthest, hypot((CGFloat(x) + 0.5 - plateCenter.x) / 83,
+                                                         (CGFloat(y) + 0.5 - plateCenter.y) / 55))
+                        }
                     }
                 }
-            }
 
-            XCTAssertFalse(food.isEmpty, "\(size)")
-            XCTAssertEqual(food.midX, plateCenter.x, accuracy: 1, "\(size)")
-            XCTAssertEqual(food.midY, plateCenter.y, accuracy: 1, "\(size)")
-            XCTAssertEqual(food.height / food.width, size.height / size.width * 57 / 98, accuracy: 0.04, "\(size)")
-            let cornerDistance = hypot((food.maxX - plateCenter.x) / 83, (food.maxY - plateCenter.y) / 42)
-            XCTAssertLessThanOrEqual(cornerDistance, 1.02, "\(size)")
+                XCTAssertFalse(food.isEmpty, "\(size)")
+                XCTAssertEqual(food.midX, plateCenter.x, accuracy: 1, "\(size)")
+                XCTAssertEqual(food.midY, plateCenter.y, accuracy: 1, "\(size)")
+                let expectedHeight = food.width * size.height / size.width * 0.92
+                XCTAssertEqual(food.height, expectedHeight, accuracy: 4, "\(size)")
+                XCTAssertLessThanOrEqual(farthest, 1.02, "\(size)")
+                if rounded {
+                    XCTAssertGreaterThan(food.width, rectangleWidth * 1.02, "\(size)")
+                } else {
+                    rectangleWidth = food.width
+                }
+            }
         }
     }
 

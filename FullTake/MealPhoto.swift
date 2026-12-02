@@ -23,8 +23,9 @@ struct MealPhotoAsset: Hashable, Sendable {
             let maskURL = original.deletingLastPathComponent().appending(path: Self.maskFilename)
             if let source = CGImageSourceCreateWithURL(maskURL as CFURL, nil),
                let mask = CGImageSourceCreateImageAtIndex(source, 0, nil),
-               let foreground = MealPhotoProcessing.foreground(of: cgImage, mask: mask) {
-                return MealPhotoArtwork(image: UIImage(cgImage: foreground), vessel: vessel, framed: true)
+               let foreground = MealPhotoProcessing.foreground(of: cgImage, mask: mask, tracesOutline: vessel == .plate) {
+                return MealPhotoArtwork(image: UIImage(cgImage: foreground.image), vessel: vessel, framed: true,
+                                        foregroundOutline: foreground.outline)
             }
         }
         return MealPhotoArtwork(image: photo, vessel: nil, framed: framed)
@@ -84,6 +85,7 @@ struct MealPhotoArtwork: View {
     let image: UIImage
     let vessel: MealVessel?
     let framed: Bool
+    var foregroundOutline: [CGSize] = []
     var surface = Palette.surface
     var frameColor = Palette.line
 
@@ -93,7 +95,7 @@ struct MealPhotoArtwork: View {
             let unit = min(size.width, size.height)
             let photo = Image(uiImage: image).resizable()
             if let vessel, unit > 0, image.size.width > 0, image.size.height > 0 {
-                let serving = MealServingLayout(vessel: vessel, photo: image.size, canvas: size)
+                let serving = MealServingLayout(vessel: vessel, photo: image.size, outline: foregroundOutline, canvas: size)
                 ZStack {
                     surface
                     dish(vessel, size: serving.dishSize, unit: unit)
@@ -172,16 +174,20 @@ private struct MealServingLayout {
     let photoSize: CGSize
     let photoCenterY: CGFloat
 
-    init(vessel: MealVessel, photo: CGSize, canvas: CGSize) {
+    init(vessel: MealVessel, photo: CGSize, outline: [CGSize], canvas: CGSize) {
         let unit = min(canvas.width, canvas.height)
         switch vessel {
         case .plate:
-            let plate = CGSize(width: unit * 0.98, height: unit * 0.57)
+            let plate = CGSize(width: unit * 0.98, height: unit * 0.70)
             let rimInset = unit * 0.075
-            let projectedHeight = photo.height * plate.height / plate.width
-            // Place the corners of the projected photo inside the inner oval.
-            let scale = 1 / hypot(photo.width / (plate.width - 2 * rimInset),
-                                  projectedHeight / (plate.height - 2 * rimInset))
+            let projectedHeight = photo.height * 0.92
+            let relativeWidth = photo.width / (plate.width / 2 - rimInset)
+            let relativeHeight = projectedHeight / (plate.height / 2 - rimInset)
+            // Transparent corners leave more room for the food itself.
+            let radius = outline.isEmpty ? hypot(relativeWidth / 2, relativeHeight / 2) : outline.reduce(CGFloat.zero) {
+                max($0, hypot($1.width * relativeWidth, $1.height * relativeHeight))
+            }
+            let scale = 1 / radius
             dishSize = plate
             dishCenterY = unit * 0.09
             photoSize = CGSize(width: photo.width * scale, height: projectedHeight * scale)

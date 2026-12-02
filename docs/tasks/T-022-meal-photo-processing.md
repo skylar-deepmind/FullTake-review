@@ -98,3 +98,10 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 
 - 用横、方、竖三个宽高比渲染圆盘，检查食物的位置、投影比例和盘沿留白。另目视核对三张真实圆盘餐照及木托板、深碗、杯垫的修正前后效果。带框原图的前后渲染文件逐字节一致。[圆盘前后对照](../../DerivedData/Verification/T-022/PlatePerspective/PlateComparison.png) · [其他餐具前后对照](../../DerivedData/Verification/T-022/PlatePerspective/VesselComparison.png)
 - iOS 18.6 和 26.3.1 模拟器各通过 15 项测试，跳过 1 项真机专用测试。已核对装盘和带框原图确认页，重拍、确认保存、重启回看与系统分享通过。通用 iPhone 无签名 Release 构建通过，配对的 iPhone 暂不可用。[拍后装盘截图](../../DerivedData/Verification/T-022/PlatePerspective/Capture/plated.png) · [iOS 18.6 报告](../../DerivedData/Verification/T-022/PlatePerspective/ios18.xcresult) · [iOS 26.3.1 报告](../../DerivedData/Verification/T-022/PlatePerspective/ios26.xcresult) · [Release 构建日志](../../DerivedData/Verification/T-022/PlatePerspective/release.log)
+
+## 放大圆盘食物并保留立体感
+
+2026-12-02 抬高圆盘视角，食物前景的纵向比例从约 58% 提至 92%。沿用现有蒙版逐行量出可见轮廓，把食物放大到盘沿内。用意面、松饼和刺身实拍素材对照低视角、轻俯视和近俯视三版，实装居中的轻俯视方案。木托板、深碗、杯垫和带框原图样本的前后渲染文件逐字节一致。[修正前后](../../DerivedData/Verification/T-022/PlateVolume/BeforeAfter.png) · [三种视角对照](../../DerivedData/Verification/T-022/PlateVolume/ThreeOptions.png)
+
+- 以同样的 324 × 240 pt 画面复核 36 张已有圆盘餐照和蒙版。前景投影面积均增加，中位数为 77%，可见轮廓均在内沿内。松饼由约 133 × 75 pt 变为 132 × 118 pt。[逐图测量](../../DerivedData/Verification/T-022/PlateVolume/plate-audit.csv)
+- iOS 26.3.1 模拟器全套通过 15 项。iOS 18.6 的 4 项界面测试全部通过，同轮单元测试有一条比例断言受整数像素取整影响，改为以像素误差判定后，重跑 11 项单元测试全部通过。新增断言覆盖横、方、竖三种比例的矩形及圆形前景。真机专用用例跳过，配对 iPhone 暂不可用。通用 iPhone 无签名 Release 构建及 macOS 餐照批测工具编译通过。[拍后装盘截图](../../DerivedData/Verification/T-022/PlateVolume/Capture/plated.png) · [iOS 18.6 界面测试](../../DerivedData/Verification/T-022/PlateVolume/ios18.xcresult) · [iOS 18.6 单元复测](../../DerivedData/Verification/T-022/PlateVolume/ios18-units.xcresult) · [iOS 26.3.1 报告](../../DerivedData/Verification/T-022/PlateVolume/ios26.xcresult) · [Release 构建日志](../../DerivedData/Verification/T-022/PlateVolume/release.log)

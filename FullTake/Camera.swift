@@ -440,17 +440,17 @@ private struct ReviewedMealPhoto: Sendable {
     let timeZone: TimeZone
     let prepared: PreparedMealPhoto
     let original: CGImage
-    let foreground: CGImage?
+    let foreground: MealForeground?
 
     init(_ prepared: PreparedMealPhoto, date: Date, timeZone: TimeZone) throws {
         guard let source = CGImageSourceCreateWithData(prepared.original as CFData, nil),
               let image = MealPhotoProcessing.downsample(source, maxPixels: 1400) else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        let foreground = prepared.cutout.flatMap { cutout -> CGImage? in
+        let foreground = prepared.cutout.flatMap { cutout -> MealForeground? in
             guard let source = CGImageSourceCreateWithData(cutout.mask as CFData, nil),
                   let mask = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
-            return MealPhotoProcessing.foreground(of: image, mask: mask)
+            return MealPhotoProcessing.foreground(of: image, mask: mask, tracesOutline: cutout.vessel == .plate)
         }
         self.date = date
         self.timeZone = timeZone
@@ -492,8 +492,9 @@ private struct CaptureReviewView: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($headingFocused)
             MealPhotoArtwork(
-                image: UIImage(cgImage: photo.foreground ?? photo.original),
+                image: UIImage(cgImage: photo.foreground?.image ?? photo.original),
                 vessel: photo.prepared.cutout?.vessel, framed: true,
+                foregroundOutline: photo.foreground?.outline ?? [],
                 surface: Palette.capturePreviewSurface, frameColor: .clear
             )
             .clipShape(.rect(cornerRadius: 18))

@@ -30,6 +30,12 @@ struct PreparedMealPhoto: Sendable {
     let cutout: Cutout?
 }
 
+struct MealForeground: Sendable {
+    let image: CGImage
+    // Each occupied row's farthest edges from the crop center, as fractions of its width and height.
+    let outline: [CGSize]
+}
+
 enum MealPhotoProcessing {
     private static let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
     private static let context = CIContext(options: [.cacheIntermediates: false])
@@ -441,10 +447,11 @@ enum MealPhotoProcessing {
         return first
     }
 
-    static func foreground(of image: CGImage, mask: CGImage) -> CGImage? {
+    static func foreground(of image: CGImage, mask: CGImage, tracesOutline: Bool = false) -> MealForeground? {
         let width = mask.width
         let height = mask.height
         var pixels = [UInt8](repeating: 0, count: width * height)
+        var rows: [CGRect] = []
         let bounds = pixels.withUnsafeMutableBytes { buffer -> CGRect? in
             guard let bitmap = CGContext(data: buffer.baseAddress, width: width, height: height,
                                          bitsPerComponent: 8, bytesPerRow: width,
@@ -452,20 +459,17 @@ enum MealPhotoProcessing {
             else { return nil }
             bitmap.draw(mask, in: CGRect(x: 0, y: 0, width: width, height: height))
             let samples = buffer.bindMemory(to: UInt8.self)
-            var left = width
-            var right = -1
-            var top = height
-            var bottom = -1
+            var bounds = CGRect.null
             for y in 0..<height {
-                for x in 0..<width where samples[y * width + x] > 24 {
-                    left = min(left, x)
-                    right = max(right, x)
-                    top = min(top, y)
-                    bottom = max(bottom, y)
-                }
+                let start = y * width
+                let row = samples[start..<(start + width)]
+                guard let first = row.firstIndex(where: { $0 > 24 }),
+                      let last = row.lastIndex(where: { $0 > 24 }) else { continue }
+                let occupied = CGRect(x: first - start, y: height - y - 1, width: last - first + 1, height: 1)
+                bounds = bounds.union(occupied)
+                if tracesOutline { rows.append(occupied) }
             }
-            guard right >= left, bottom >= top else { return nil }
-            return CGRect(x: left, y: height - bottom - 1, width: right - left + 1, height: bottom - top + 1)
+            return bounds.isNull ? nil : bounds
         }
         guard let bounds else { return nil }
         let source = CIImage(cgImage: image)
@@ -474,12 +478,22 @@ enum MealPhotoProcessing {
         let alpha = CIImage(cgImage: mask, options: [.colorSpace: NSNull()])
             .transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
             .clampedToExtent()
-        let crop = bounds.applying(CGAffineTransform(scaleX: scaleX, y: scaleY))
+        let transform = CGAffineTransform(scaleX: scaleX, y: scaleY)
+        let crop = bounds.applying(transform)
             .insetBy(dx: -2, dy: -2).integral.intersection(source.extent)
         let composite = source.applyingFilter("CIBlendWithMask", parameters: [
             kCIInputMaskImageKey: alpha,
             kCIInputBackgroundImageKey: CIImage(color: .clear)
         ])
-        return context.createCGImage(composite, from: crop, format: .RGBA8, colorSpace: colorSpace)
+        guard let foreground = context.createCGImage(composite, from: crop, format: .RGBA8, colorSpace: colorSpace)
+        else { return nil }
+        let outline = rows.map { row in
+            let line = row.applying(transform)
+            return CGSize(
+                width: max(crop.midX - line.minX, line.maxX - crop.midX) / crop.width,
+                height: max(crop.midY - line.minY, line.maxY - crop.midY) / crop.height
+            )
+        }
+        return MealForeground(image: foreground, outline: outline)
     }
 }

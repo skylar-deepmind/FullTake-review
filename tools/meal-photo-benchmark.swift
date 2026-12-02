@@ -77,7 +77,7 @@ struct MealPhotoBenchmark {
 
     private static func saveCutout(_ photo: CGImage, mask: CGImage, to url: URL) throws {
         if let foreground = MealPhotoProcessing.foreground(of: photo, mask: mask),
-           let data = MealPhotoProcessing.encode(foreground, as: .png) {
+           let data = MealPhotoProcessing.encode(foreground.image, as: .png) {
             try data.write(to: url)
         }
     }

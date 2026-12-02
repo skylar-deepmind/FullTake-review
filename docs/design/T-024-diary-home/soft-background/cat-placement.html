@@ -1,0 +1,583 @@
+<div id="fulltake-cat-placement" lang="zh-CN" aria-label="日记首页">
+  <div class="viz-carousel viz-dotted-background" aria-label="FullTake 日记首页的小猫位置"
+       data-previous-label="上一版" data-next-label="下一版">
+    <section data-variant="每天一只" data-layout="day" aria-label="每天一只"></section>
+    <section data-variant="点脚印看猫" data-layout="tap" aria-label="点脚印看猫" hidden></section>
+    <section data-variant="页尾留猫" data-layout="footer" aria-label="页尾留猫" hidden></section>
+  </div>
+  <template data-diary>
+    <div class="ft-stage">
+      <article class="ft-phone">
+        <div class="ft-status" aria-hidden="true"><span>12:17</span><span class="ft-island"></span><span>5G <i class="ft-battery"></i></span></div>
+        <header class="ft-header"><h2>日记</h2></header>
+        <div class="ft-days"></div>
+        <div class="ft-bottom" aria-hidden="true">
+          <div class="ft-capture"><i data-lucide="camera"></i>记一餐</div>
+          <span class="ft-home"></span>
+        </div>
+      </article>
+    </div>
+  </template>
+  <dialog class="ft-detail" aria-label="餐照">
+    <div class="ft-detail-top"><button type="button" class="ft-close cursor-interaction" aria-label="关闭餐照" autofocus><i data-lucide="x" aria-hidden="true"></i></button></div>
+    <img class="ft-detail-photo" alt="原比例餐照">
+    <div class="ft-detail-status"><p class="ft-detail-caption"></p><img class="ft-detail-cat" alt="" hidden></div>
+  </dialog>
+</div>
+
+<style>
+  #fulltake-cat-placement {
+    --ft-paper: light-dark(#fffdfa, #221e1b);
+    --ft-ink: light-dark(#262321, #f6eee4);
+    --ft-muted: light-dark(#6c6259, #c7b8a9);
+    --ft-frame: light-dark(#e5ddd4, #4b4038);
+    --ft-action: light-dark(#272421, #f2e7dc);
+    --ft-action-ink: light-dark(#fffdfa, #302821);
+    --ft-cat: 97px;
+    --ft-blur: 25px;
+  }
+  #fulltake-cat-placement * { box-sizing: border-box; }
+  #fulltake-cat-placement .ft-stage {
+    display: grid;
+    justify-items: center;
+    padding: 16px 12px 15px;
+  }
+  #fulltake-cat-placement .ft-phone {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 368px);
+    min-height: 730px;
+    border-radius: 32px;
+    border: 1px solid var(--ft-frame);
+    background: var(--ft-paper);
+    color: var(--ft-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    box-shadow: 0 10px 30px light-dark(#47302111, #0007);
+  }
+  #fulltake-cat-placement .ft-status {
+    position: relative;
+    height: 41px;
+    padding: 2px 21px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  #fulltake-cat-placement .ft-status > span:last-child { display: flex; gap: 5px; align-items: center; font-size: 11px; }
+  #fulltake-cat-placement .ft-island {
+    position: absolute;
+    width: 80px;
+    height: 22px;
+    border-radius: 20px;
+    left: 50%;
+    translate: -50% 0;
+    background: light-dark(#282422, #0d0c0c);
+  }
+  #fulltake-cat-placement .ft-battery { display: block; width: 19px; height: 10px; border: 1px solid currentColor; border-radius: 3px; padding: 1px; }
+  #fulltake-cat-placement .ft-battery::after { content: ""; display: block; width: 75%; height: 100%; background: currentColor; border-radius: 1px; }
+  #fulltake-cat-placement .ft-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 21px 4px;
+  }
+  #fulltake-cat-placement .ft-header h2 { margin: 0; font-size: 29px; font-weight: 720; letter-spacing: -.05em; }
+  #fulltake-cat-placement .ft-days { padding: 0 12px; }
+  #fulltake-cat-placement .ft-day + .ft-day { margin-top: 6px; }
+  #fulltake-cat-placement .ft-date-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 13px 0 8px;
+  }
+  #fulltake-cat-placement .ft-day h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin: 0;
+    color: var(--ft-ink);
+    font-size: 16px;
+    font-weight: 680;
+    line-height: 22px;
+  }
+  #fulltake-cat-placement .ft-day small { color: var(--ft-muted); font-size: 11px; font-weight: 500; }
+  #fulltake-cat-placement .ft-day-cat {
+    display: grid;
+    align-items: center;
+    min-width: 44px;
+    min-height: 48px;
+    border: 0;
+    padding: 0;
+    background: none;
+  }
+  #fulltake-cat-placement .ft-day-cat img {
+    width: var(--ft-cat);
+    height: calc(var(--ft-cat) * .62);
+    object-fit: contain;
+    object-position: right center;
+    display: block;
+  }
+  #fulltake-cat-placement .ft-meal {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 57%) minmax(0, 19%) minmax(0, 24%);
+    align-items: center;
+    justify-items: center;
+    width: 100%;
+    height: var(--ft-row-height, 107px);
+    padding: 0 10px;
+    border: 0;
+    color: inherit;
+    border-radius: 0;
+    background: none;
+    font: inherit;
+  }
+  #fulltake-cat-placement .ft-photo-target {
+    z-index: 2;
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #fulltake-cat-placement button:focus-visible {
+    outline: 2px solid var(--ft-ink);
+    outline-offset: 2px;
+  }
+  #fulltake-cat-placement .ft-fog {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+    border: 0;
+    background: var(--ft-paper);
+    mask-image: linear-gradient(to bottom, transparent, #000 27%, #000 73%, transparent),
+                linear-gradient(to right, transparent, #000 15%, #000 86%, transparent);
+    mask-composite: intersect;
+  }
+  #fulltake-cat-placement .ft-fog img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.28);
+    filter: blur(var(--ft-blur)) saturate(.95);
+  }
+  #fulltake-cat-placement .ft-fog::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ft-paper);
+    opacity: .29;
+  }
+  #fulltake-cat-placement .ft-photo-stack {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    width: calc(100% + 32px);
+    height: 100%;
+    padding-inline: 16px;
+    mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent),
+                linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+    mask-composite: intersect;
+  }
+  #fulltake-cat-placement .ft-photo-stack img {
+    grid-area: 1 / 1;
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(var(--ft-row-height, 107px) - 6px);
+    object-fit: contain;
+  }
+  #fulltake-cat-placement .ft-photo-soft {
+    transform: scale(1.12);
+    filter: blur(11px);
+    opacity: .82;
+  }
+  #fulltake-cat-placement .ft-photo {
+    z-index: 0;
+    --ft-mask-x: linear-gradient(90deg, transparent, #0008 6%, #000 18% 82%, #0008 94%, transparent);
+    --ft-mask-y: linear-gradient(180deg, transparent, #0008 7%, #000 18% 82%, #0008 93%, transparent);
+    mask-image: var(--ft-mask-x), var(--ft-mask-y);
+    mask-composite: intersect;
+  }
+  #fulltake-cat-placement .ft-mark {
+    --ft-mark-size: 36px;
+    grid-column: 2;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    color: #fef8ea;
+    --ft-halo: #211813;
+  }
+  #fulltake-cat-placement .ft-mark[data-tone="ink"] { color: #37271e; --ft-halo: #fffaf0; }
+  #fulltake-cat-placement .ft-mark svg.lucide {
+    width: var(--ft-mark-size) !important;
+    height: var(--ft-mark-size) !important;
+    stroke-width: 1.55;
+    filter: drop-shadow(0 0 .7px var(--ft-halo)) drop-shadow(0 0 1px var(--ft-halo));
+  }
+  #fulltake-cat-placement .ft-cat {
+    grid-column: 3;
+    grid-row: 1;
+    display: block;
+    align-self: center;
+    width: min(100%, var(--ft-cat));
+    height: var(--ft-cat);
+    object-fit: contain;
+    filter: drop-shadow(0 0 1.5px #fff9e655) drop-shadow(0 3px 4px #2d170c24);
+  }
+  #fulltake-cat-placement .ft-pending {
+    grid-column: 3;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: light-dark(#fffbf4e8, #241b17e8);
+    color: light-dark(#523d2e, #f5dcc5);
+  }
+  #fulltake-cat-placement .ft-pending svg.lucide { width: 15px !important; height: 15px !important; stroke-width: 1.75; }
+  #fulltake-cat-placement [data-layout="day"] .ft-date-line { min-height: 57px; }
+  #fulltake-cat-placement [data-layout="tap"] .ft-meal {
+    --ft-row-height: 123px;
+    grid-template-columns: minmax(0, 54%) minmax(0, 17%) minmax(0, 29%);
+  }
+  #fulltake-cat-placement .ft-has-choice .ft-photo-target { inset-inline-end: 28%; }
+  #fulltake-cat-placement .ft-cat-choice {
+    grid-column: 3;
+    grid-row: 1;
+    z-index: 3;
+    width: 100%;
+    min-height: 52px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    color: var(--ft-ink);
+    background: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #fulltake-cat-placement .ft-cat-choice .ft-cat, #fulltake-cat-placement .ft-cat-choice .ft-paw { grid-area: 1 / 1; }
+  #fulltake-cat-placement .ft-paw {
+    width: 23px;
+    height: 23px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: light-dark(#fff9efe0, #2c211be8);
+  }
+  #fulltake-cat-placement .ft-paw svg.lucide { width: 13px !important; height: 13px !important; stroke-width: 1.6; }
+  #fulltake-cat-placement [data-layout="footer"] .ft-meal {
+    grid-template-columns: minmax(0, 63%) minmax(0, 20%) minmax(0, 17%);
+  }
+  #fulltake-cat-placement .ft-moment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 71px;
+    width: 100%;
+    margin: 2px auto 0;
+    padding: 0 13px;
+    border: 0;
+    color: var(--ft-muted);
+    background: radial-gradient(ellipse 38% 72% at 58% 100%, light-dark(#f5e4d1, #5e382451), transparent);
+  }
+  #fulltake-cat-placement .ft-moment-time {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  #fulltake-cat-placement .ft-moment .ft-cat {
+    height: calc(var(--ft-cat) * .69);
+    width: min(45%, calc(var(--ft-cat) * 1.1));
+  }
+
+  #fulltake-cat-placement .ft-bottom { margin-top: auto; display: grid; justify-items: center; gap: 9px; padding: 8px 17px 10px; }
+  #fulltake-cat-placement .ft-capture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 43px;
+    background: var(--ft-action);
+    color: var(--ft-action-ink);
+    border-radius: 24px;
+    font-size: 15px;
+    font-weight: 660;
+  }
+  #fulltake-cat-placement .ft-capture svg.lucide { width: 18px !important; height: 18px !important; }
+  #fulltake-cat-placement .ft-home { width: 92px; height: 4px; border-radius: 6px; background: var(--ft-ink); }
+
+  #fulltake-cat-placement .ft-detail {
+    position: absolute;
+    inset: 35px 0 auto;
+    width: min(calc(100% - 34px), 340px);
+    padding: 12px;
+    border: 1px solid var(--ft-frame);
+    border-radius: 18px;
+    background: var(--ft-paper);
+    color: var(--ft-ink);
+    box-shadow: 0 12px 40px #20160e55;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  }
+  #fulltake-cat-placement .ft-detail::backdrop { background: #201915b0; }
+  #fulltake-cat-placement .ft-detail-top { display: flex; justify-content: end; margin: 0 0 6px; }
+  #fulltake-cat-placement .ft-close {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    background: none;
+    color: inherit;
+    border: 0;
+    border-radius: 50%;
+  }
+  #fulltake-cat-placement .ft-close svg.lucide { width: 19px !important; height: 19px !important; }
+  #fulltake-cat-placement .ft-detail-photo { display: block; max-width: 100%; max-height: 430px; width: auto; height: auto; margin: auto; border-radius: 5px; }
+  #fulltake-cat-placement .ft-detail-status { display: flex; justify-content: center; align-items: center; gap: 9px; margin-top: 10px; }
+  #fulltake-cat-placement .ft-detail-caption { margin: 0; text-align: center; color: var(--ft-muted); font-size: 13px; }
+  #fulltake-cat-placement .ft-detail-cat { width: 49px; height: 48px; object-fit: contain; }
+
+  @media (max-width: 350px) {
+    #fulltake-cat-placement .ft-days { padding-inline: 8px; }
+    #fulltake-cat-placement .ft-meal { padding-inline: 7px; }
+    #fulltake-cat-placement .ft-mark { --ft-mark-size: 32px; }
+  }
+  #fulltake-cat-placement [hidden] { display: none !important; }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById("fulltake-cat-placement");
+  const assets = {
+    hungry: "../../../../FullTake/Assets.xcassets/CatStillHungry.imageset/Cat.png",
+    right: "../../../../FullTake/Assets.xcassets/CatJustRight.imageset/Cat.png",
+    full: "../../../../FullTake/Assets.xcassets/CatTooFull.imageset/Cat.png",
+    dusk: "../assets/dinner.webp",
+    pancakes: "../assets/pancakes-original.webp",
+    noodles: "../../T-016-after-meal/assets/meal.jpg",
+    greens: "./greens.webp"
+  };
+  const mealsByDay = [
+    { name: "昨天", date: "12月1日", meals: [
+      { kind: "晚餐", time: "18:42", icon: "moon-star", photo: "dusk", cat: "full", status: "很撑" }
+    ] },
+    { name: "今天", date: "12月2日", meals: [
+      { kind: "早餐", time: "08:12", icon: "sunrise", photo: "pancakes", cat: "hungry", status: "还饿" },
+      { kind: "午餐", time: "11:21", icon: "sun", photo: "noodles", cat: "right", status: "刚刚好" },
+      { kind: "午餐", time: "12:05", icon: "sun", photo: "greens", cat: null, status: "待补记" }
+    ] }
+  ];
+  const dialog = root.querySelector(".ft-detail");
+  dialog.querySelector(".ft-close").addEventListener("click", () => dialog.close());
+  const sampleCanvas = document.createElement("canvas");
+  sampleCanvas.width = sampleCanvas.height = 21;
+  const context = sampleCanvas.getContext("2d", { willReadFrequently: true });
+  const variants = [...root.querySelectorAll("[data-layout]")];
+  const latestCompleted = mealsByDay.flatMap(day => day.meals).findLast(meal => meal.cat);
+
+  function node(tag, className, text) {
+    const item = document.createElement(tag);
+    if (className) item.className = className;
+    if (text) item.textContent = text;
+    return item;
+  }
+
+  function icon(name) {
+    const symbol = node("i");
+    symbol.dataset.lucide = name;
+    symbol.setAttribute("aria-hidden", "true");
+    return symbol;
+  }
+
+  function image(src, className) {
+    const img = node("img", className);
+    img.src = src;
+    img.alt = "";
+    return img;
+  }
+
+  function mealCaption(meal, day) {
+    return `${day.date} · ${meal.time} · ${meal.kind} · ${meal.status}`;
+  }
+
+  function showMeal(meal, day) {
+    dialog.querySelector(".ft-detail-photo").src = assets[meal.photo];
+    dialog.querySelector(".ft-detail-caption").textContent = mealCaption(meal, day);
+    const detailCat = dialog.querySelector(".ft-detail-cat");
+    detailCat.hidden = !meal.cat;
+    if (meal.cat) detailCat.src = assets[meal.cat];
+    else detailCat.removeAttribute("src");
+    dialog.showModal();
+  }
+
+  function mealButton(className, meal, day, label = mealCaption(meal, day)) {
+    const button = node("button", `${className} cursor-interaction`);
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", () => showMeal(meal, day));
+    return button;
+  }
+
+  function mealRow(meal, day, choice) {
+    const row = node("div", choice ? "ft-meal ft-has-choice" : "ft-meal");
+    const fog = node("span", "ft-fog");
+    fog.setAttribute("aria-hidden", "true");
+    const mealPhoto = assets[meal.photo];
+    const backdrop = image(mealPhoto);
+    fog.append(backdrop);
+    const photo = node("span", "ft-photo-stack");
+    photo.setAttribute("aria-hidden", "true");
+    photo.append(image(mealPhoto, "ft-photo-soft"), image(mealPhoto, "ft-photo"));
+
+    const mark = node("span", "ft-mark");
+    mark.setAttribute("aria-hidden", "true");
+    mark.dataset.tone = meal.photo === "dusk" ? "chalk" : "ink";
+    mark.append(icon(meal.icon));
+
+    row.append(fog, photo, mark, mealButton("ft-photo-target", meal, day));
+    if (choice) row.append(choice);
+    if (!meal.cat) {
+      const pending = node("span", "ft-pending");
+      pending.setAttribute("aria-hidden", "true");
+      pending.append(icon("clock-3"));
+      row.append(pending);
+    }
+    backdrop.addEventListener("load", () => updateMark(row));
+    return row;
+  }
+
+  function catChoice(meal, day, choices) {
+    const button = node("button", "ft-cat-choice cursor-interaction");
+    button.type = "button";
+    const paw = node("span", "ft-paw");
+    paw.append(icon("paw-print"));
+    const cat = image(assets[meal.cat], "ft-cat");
+    button.append(paw, cat);
+    const update = active => {
+      button.setAttribute("aria-pressed", String(active));
+      cat.hidden = !active;
+      paw.hidden = active;
+      button.setAttribute("aria-label", active ?
+        `收起${day.name}${meal.time}的小猫，${meal.status}` :
+        `看${day.name}${meal.time}${meal.kind}的小猫`);
+    };
+    choices.push(update);
+    update(meal === latestCompleted);
+    button.addEventListener("click", () => {
+      const wasOpen = button.getAttribute("aria-pressed") === "true";
+      for (const setActive of choices) setActive(!wasOpen && setActive === update);
+    });
+    return button;
+  }
+
+  function updateMark(row) {
+    const backdrop = row.querySelector(".ft-fog img");
+    const mark = row.querySelector(".ft-mark");
+    const width = row.clientWidth;
+    if (!width || !backdrop.naturalWidth || !context) return;
+
+    const height = row.clientHeight;
+    const reference = row.getBoundingClientRect();
+    const glyph = mark.getBoundingClientRect();
+    const centerX = (glyph.left + glyph.width / 2 - reference.left) / width;
+    const centerY = (glyph.top + glyph.height / 2 - reference.top) / height;
+    const style = getComputedStyle(backdrop);
+    const positionX = parseFloat(style.objectPosition) / 100;
+    const scale = Math.max(width / backdrop.naturalWidth, height / backdrop.naturalHeight);
+    const coveredWidth = backdrop.naturalWidth * scale;
+    const coveredHeight = backdrop.naturalHeight * scale;
+    const zoom = 1.28;
+    const center = (coordinate, visibleSize, coveredSize, anchor) => {
+      const beforeZoom = ((coordinate - .5) / zoom + .5) * visibleSize;
+      return Math.min(.98, Math.max(.02, (beforeZoom + (coveredSize - visibleSize) * anchor) / coveredSize));
+    };
+    const x = center(centerX, width, coveredWidth, positionX) * backdrop.naturalWidth;
+    const y = center(centerY, height, coveredHeight, .5) * backdrop.naturalHeight;
+    const radius = Math.min(56, Math.max(24, parseFloat(getComputedStyle(root).getPropertyValue("--ft-blur")) * 1.5)) / (scale * zoom);
+    const size = Math.min(radius * 2, backdrop.naturalWidth, backdrop.naturalHeight);
+    const left = Math.min(backdrop.naturalWidth - size, Math.max(0, x - size / 2));
+    const top = Math.min(backdrop.naturalHeight - size, Math.max(0, y - size / 2));
+
+    context.drawImage(backdrop, left, top, size, size, 0, 0, 21, 21);
+    let pixels;
+    try { pixels = context.getImageData(0, 0, 21, 21).data; }
+    catch { return; }
+    let luminance = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      luminance += .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2];
+    }
+    const paper = getComputedStyle(row.closest(".ft-phone")).backgroundColor.match(/[\d.]+/g);
+    const background = paper ? .2126 * paper[0] + .7152 * paper[1] + .0722 * paper[2] : 240;
+    const toned = luminance / 441 * .71 + background * .29;
+    mark.dataset.tone = toned >= 137 ? "ink" : "chalk";
+  }
+
+  for (const variant of variants) {
+    variant.append(root.querySelector("[data-diary]").content.cloneNode(true));
+    const layout = variant.dataset.layout;
+    const choices = [];
+    const days = variant.querySelector(".ft-days");
+    for (const day of mealsByDay) {
+      const group = node("section", "ft-day");
+      const dateLine = node("div", "ft-date-line");
+      const heading = node("h3", "", day.name);
+      heading.append(node("small", "", day.date));
+      dateLine.append(heading);
+      const lastOfDay = day.meals.findLast(meal => meal.cat);
+      if (layout === "day" && lastOfDay) {
+        const cat = mealButton("ft-day-cat", lastOfDay, day, `${day.name}最近一次补记，${mealCaption(lastOfDay, day)}`);
+        cat.append(image(assets[lastOfDay.cat]));
+        dateLine.append(cat);
+      }
+      group.append(dateLine);
+      for (const meal of day.meals) {
+        const choice = layout === "tap" && meal.cat ? catChoice(meal, day, choices) : null;
+        group.append(mealRow(meal, day, choice));
+      }
+      days.append(group);
+    }
+    if (layout === "footer" && latestCompleted) {
+      const day = mealsByDay.find(day => day.meals.includes(latestCompleted));
+      const moment = mealButton("ft-moment", latestCompleted, day, `最近一次补记，${mealCaption(latestCompleted, day)}`);
+      moment.append(node("span", "ft-moment-time", `${day.name} ${latestCompleted.time}`),
+        image(assets[latestCompleted.cat], "ft-cat"));
+      days.after(moment);
+    }
+  }
+  if (globalThis.lucide) lucide.createIcons();
+
+  const refresh = () => root.querySelectorAll(".ft-meal").forEach(updateMark);
+  const resize = new ResizeObserver(refresh);
+  for (const variant of variants) resize.observe(variant);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refresh);
+
+  const settings = { blur: 25, catSize: 97 };
+  function applySettings() {
+    root.style.setProperty("--ft-blur", `${settings.blur}px`);
+    root.style.setProperty("--ft-cat", `${settings.catSize}px`);
+    refresh();
+  }
+  if (globalThis.Tweak) {
+    const tweak = new Tweak({ container: root, onChange: applySettings });
+    tweak.addSlider(settings, "blur", { label: "背景虚化", min: 15, max: 42, unit: "px" });
+    tweak.addSlider(settings, "catSize", { label: "小猫大小", min: 64, max: 103, unit: "px" });
+  }
+})();
+</script>

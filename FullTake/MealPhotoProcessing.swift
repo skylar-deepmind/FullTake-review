@@ -41,19 +41,40 @@ enum MealPhotoProcessing {
     private static let context = CIContext(options: [.cacheIntermediates: false])
     private static let storedMaxPixels = 1920
 
+    static let warmUp: Void = {
+        // Exercise the Vision request before the first full-resolution photo arrives.
+        if let image = CGContext(data: nil, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 0,
+                                 space: colorSpace, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)?.makeImage() {
+            _ = try? segmentation(for: image)
+        }
+        _ = FoodCoverageModel.bundled
+    }()
+
     static func prepare(_ data: Data, model: () -> MealSubjectModel? = { .bundled },
                         foodModel: () -> FoodCoverageModel? = { .bundled }) throws -> PreparedMealPhoto {
+        let original = try prepareOriginal(data)
+        let cutout = try prepareCutout(data, model: model, foodModel: foodModel)
+        return PreparedMealPhoto(original: original.data, format: original.format, cutout: cutout)
+    }
+
+    static func prepareOriginal(_ data: Data) throws -> (data: Data, format: MealPhotoFormat) {
         try Task.checkCancellation()
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let normalized = downsample(source, maxPixels: storedMaxPixels) else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        let original = try compactOriginal(data, source: source, normalized: normalized)
+        return try compactOriginal(data, source: source, normalized: normalized)
+    }
+
+    static func prepareCutout(_ data: Data, model: () -> MealSubjectModel? = { .bundled },
+                              foodModel: () -> FoodCoverageModel? = { .bundled }) throws -> PreparedMealPhoto.Cutout? {
         try Task.checkCancellation()
-        let analysisImage = downsample(source, maxPixels: 1024) ?? normalized
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let analysisImage = downsample(source, maxPixels: 1024)
+                ?? downsample(source, maxPixels: storedMaxPixels) else { return nil }
         let cutout = try? cutout(for: analysisImage, model: model, foodModel: foodModel)
         try Task.checkCancellation()
-        return PreparedMealPhoto(original: original.data, format: original.format, cutout: cutout)
+        return cutout
     }
 
     private static func compactOriginal(_ data: Data, source: CGImageSource, normalized: CGImage)

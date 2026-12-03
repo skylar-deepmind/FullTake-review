@@ -8,10 +8,10 @@ import UIKit
 // callback queue until they are delivered to the main actor.
 final class Camera: NSObject, ObservableObject, @unchecked Sendable {
     enum State {
-        case starting, ready, capturing, unavailable, denied, failed
+        case idle, starting, ready, capturing, unavailable, denied, failed
     }
 
-    @MainActor @Published private(set) var state: State = .starting
+    @MainActor @Published private(set) var state: State = .idle
     @MainActor @Published private(set) var exposureBias: Float = 0
     @MainActor private(set) var exposureRange: ClosedRange<Float>?
     let session = AVCaptureSession()
@@ -22,32 +22,57 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
     private var exposureChange: DispatchGroup?
     private var captureTime: (Date, TimeZone)?
     private var capturedJPEG: Data?
+    @MainActor private var startRequest: UUID?
     @MainActor private var onPhoto: ((CapturedPhoto) -> Void)?
 
     @MainActor
-    func start() async {
+    func prepare() {
+        guard AVCaptureDevice.authorizationStatus(for: .video) == .authorized else { return }
+        queue.async { [self] in
+            if device == nil { try? configure() }
+        }
+    }
+
+    @MainActor
+    func start() {
+        guard state != .starting, state != .ready, state != .capturing else { return }
         #if DEBUG
         if TestLaunch.cameraFixture != nil {
             state = .ready
             return
         }
         #endif
+        #if targetEnvironment(simulator)
+        state = .unavailable
+        #else
         guard AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) != nil else {
             state = .unavailable
             return
         }
         state = .starting
-        let allowed: Bool
+        let request = UUID()
+        startRequest = request
         switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .authorized: allowed = true
-        case .notDetermined: allowed = await AVCaptureDevice.requestAccess(for: .video)
-        default: allowed = false
-        }
-        guard !Task.isCancelled else { return }
-        guard allowed else {
+        case .authorized:
+            startSession(request)
+        case .notDetermined:
+            Task {
+                let allowed = await AVCaptureDevice.requestAccess(for: .video)
+                guard startRequest == request else { return }
+                if allowed {
+                    startSession(request)
+                } else {
+                    state = .denied
+                }
+            }
+        default:
             state = .denied
-            return
         }
+        #endif
+    }
+
+    @MainActor
+    private func startSession(_ request: UUID) {
         queue.async { [self] in
             do {
                 if device == nil { try configure() }
@@ -62,17 +87,24 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
                     }
                 }
                 DispatchQueue.main.async { [self] in
+                    guard startRequest == request else { return }
                     exposureRange = range
                     exposureBias = 0
                     state = running ? .ready : .failed
                 }
             } catch {
-                DispatchQueue.main.async { [self] in state = .failed }
+                DispatchQueue.main.async { [self] in
+                    if startRequest == request { state = .failed }
+                }
             }
         }
     }
 
+    @MainActor
     func stop() {
+        startRequest = nil
+        onPhoto = nil
+        state = .idle
         queue.async { [self] in
             if session.isRunning { session.stopRunning() }
         }
@@ -117,7 +149,7 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
                     DispatchQueue.main.async { [self] in finishCapture(nil) }
                     return
                 }
-                let settings = AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.jpeg])
+                let settings = Self.photoSettings()
                 output.capturePhoto(with: settings, delegate: self)
             }
             if let exposureChange {
@@ -167,13 +199,17 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
 
     @MainActor
     private func finishCapture(_ photo: CapturedPhoto?) {
-        let completion = onPhoto
+        guard let completion = onPhoto else { return }
         onPhoto = nil
         if let photo {
-            completion?(photo)
+            completion(photo)
         } else {
             state = .failed
         }
+    }
+
+    private static func photoSettings() -> AVCapturePhotoSettings {
+        AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.jpeg])
     }
 
     private func configure() throws {
@@ -182,9 +218,9 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
         }
         let input = try AVCaptureDeviceInput(device: device)
         session.beginConfiguration()
-        defer { session.commitConfiguration() }
         session.sessionPreset = .photo
         guard session.canAddInput(input), session.canAddOutput(output) else {
+            session.commitConfiguration()
             throw CocoaError(.featureUnsupported)
         }
         session.addInput(input)
@@ -192,6 +228,8 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
         if let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(90) {
             connection.videoRotationAngle = 90
         }
+        session.commitConfiguration()
+        output.setPreparedPhotoSettingsArray([Self.photoSettings()], completionHandler: nil)
         self.device = device
     }
 }
@@ -243,6 +281,7 @@ private struct CameraPreview: UIViewRepresentable {
     }
 
     func updateUIView(_ view: PreviewView, context: Context) {
+        view.orientPreview()
         view.onFocus = acceptsFocus ? onFocus : nil
         view.isUserInteractionEnabled = acceptsFocus
         view.isAccessibilityElement = acceptsFocus
@@ -259,6 +298,10 @@ private struct CameraPreview: UIViewRepresentable {
 
         override func layoutSubviews() {
             super.layoutSubviews()
+            orientPreview()
+        }
+
+        func orientPreview() {
             if let connection = preview.connection, connection.isVideoRotationAngleSupported(90) {
                 connection.videoRotationAngle = 90
             }
@@ -350,7 +393,7 @@ struct CameraScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-    @StateObject private var camera = Camera()
+    @ObservedObject var camera: Camera
     @State private var focusPoint: CGPoint?
     @State private var stage = Stage.camera
     @State private var showsPhotoLibrary = false
@@ -379,30 +422,36 @@ struct CameraScreen: View {
         }
     }
 
+    private var capturedPhoto: CapturedPhoto? {
+        guard case let .processing(.capture(photo)) = stage else { return nil }
+        return photo
+    }
+
     var body: some View {
         Group {
             switch stage {
-            case .camera:
+            case .camera, .processing(.capture):
                 viewfinder
+                    .task(id: capturedPhoto?.date) {
+                        if let capturedPhoto { await loadPreview(.capture(capturedPhoto)) }
+                    }
                     .alert("无法预览餐照", isPresented: $previewFailed) {
                         Button("好", role: .cancel) {}
                     } message: {
                         Text("请重试，或换一张照片。")
                     }
-            case let .processing(input):
+            case let .processing(.library(item)):
                 ZStack {
                     Color.black.ignoresSafeArea()
                     VStack(spacing: 20) {
-                        ProgressView(input.isFromLibrary ? "正在导入餐照…" : "正在处理餐照…")
-                        if input.isFromLibrary {
-                            Button("取消") { stage = .camera }
-                                .buttonStyle(.bordered)
-                        }
+                        ProgressView("正在导入餐照…")
+                        Button("取消") { stage = .camera }
+                            .buttonStyle(.bordered)
                     }
                     .tint(.white)
                     .foregroundStyle(.white)
                 }
-                .task { await loadPreview(input) }
+                .task { await loadPreview(.library(item)) }
             case let .review(source, fromLibrary):
                 CaptureReviewView(
                     source: source, result: preparedReview, retryTitle: fromLibrary ? "重新选择照片" : "重拍",
@@ -437,11 +486,21 @@ struct CameraScreen: View {
             camera.stop()
             stage = .processing(.library(item))
         }
+        .task {
+            #if !targetEnvironment(simulator)
+            #if DEBUG
+            guard TestLaunch.cameraFixture == nil else { return }
+            #endif
+            await Task.detached(priority: .utility) {
+                autoreleasepool { _ = MealPhotoProcessing.warmUp }
+            }.value
+            #endif
+        }
         .onDisappear { camera.stop() }
     }
 
     private var viewfinder: some View {
-        let showsPreview = camera.state == .ready || camera.state == .capturing
+        let showsPreview = camera.state == .starting || camera.state == .ready || camera.state == .capturing
         let cameraCanvas = Color(rgb: 0x151412)
         return VStack(spacing: 8) {
             HStack {
@@ -471,9 +530,7 @@ struct CameraScreen: View {
                 }
 
                 switch camera.state {
-                case .starting, .capturing:
-                    ProgressView()
-                case .ready:
+                case .idle, .starting, .capturing, .ready:
                     EmptyView()
                 case .unavailable:
                     Text("当前设备无法使用相机")
@@ -490,9 +547,7 @@ struct CameraScreen: View {
                 case .failed:
                     VStack(spacing: 16) {
                         Text("拍摄失败")
-                        Button("重试") {
-                            Task { await camera.start() }
-                        }
+                        Button("重试", action: camera.start)
                         .buttonStyle(.bordered)
                     }
                 }
@@ -516,14 +571,14 @@ struct CameraScreen: View {
         .background(cameraCanvas.ignoresSafeArea())
         .foregroundStyle(.white)
         .tint(.white)
-        .task { await camera.start() }
+        .onAppear { camera.start() }
         .onDisappear { focusPoint = nil }
         .onChange(of: camera.state) { _, state in
             if state != .ready { focusPoint = nil }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, camera.state == .denied {
-                Task { await camera.start() }
+                camera.start()
             }
         }
     }
@@ -545,7 +600,6 @@ struct CameraScreen: View {
                 if showsShutter {
                     Button {
                         camera.capture { photo in
-                            camera.stop()
                             stage = .processing(.capture(photo))
                         }
                     } label: {
@@ -553,6 +607,8 @@ struct CameraScreen: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("拍摄")
+                    .disabled(camera.state != .ready)
+                    .opacity(camera.state == .ready ? 1 : 0.5)
                 } else {
                     Color.clear.accessibilityHidden(true)
                 }
@@ -590,10 +646,13 @@ struct CameraScreen: View {
                 }
             }.value
             guard !Task.isCancelled, case .processing = stage else { return }
+            camera.stop()
             stage = .review(source, fromLibrary: input.isFromLibrary)
         } catch {
             guard !Task.isCancelled, case .processing = stage else { return }
+            camera.stop()
             stage = .camera
+            camera.start()
             previewFailed = true
         }
     }
@@ -606,19 +665,19 @@ struct CameraScreen: View {
         let worker = Task.detached(priority: .userInitiated) {
             #if DEBUG
             if let fixtureDelay { try await Task.sleep(for: fixtureDelay) }
+            if let fixture {
+                let prepared = try TestLaunch.prepareCapture(source.data, fixture: fixture)
+                return ReviewedMealPhoto(prepared, original: source.original)
+            }
             #endif
+            async let original = autoreleasepool {
+                try MealPhotoProcessing.prepareOriginal(source.data)
+            }
+            let cutout = try autoreleasepool { try MealPhotoProcessing.prepareCutout(source.data) }
+            let photo = try await original
             try Task.checkCancellation()
-            return try autoreleasepool {
-                let prepared: PreparedMealPhoto
-                #if DEBUG
-                if let fixture {
-                    prepared = try TestLaunch.prepareCapture(source.data, fixture: fixture)
-                } else {
-                    prepared = try MealPhotoProcessing.prepare(source.data)
-                }
-                #else
-                prepared = try MealPhotoProcessing.prepare(source.data)
-                #endif
+            return autoreleasepool {
+                let prepared = PreparedMealPhoto(original: photo.data, format: photo.format, cutout: cutout)
                 return ReviewedMealPhoto(prepared, original: source.original)
             }
         }

@@ -38,3 +38,11 @@
 
 - 2026-12-03 用户确认首版保留详情页，并要求将拍照提速和照片压缩一起更新到 iPhone。以 `25d2f12` 构建签名 Release 1.0（构建 11），核对 App、实时活动扩展的签名和版本以及两套随包模型。[签名构建](../../DerivedData/Verification/T-031/Installed/signed.log)
 - 在 iPhone 15 Pro Max 将构建 10 原位更新为构建 11，并启动确认进程仍在运行。更新前已有 10 条记录，24 个既有文件的路径、大小和修改时间均保留。安装后把应用留给用户实拍。[安装日志](../../DerivedData/Verification/T-031/Installed/install.log) · [启动日志](../../DerivedData/Verification/T-031/Installed/launch.log) · [记录核对](../../DerivedData/Verification/T-031/Installed/verification.txt)
+
+## 继续优化取景和拍后响应
+
+- 已授权时在首页准备相机会话，点「记一餐」时开始取景，可与页面转场重叠。取景一可用即可拍摄。快门按下后保留取景，快门暂时变暗以显示已接收操作，拿到第一张预览图就切换到确认页。首次授权、不可用和拍摄失败仍有对应反馈。相册导入保留进度和取消入口。[相机代码](../../FullTake/Camera.swift) · [Apple 拍摄资源准备接口](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput/setpreparedphotosettingsarray(_:completionhandler:))
+- 打开拍摄页时，在后台预热 Vision 前景请求和食物覆盖模型。拍后让 HEIC 压缩和装盘判断并行。从相册选取的照片使用相同处理路径。确认仍保存画面对应的装盘或完整原图。144 张照片的存储文件、装盘判断和蒙版逐字节一致，其中 47 张有装盘结果。在 Mac 上用相同照片对照，处理耗时中位数从 54.6 ms 降到 46.0 ms。[顺序处理数据](../../DerivedData/Verification/T-031/Response/batch-baseline.json) · [并行处理数据](../../DerivedData/Verification/T-031/Response/batch-candidate.json)
+- iPhone 15 Pro Max 上两版隔离 Debug 包各实拍 9 次。快门到预览的中位数为 825 → 796 ms，多数耗时在系统交回照片前。预览到可确认中位数为 228 → 176 ms，范围为 211–1843 → 169–184 ms。快门到可确认中位数为 1045 → 980 ms。旧版首轮首次授权与缓存条件有差异，长尾数据用于描述各自观察到的范围。已授权的冷进程首次打开相机到会话就绪，旧版两次为 450–453 ms，新版三次为 416–431 ms。同一进程内重新打开，旧版为 345–355 ms，新版为 390–410 ms。取景计时以会话可用为准，未逐帧测量显示时刻。[阶段数据](../../DerivedData/Verification/T-031/Response/summary.txt)
+- iOS 18.6 模拟器 22 项通过、3 项真机或新系统用例按预期跳过。紧凑屏幕复核了相册重选、保存和重启，按原照片时区存下唯一一张 HEIC。iPhone 15 Pro Max 通过多轮开关相机、拍摄、重拍和确认，复核点按对焦、拖动曝光和确认后返回今天。[模拟器回归](../../DerivedData/Verification/T-031/Response/simulator.xcresult) · [相册复测](../../DerivedData/Verification/T-031/Response/album-final.xcresult) · [照片时间和文件](../../DerivedData/Verification/T-031/Response/album-verified.txt) · [真机对照用例](../../DerivedData/Verification/T-031/Response/baseline.xcresult) · [真机新版用例](../../DerivedData/Verification/T-031/Response/candidate.xcresult)
+- 签名 Release 1.0（构建 16）已原位更新 iPhone 15 Pro Max 上的构建 15，并启动确认进程在运行。安装前后 12 条餐记录和 28 个文件的路径、大小和修改时间一致。用于计时的隔离包已清理。[签名构建](../../DerivedData/Verification/T-031/Response/signed16.log) · [安装核对](../../DerivedData/Verification/T-031/Response/install-verification.txt)

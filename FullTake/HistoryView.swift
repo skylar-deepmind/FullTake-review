@@ -7,6 +7,7 @@ struct HistoryView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var path: [Route] = []
     @State private var showsCamera = false
+    @State private var camera = Camera()
     @State private var showsEarlier = false
     @State private var returningToToday = 0
     @State private var isWaitingForToday = false
@@ -120,8 +121,9 @@ struct HistoryView: View {
                 }
             }
             .onOpenURL(perform: openMeal)
+            .task { camera.prepare() }
             .fullScreenCover(isPresented: $showsCamera) {
-                CameraScreen(journalColorScheme: colorScheme) { photo, date, timeZone in
+                CameraScreen(camera: camera, journalColorScheme: colorScheme) { photo, date, timeZone in
                     let meal = try store.add(photo, capturedAt: date, timeZone: timeZone)
                     if !journal.recent.contains(where: { $0.meals.contains(where: { $0.id == meal.id }) }) {
                         openDay(containing: meal)
@@ -478,7 +480,10 @@ struct HistoryView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("back-to-today")
             } else {
-                Button { showsCamera = true } label: {
+                Button {
+                    camera.start()
+                    showsCamera = true
+                } label: {
                     HStack(spacing: 10) {
                         Image(decorative: "JournalCamera").resizable().frame(width: 24, height: 24)
                         Text("记一餐")

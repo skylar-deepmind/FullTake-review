@@ -33,3 +33,8 @@
 
 - 首页样式的今天和昨天桌布使用滑动操作，点照片不跳转。历史回顾的单日桌布另有单餐入口，昨天经月视图选日期进入单日回顾时也能点开。同一餐的入口行为取决于所在视图，与有没有装盘无关。[日记入口](../../FullTake/HistoryView.swift) · [单日桌布](../../FullTake/JournalArchive.swift)
 - 详情可放大查看单张餐照、看确切时间和餐别，以及查看或补记饱腹感。装盘餐照多一个原图和装盘切换按钮。历史桌布长按即有分享和删除，详情本身不承担这两项操作。保留详情入口，待有独立照片预览承接原图和时间时再考虑合并页面。[详情界面](../../FullTake/MealDetailView.swift)
+
+## 签名真机更新
+
+- 2026-12-03 用户确认首版保留详情页，并要求将拍照提速和照片压缩一起更新到 iPhone。以 `25d2f12` 构建签名 Release 1.0（构建 11），核对 App、实时活动扩展的签名和版本以及两套随包模型。[签名构建](../../DerivedData/Verification/T-031/Installed/signed.log)
+- 在 iPhone 15 Pro Max 将构建 10 原位更新为构建 11，并启动确认进程仍在运行。更新前已有 10 条记录，24 个既有文件的路径、大小和修改时间均保留。安装后把应用留给用户实拍。[安装日志](../../DerivedData/Verification/T-031/Installed/install.log) · [启动日志](../../DerivedData/Verification/T-031/Installed/launch.log) · [记录核对](../../DerivedData/Verification/T-031/Installed/verification.txt)

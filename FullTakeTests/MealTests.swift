@@ -420,6 +420,7 @@ final class MealTests: XCTestCase {
     func testCarouselKeepsAnUnwrappedPositionAndLoadsOldActivities() throws {
         let payload = Data(#"{"fullness":"stillHungry","saved":false}"#.utf8)
         var state = try JSONDecoder().decode(MealActivityAttributes.ContentState.self, from: payload)
+        XCTAssertTrue(state.matchesSelection(.stillHungry, revision: 0))
         for (offset, fullness) in [Fullness.tooFull, .justRight, .stillHungry].enumerated() {
             state.shift(.previous)
             XCTAssertEqual(state.position, -1 - offset)
@@ -430,9 +431,13 @@ final class MealTests: XCTestCase {
             XCTAssertEqual(state.position, -2 + offset)
             XCTAssertEqual(state.fullness, fullness)
         }
-        state.select(.stillHungry)
+        state.shift(.previous)
         XCTAssertEqual(state.position, 0)
         XCTAssertEqual(state.fullness, .stillHungry)
+        XCTAssertEqual(state.revision, 8)
+        XCTAssertFalse(state.matchesSelection(.stillHungry, revision: 0))
+        XCTAssertFalse(state.matchesSelection(.justRight, revision: state.revision))
+        XCTAssertTrue(state.matchesSelection(.stillHungry, revision: state.revision))
         let encoded = try JSONEncoder().encode(state)
         XCTAssertEqual(try JSONDecoder().decode(MealActivityAttributes.ContentState.self, from: encoded), state)
     }

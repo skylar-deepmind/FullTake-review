@@ -9,18 +9,20 @@ struct MealActivityAttributes: ActivityAttributes {
         var fullness: Fullness = .stillHungry
         var saved = false
         private var carouselPosition: Int?
+        private var selectionRevision: Int?
 
         var position: Int { carouselPosition ?? fullness.carouselIndex }
+        var revision: Int { selectionRevision ?? 0 }
 
         mutating func shift(_ direction: Fullness.Direction) {
             let next = position + direction.rawValue
             carouselPosition = next
             fullness = .atCarouselPosition(next)
+            selectionRevision = revision + 1
         }
 
-        mutating func select(_ option: Fullness) {
-            guard option != fullness else { return }
-            shift(fullness.adjacent(.next) == option ? .next : .previous)
+        func matchesSelection(_ option: Fullness, revision displayedRevision: Int) -> Bool {
+            fullness == option && revision == displayedRevision
         }
     }
 
@@ -39,7 +41,8 @@ struct MealActivityAttributes: ActivityAttributes {
 @MainActor
 enum MealActivityCoordinator {
     private static let logger = Logger(subsystem: "FullTake", category: "MealActivity")
-    private static var handling: Set<String> = []
+    private static var pendingSelections: [String: Task<Void, Never>] = [:]
+    private static var saving: Set<String> = []
     #if DEBUG
     static weak var testStore: MealStore?
     #endif
@@ -78,17 +81,39 @@ enum MealActivityCoordinator {
         }
     }
 
-    static func shift(_ direction: Fullness.Direction, in id: String) async {
-        guard let activity = active(id), handling.insert(id).inserted else { return }
-        defer { handling.remove(id) }
+    static func shift(_ direction: Fullness.Direction, in id: String, revision: Int) async {
+        if let pending = pendingSelections[id] {
+            await pending.value
+            return
+        }
+        guard let activity = active(id), activity.content.state.revision == revision,
+              !saving.contains(id) else { return }
         var state = activity.content.state
         state.shift(direction)
-        await activity.update(ActivityContent(state: state, staleDate: nil))
+        let content = ActivityContent(state: state, staleDate: nil)
+        let pending = Task {
+            #if DEBUG
+            if activity.attributes.testStoreID != nil,
+               ProcessInfo.processInfo.arguments.contains("--ui-test-delay-island-update") {
+                try? await Task.sleep(for: .seconds(3))
+            }
+            #endif
+            await activity.update(content)
+        }
+        pendingSelections[id] = pending
+        defer { pendingSelections.removeValue(forKey: id) }
+        await pending.value
     }
 
-    static func save(_ fullness: Fullness, in id: String) async throws {
-        guard let activity = active(id), handling.insert(id).inserted else { return }
-        defer { handling.remove(id) }
+    static func save(_ fullness: Fullness, in id: String, revision: Int) async throws {
+        if let pending = pendingSelections[id] {
+            // Returning during the update can make WidgetKit re-render the old selection.
+            await pending.value
+            return
+        }
+        guard let activity = active(id), activity.content.state.matchesSelection(fullness, revision: revision),
+              saving.insert(id).inserted else { return }
+        defer { saving.remove(id) }
         let store = storage(for: activity.attributes)
         let mealID = activity.attributes.mealID
         guard let meal = store.meals.first(where: { $0.id == mealID }), meal.fullness == nil else {
@@ -98,7 +123,6 @@ enum MealActivityCoordinator {
 
         try store.recordFullness(fullness, for: mealID)
         var state = activity.content.state
-        state.select(fullness)
         state.saved = true
         let content = ActivityContent(state: state, staleDate: nil)
         await activity.update(content)
@@ -143,17 +167,19 @@ struct ShiftMealCatIntent: LiveActivityIntent {
 
     @Parameter(title: "活动") var activityID: String
     @Parameter(title: "方向") var step: Int
+    @Parameter(title: "画面版本", default: 0) var revision: Int
 
     init() {}
 
-    init(activityID: String, direction: Fullness.Direction) {
+    init(activityID: String, direction: Fullness.Direction, revision: Int) {
         self.activityID = activityID
         self.step = direction.rawValue
+        self.revision = revision
     }
 
     func perform() async throws -> some IntentResult {
         if let direction = Fullness.Direction(rawValue: step) {
-            await MealActivityCoordinator.shift(direction, in: activityID)
+            await MealActivityCoordinator.shift(direction, in: activityID, revision: revision)
         }
         return .result()
     }
@@ -165,17 +191,19 @@ struct SaveMealCatIntent: LiveActivityIntent {
 
     @Parameter(title: "活动") var activityID: String
     @Parameter(title: "饱腹感") var option: String
+    @Parameter(title: "画面版本", default: 0) var revision: Int
 
     init() {}
 
-    init(activityID: String, fullness: Fullness) {
+    init(activityID: String, fullness: Fullness, revision: Int) {
         self.activityID = activityID
         self.option = fullness.rawValue
+        self.revision = revision
     }
 
     func perform() async throws -> some IntentResult {
         if let fullness = Fullness(rawValue: option) {
-            try await MealActivityCoordinator.save(fullness, in: activityID)
+            try await MealActivityCoordinator.save(fullness, in: activityID, revision: revision)
         }
         return .result()
     }

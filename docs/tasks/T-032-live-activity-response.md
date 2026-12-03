@@ -27,3 +27,10 @@
 - 在 iPhone 15 Pro Max（iOS 27.2.1）和 iPhone 17 Pro 模拟器（iOS 26.3.1）用 3 秒诊断延迟覆盖同侧双击、左右和右左快速交替、确认前抢先点中间和确认后保存。同一界面版本只切一档，抢先保存未写入，最终日记只有一条「刚刚好」。iOS 18.6 回归 22 项通过、3 项跳过。[真机用例](../../DerivedData/Verification/T-032/Production/device-joined.xcresult) · [模拟器用例](../../DerivedData/Verification/T-032/Production/sim-joined.xcresult) · [iOS 18.6 回归](../../DerivedData/Verification/T-032/Production/regression.xcresult)
 - 真机和模拟器截图都显示，同侧双击会在提交前撤回到上一档，两个方向交替时系统会同时呈现两侧开关的预览。测试了合成预览图层与提交前覆盖点击区。前者可减少叠影，但双击仍会回退且两侧预览可能与最终档位不符；后者干扰首次点击。快点时画面尚未达到验收条件。[真机截图](../../DerivedData/Verification/T-032/Production/device-joined-shots/manifest.json) · [分支与合成试验](../../DerivedData/Verification/T-032/Production/sim-conditional.xcresult) · [覆盖点击区试验](../../DerivedData/Verification/T-032/Production/sim-shield.xcresult)
 - 候选未装入正式应用，主工作分支只保留试验记录。iPhone 的构建 12 保持在位，在 iPhone 和模拟器清理了隔离试验包与自动化 runner。[安装清单核对](../../DerivedData/Verification/T-032/Production/apps-after-research.json)
+
+## 单次点击验收与构建 13 真机更新
+
+- 用户确认日常很少快速连点，以单次点按能立刻看到换档反应为验收重点。保留三只猫、点击两侧预先换档与点中间保存。两个方向共用预绘轨道，预览层合成后交给系统展示。系统确认前的保存不会写入旧档，同一界面版本只提交一次切换。确认前快速反复点击时，系统预览仍可能短暂跳回或跳到另一档。
+- 用 iPhone 15 Pro Max 的隔离应用对系统状态提交加入 3 秒诊断延迟。左右分别单点，确认前后的猫咪区域像素完全一致，且确认前的无障碍树仍是旧档。确认前抢先点中间、同侧双击及两侧交替均未写入旧档，最终确认后只保存了目标档位。正式包的切换路径没有诊断延迟。[真机用例](../../DerivedData/Verification/T-032/Build13/iphone.xcresult) · [画面对照结果](../../DerivedData/Verification/T-032/Build13/single-press-proof.txt)
+- iOS 18.6 模拟器 22 项通过，3 项需要真机或新系统的用例按预期跳过。[模拟器回归](../../DerivedData/Verification/T-032/Build13/regression.xcresult)
+- 签名 Release 1.0（构建 13）已原位安装到 iPhone 15 Pro Max 并启动。升级前 11 条餐记录、26 个原有文件的路径、大小与修改时间一致。隔离测试包与 runner 已清理。[签名构建](../../DerivedData/Verification/T-032/Build13/signed.log) · [安装核对](../../DerivedData/Verification/T-032/Build13/install-verification.txt)

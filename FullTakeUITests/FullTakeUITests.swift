@@ -404,6 +404,89 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
+    func testIslandPreviewsBothDirectionsAndRejectsUnconfirmedSave() throws {
+        #if targetEnvironment(simulator)
+        guard #available(iOS 26.0, *) else { throw XCTSkip("需要可测试灵动岛的 iOS 模拟器。") }
+        #endif
+        continueAfterFailure = false
+        let app = launch(seed: false, cameraFixture: "original", delayIslandUpdate: true)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let record = app.buttons["record-meal"]
+        record.tap()
+        let shutter = app.buttons["拍摄"]
+        XCTAssertTrue(shutter.waitForExistence(timeout: 10))
+        shutter.tap()
+        let confirm = enabledPhotoSaveButton(in: app)
+        XCTAssertTrue(confirm.waitForExistence(timeout: 8))
+        confirm.tap()
+        XCTAssertTrue(record.waitForExistence(timeout: 6))
+        XCUIDevice.shared.press(.home)
+
+        let compact = springboard.descendants(matching: .any).matching(NSPredicate(
+            format: "label IN %@", ["待补记", "测速补记", "测速餐照"]
+        )).firstMatch
+        if compact.waitForExistence(timeout: 4), compact.isHittable {
+            compact.press(forDuration: 0.7)
+        } else {
+            springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.46, dy: 0.033)).press(forDuration: 0.7)
+        }
+
+        let initial = springboard.buttons["还饿"]
+        let middle = springboard.buttons["刚刚好"]
+        let last = springboard.buttons["很撑"]
+        XCTAssertTrue(initial.waitForExistence(timeout: 8))
+        let frame = initial.frame
+        let center = springboard.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+        let pitch = 78 * frame.width / 72
+        let left = center.withOffset(CGVector(dx: -pitch, dy: 0))
+        let right = center.withOffset(CGVector(dx: pitch, dy: 0))
+
+        right.tap()
+        screenshot("右侧单点确认前")
+        XCTAssertTrue(initial.exists)
+        XCTAssertTrue(middle.waitForExistence(timeout: 8))
+        screenshot("右侧单点确认后")
+
+        left.tap()
+        screenshot("左侧单点确认前")
+        XCTAssertTrue(middle.exists)
+        XCTAssertTrue(initial.waitForExistence(timeout: 8))
+        screenshot("左侧单点确认后")
+
+        screenshot("连点前的还饿")
+
+        right.doubleTap()
+        screenshot("右侧连点后的预览")
+        center.tap()
+        screenshot("右侧连点及抢先保存后的预览")
+        XCTAssertTrue(middle.waitForExistence(timeout: 8))
+        XCTAssertFalse(last.exists)
+        screenshot("右侧一次确认")
+
+        left.tap()
+        right.tap()
+        screenshot("左右连点后的预览")
+        XCTAssertTrue(initial.waitForExistence(timeout: 8))
+        XCTAssertFalse(middle.exists)
+        screenshot("左侧一次确认")
+
+        right.tap()
+        left.tap()
+        screenshot("右左连点后的预览")
+        XCTAssertTrue(middle.waitForExistence(timeout: 8))
+        XCTAssertFalse(initial.exists)
+        middle.tap()
+        XCTAssertTrue(middle.waitForNonExistence(timeout: 6))
+        app.activate()
+        let completed = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "刚刚好"
+        ))
+        XCTAssertTrue(completed.firstMatch.waitForExistence(timeout: 8))
+        XCTAssertEqual(completed.count, 1)
+    }
+
+    @MainActor
     func testPhysicalCameraAndLiveActivity() throws {
         #if targetEnvironment(simulator)
         throw XCTSkip("需要带灵动岛和相机的 iPhone 真机。")
@@ -463,11 +546,11 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertEqual(photoFrame.width, 128 * scale, accuracy: 2)
         XCTAssertEqual(photoFrame.height, 64 * scale, accuracy: 2)
         XCTAssertEqual(photoFrame.maxY - firstCatFrame.midY, 28 * scale, accuracy: 2)
-        XCTAssertLessThan(photoFrame.maxX, springboard.buttons["切换到很撑"].frame.minX)
+        XCTAssertLessThan(photoFrame.maxX, islandSwitch(to: "很撑", in: springboard).frame.minX)
         screenshot("真机-灵动岛展开")
 
         func switchIsland(from current: String, to next: String, left: Bool) {
-            let button = springboard.buttons["切换到\(next)"]
+            let button = islandSwitch(to: next, in: springboard)
             XCTAssertTrue(button.waitForExistence(timeout: 8))
             let center = springboard.buttons[current].frame
             // SpringBoard scales both the hit target and its spacing into screen coordinates.
@@ -540,8 +623,14 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
+    private func islandSwitch(to title: String, in springboard: XCUIApplication) -> XCUIElement {
+        springboard.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "切换到\(title)")).firstMatch
+    }
+
+    @MainActor
     private func launch(seed: Bool, cameraFixture: String? = nil, archive: Bool = false,
-                        yesterdayOnly: Bool = false, delayCameraReview: Bool = false) -> XCUIApplication {
+                        yesterdayOnly: Bool = false, delayCameraReview: Bool = false,
+                        delayIslandUpdate: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "--ui-test-store", UUID().uuidString,
@@ -552,6 +641,7 @@ final class FullTakeUITests: XCTestCase {
         if yesterdayOnly { app.launchArguments.append("--ui-test-yesterday-only") }
         if let cameraFixture { app.launchArguments += ["--ui-test-camera", cameraFixture] }
         if delayCameraReview { app.launchArguments.append("--ui-test-delay-camera-review") }
+        if delayIslandUpdate { app.launchArguments.append("--ui-test-delay-island-update") }
         app.launch()
         return app
     }

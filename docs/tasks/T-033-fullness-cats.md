@@ -59,3 +59,9 @@ A single ginger tabby kitten in a true cat-loaf pose, horizontal body physically
 所选坐姿由内置 ImageGen 使用上一节 A、C 共用提示词和同一组参考，追加以下姿态提示词。
 
 Compact proud sphinx pose with both short aligned front paws naturally tucked against the body and visible as two tiny cream toes, elbows touching the ground, rear legs folded beneath the torso, tail curled beside the rump. Kitten's chest and neck are held conspicuously upright, with its head clearly above the cream toes, ears relaxed and symmetrical, whiskers gently outward, eyes gently closed and small content smile. Angle three-quarter to viewer, vertically substantial oval silhouette with rounded back and minimal horizontal spread. Looks quietly content and balanced. Place the head above upright chest, never resting on the ground; front-to-back footprint is short and tidy.
+
+## 替换应用素材
+
+- 将三张定稿裁去多余透明边缘，保留少量透明留边。应用内使用最长边 600 px 的版本，覆盖日记、详情、补记和分享图。初次实测中灵动岛将两张较大的图显示为灰色占位。实时活动扩展改用自己的资源目录，保留原素材名称，以同一套定稿导出最长边 240 px 的版本。[初测截图](../../DerivedData/Verification/T-033/island-preview.png) · [Apple 实时活动图像尺寸说明](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities)
+- 真机隔离版复测确认三只猫都完整显示。左右切换、连点时的保存保护和最终回写通过。iOS 18.6 模拟器应用回归通过 22 项，3 项真机或新系统用例跳过，日记截图核对了并爪坐姿和摊趴图。签名 Release 包核对了应用与扩展内的两种资源尺寸。[真机结果](../../DerivedData/Verification/T-033/iphone-final.xcresult) · [灵动岛截图](../../DerivedData/Verification/T-033/island-final-1.png) · [模拟器回归](../../DerivedData/Verification/T-033/regression.xcresult) · [日记截图](../../DerivedData/Verification/T-033/journal-preview.png) · [应用资源](../../DerivedData/Verification/T-033/app-assets.json) · [扩展资源](../../DerivedData/Verification/T-033/island-assets.json)
+- 签名 Release 1.0（构建 17）已在 iPhone 15 Pro Max 上原位更新并启动。更新前后的 11 条餐记录、26 个文件的路径、大小与修改时间一致，真机隔离验证包已清理。[签名构建](../../DerivedData/Verification/T-033/signed17-final.log) · [安装核对](../../DerivedData/Verification/T-033/install-verification.txt)

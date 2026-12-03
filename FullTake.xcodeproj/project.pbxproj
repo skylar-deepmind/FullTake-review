@@ -43,7 +43,7 @@
 		F01600000000000000000010 /* MealPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9434821C505761C7FB75102D /* MealPhoto.swift */; };
 		F01600000000000000000011 /* MealStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1251C85F58A79F78CB5D848 /* MealStore.swift */; };
 		F01600000000000000000012 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8780AF4C32E65150F36FA234 /* Palette.swift */; };
-		F01600000000000000000013 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E37462A2C585212EDBB033BF /* Assets.xcassets */; };
+		F01600000000000000000013 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F01600000000000000000035 /* Assets.xcassets */; };
 		F01600000000000000000014 /* FullTakeActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = F01600000000000000000006 /* FullTakeActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -119,6 +119,7 @@
 		F01600000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F01600000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F01600000000000000000006 /* FullTakeActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FullTakeActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F01600000000000000000035 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -196,6 +197,7 @@
 			isa = PBXGroup;
 			children = (
 				F01600000000000000000003 /* MealActivityWidget.swift */,
+				F01600000000000000000035 /* Assets.xcassets */,
 				F01600000000000000000005 /* Info.plist */,
 			);
 			path = FullTakeActivity;

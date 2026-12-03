@@ -4,7 +4,6 @@ import argparse
 import html
 from pathlib import Path
 import re
-import shutil
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +14,7 @@ LANGUAGES = {
     "zh-Hans": ("简体中文", "使用支持", "隐私政策", "页面导航", "语言"),
     "zh-Hant": ("繁體中文", "使用支援", "隱私權政策", "頁面導覽", "語言"),
 }
+LANGUAGE_CHOICES = {"zh-Hans": "简", "zh-Hant": "繁", "en": "En"}
 
 
 def path_for(language, page):
@@ -39,46 +39,68 @@ def body_for(language, page):
     return "\n    ".join(blocks)
 
 
-def render(language, page, automatic=False):
-    _, support, privacy, navigation, switch = LANGUAGES[language]
-    title = privacy if page == "privacy" else support
-    alternate = []
+def localized_link_text(index):
+    return "".join(
+        f'<span data-language-copy="{language}">{copy[index]}</span>'
+        for language, copy in LANGUAGES.items()
+    )
+
+
+def navigation_labels(language, index):
+    labels = " ".join(f'data-label-{tag.lower()}="{copy[index]}"' for tag, copy in LANGUAGES.items())
+    return f'aria-label="{LANGUAGES[language][index]}" {labels}'
+
+
+def render(language, page, language_script, language_style, automatic=False):
+    title_index = 2 if page == "privacy" else 1
+    title = LANGUAGES[language][title_index]
+    alternate = [
+        f'<link rel="alternate" hreflang="{option}" href="{path_for(option, page)}">'
+        for option in LANGUAGES
+    ]
     switches = []
-    for option, (name, *_) in LANGUAGES.items():
+    for option, short_label in LANGUAGE_CHOICES.items():
+        current = ' aria-current="page"' if option == language else ""
+        name = LANGUAGES[option][0]
         href = path_for(option, page)
-        alternate.append(f'<link rel="alternate" hreflang="{option}" href="{href}">')
-        current = ' aria-current="page"' if option == language and not automatic else ""
-        switches.append(f'<a href="{href}" hreflang="{option}" lang="{option}"{current}>{name}</a>')
+        switches.append(f'<a href="{href}" hreflang="{option}" lang="{option}" aria-label="{name}"'
+                        f' data-language-choice{current}>{short_label}</a>')
     fallback = "/privacy/" if page == "privacy" else "/"
     alternate.append(f'<link rel="alternate" hreflang="x-default" href="{fallback}">')
     head_links = "\n  ".join(alternate)
-    script = '<script src="/language.js"></script>' if automatic else ""
+    automatic_language = " data-auto-language" if automatic else ""
     current_support = ' aria-current="page"' if page == "support" else ""
     current_privacy = ' aria-current="page"' if page == "privacy" else ""
     switch_links = " ".join(switches)
+    content = "\n    ".join(
+        f'<section data-language-copy="{option}">\n'
+        f'      <h1>{copy[title_index]}</h1>\n'
+        f'      {body_for(option, page)}\n    </section>'
+        for option, copy in LANGUAGES.items()
+    )
     return f"""<!doctype html>
-<html lang="{language}">
+<html lang="{language}"{automatic_language}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title} · FullTake</title>
   <link rel="icon" href="/cat.png" type="image/png">
   <link rel="stylesheet" href="/site.css">
+  <style>{language_style}</style>
   {head_links}
-  {script}
+  <script>{language_script}</script>
 </head>
 <body>
   <header class="wrap">
-    <a class="brand" href="{path_for(language, 'support')}"><img src="/cat.png" alt="" width="42" height="42">FullTake</a>
-    <nav aria-label="{navigation}">
-      <a href="{path_for(language, 'support')}"{current_support}>{support}</a>
-      <a href="{path_for(language, 'privacy')}"{current_privacy}>{privacy}</a>
+    <a class="brand" href="{path_for(language, 'support')}" data-language-destination=""><img src="/cat.png" alt="" width="42" height="42">FullTake</a>
+    <nav {navigation_labels(language, 3)}>
+      <a href="{path_for(language, 'support')}" data-language-destination=""{current_support}>{localized_link_text(1)}</a>
+      <a href="{path_for(language, 'privacy')}" data-language-destination="privacy/"{current_privacy}>{localized_link_text(2)}</a>
     </nav>
-    <nav aria-label="{switch}">{switch_links}</nav>
+    <nav class="language-switch" {navigation_labels(language, 4)}>{switch_links}</nav>
   </header>
   <main class="wrap">
-    <h1>{title}</h1>
-    {body_for(language, page)}
+    {content}
   </main>
 </body>
 </html>
@@ -92,15 +114,18 @@ def main():
     for asset in ("cat.png", "site.css"):
         if not (dist / asset).is_file():
             parser.error(f"Missing static asset: {dist / asset}")
-    shutil.copyfile(Path(__file__).with_name("support-site-language.js"), dist / "language.js")
+    language_script = Path(__file__).with_name("support-site-language.js").read_text(encoding="utf-8")
+    language_style = Path(__file__).with_name("support-site-language.css").read_text(encoding="utf-8")
     for page in ("support", "privacy"):
         for language in LANGUAGES:
             target = dist / path_for(language, page).strip("/")
             target.mkdir(parents=True, exist_ok=True)
-            (target / "index.html").write_text(render(language, page), encoding="utf-8")
+            markup = render(language, page, language_script, language_style)
+            (target / "index.html").write_text(markup, encoding="utf-8")
         target = dist / ("privacy" if page == "privacy" else "")
         target.mkdir(parents=True, exist_ok=True)
-        (target / "index.html").write_text(render("en", page, automatic=True), encoding="utf-8")
+        markup = render("en", page, language_script, language_style, automatic=True)
+        (target / "index.html").write_text(markup, encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -236,3 +236,9 @@
 - iOS 18.6 模拟器通过 20 项回归，2 项真机用例按预期跳过。[模拟器回归](../DerivedData/Verification/T-029/Native/regression.xcresult)
 - 2026-12-03 依照翻盖桶预览校正桶身轮廓、桶盖把手与右侧转轴。滑动区只显示桶图，删除后提供「撤销」按钮。单日视图统一桌布比例和边距，单指横滑切换限制在天体模型触区。iPhone 通过日视图尺寸与空白横滑、天体切换、删除与撤销两项流程测试。构建 8 已原位安装并启动，更新前后 9 条本机记录标识一致。[真机画面](../DerivedData/Verification/T-029/Fidelity/device-fidelity.png) · [真机测试](../DerivedData/Verification/T-029/Fidelity/iphone.xcresult) · [安装](../DerivedData/Verification/T-029/Fidelity/install.log)
 - 构建 8 对应的 iOS 18.6 模拟器回归通过 20 项，2 项真机用例按预期跳过。[模拟器回归](../DerivedData/Verification/T-029/Fidelity/regression.xcresult)
+
+## T-030 历史回顾下拉阻力与提示三版预览
+
+- 状态 **已完成**，三版交互预览已交付审阅。
+- 2026-12-03 沿用用户确认的宽幅桌布，预览缝线绷紧、露出旧桌布、星轨点亮三种提示。短拉随手指展示提示，松手回到今天。越过门槛后松手进入昨天，切换历史回顾标题。三版按各自的阻力曲线和门槛运行。
+- 浏览器验证三版演示、返回今天及 320 px 深色外观下的单指短拉与长拉，也覆盖减少动态效果。[三版门槛对照](../DerivedData/Verification/T-030/threshold-comparison.png) · [窄屏历史](../DerivedData/Verification/T-030/dark-settled.png)

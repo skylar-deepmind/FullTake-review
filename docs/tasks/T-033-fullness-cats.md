@@ -4,6 +4,8 @@
 - 上排从左到右为「还饿」A 抬爪讨一口、B 探头闻香、C 站起来够。下排为「吃撑了」A 摊开趴平、B 侧倒露肚、C 扶地坐瘫。六张为独立透明 PNG，供选稿。
 - 逐张检查全身轮廓、前后肢、神态和间距，在暖白及深色底上检查边缘，并缩至约 62 px 核对姿态。B 的背景光晕经一次透明背景修订。修订稿与其余五张均按生成输出原样保存。
 
+高清选稿和备选原图已移至仓库外的 `FullTake-Design-Archive/T-033/`，以下保留原文件名。三张定稿的应用用图在 [App 资源目录](../../FullTake/Assets.xcassets)，灵动岛用图在 [实时活动资源目录](../../FullTakeActivity/Assets.xcassets)。
+
 ## 生成提示词
 
 使用内置 ImageGen，开启透明背景。参考图 1–3 依次为实装「还饿」「刚刚好」「很撑」；只有「吃撑了」三稿另输入旧版姿态参考。
@@ -14,17 +16,17 @@ Create one transparent full-body character illustration for FullTake, a meal dia
 
 ### 各稿追加提示词
 
-- [hungry-a](../design/T-033-fullness-cats/hungry-a.png)
+- hungry-a（`hungry-a.png`）
   Portrait-leaning centered composition, front three-quarter view. Hungry, gently asking for another bite. Sitting forward with its weight on one front paw and lifting the other small curved paw toward the viewer as if asking, ears angled forward, wide softly expectant amber eyes looking up toward a person, small slightly open mouth, a tiny rose tongue barely visible as the kitten moistens a lip. Tail on the ground curves to one side. Read as a polite, insistent request, with open eyes and paw different from reference 2's calm satisfied sit.
-- [hungry-b](../design/T-033-fullness-cats/hungry-b.png)
+- hungry-b（`hungry-b.png`）
   Horizontal full-body three-quarter side composition. Hungry kitten scenting the next bite. On its paws, hips up and back, reaching forward with lowered shoulders and a long extended neck as it sniffs low in front of itself. Eyes alert and fixed ahead, nose and whiskers reaching forward, one forepaw stepping out, tail lifted upright in a soft hook. Weight clearly on the feet and body tense with anticipation. The kitten seems to lean right out toward the smell. No visible target or dish.
-- [hungry-c](../design/T-033-fullness-cats/hungry-c.png)
+- hungry-c（`hungry-c.png`）
   Portrait-leaning frontal composition. Hungry kitten reaching up to see if there is more. It has risen briefly just on its hind paws, with two small forepaws lifted together at different heights close to its chest like a real kitten trying to reach up and peek at food above it. Full body including stable hind-paw footing and tail angled down for balance. Alert ears, chin tipped up, bright amber eyes fixed upward, little tongue touching the upper lip. Compact eager vertical silhouette and natural kitten anatomy.
-- [full-a](../design/T-033-fullness-cats/full-a.png)
+- full-a（`full-a.png`）
   Input image 4 is an OLDER cat to reference only for the feeling of gravity and fed-up eyes, keep all drawing and character from inputs 1–3. Wide, squat silhouette. Drowsily overstuffed kitten in a low three-quarter frontal belly-down sprawl, its big soft visible belly spreading out sideways, chin sunk completely to floor level slightly turned toward viewer, one front paw relaxed far forward and the other lying diagonally beside the cheek, rear paws relaxed at the sides and tail limp. Uneven half-open amber eyes, tiny relaxed downturned mouth, a funny 'one bite too many' look, comfortable and heavy. Avoid duplicating input 4's pose precisely.
-- [full-b](../design/T-033-fullness-cats/full-b.png)
+- full-b（`full-b.png`）
   Input image 4 is an OLDER posture/mood reference for the weight of the body, keep the exact drawing and character from inputs 1–3. A wide side-flopped overstuffed kitten, hip and shoulder fully on the ground, soft round cream belly visible raised sideways, hind legs resting forward and loosely apart, both small forepaws loosely resting against belly, one floppy paw opening out. Head low and turned toward viewer, one eye half open, the other gently squinting, cheeks slack and breathing out a small sigh with lightly parted lips. Tail lies flat at the back. Heavy and amused, natural cat anatomy, no pain or illness.
-- [full-c](../design/T-033-fullness-cats/full-c.png)
+- full-c（`full-c.png`）
   Input image 4 is an OLDER mood reference only, keep drawing and character from inputs 1–3. A three-quarter frontal semi-reclining slumped kitten after one bite too many. Low weight-heavy haunches gently rolled sideways, hind paws relaxed and pointing forward on the ground, broad rounded creamy abdomen visible, shoulder a little low, one naturally bent front paw lying lightly over the belly and the other foreleg out to the side as a prop. Eyes softly squinted and eyebrows relaxed, small closed wry mouth. Tail lies limp curving behind the rump. A clearly seated slouch with a wide low silhouette, real relaxed kitten anatomy.
 
 ### 还饿 B 的透明背景修订
@@ -33,8 +35,8 @@ Precise background extraction for a PNG app character asset. Image 1 is the edit
 
 ## 选定两端状态并补画「刚刚好」
 
-- 用户选定「还饿」[A 抬爪讨一口](../design/T-033-fullness-cats/hungry-a.png)和「吃撑了」[A 摊开趴平](../design/T-033-fullness-cats/full-a.png)。以这两张作为三组并排预览的两端。
-- 「刚刚好」新增 [A 侧坐回头](../design/T-033-fullness-cats/just-right-a.png)、[B 收爪伏卧](../design/T-033-fullness-cats/just-right-b.png)和 [C 四脚轻站](../design/T-033-fullness-cats/just-right-c.png)。在暖白底和深色底检查透明轮廓，并缩至约 62 px 逐组对照两端猫咪。本轮交付选稿素材及三档对照。
+- 用户选定「还饿」A 抬爪讨一口（`hungry-a.png`）和「吃撑了」A 摊开趴平（`full-a.png`）。以这两张作为三组并排预览的两端。
+- 「刚刚好」新增 A 侧坐回头（`just-right-a.png`）、B 收爪伏卧（`just-right-b.png`）和 C 四脚轻站（`just-right-c.png`）。在暖白底和深色底检查透明轮廓，并缩至约 62 px 逐组对照两端猫咪。本轮交付选稿素材及三档对照。
 
 ### 「刚刚好」生成提示词
 
@@ -53,8 +55,8 @@ A single ginger tabby kitten in a true cat-loaf pose, horizontal body physically
 
 ## 三档最终选稿
 
-- 用户截图选定[刚刚好 · 并爪坐姿](../design/T-033-fullness-cats/just-right-selected.png)。根据耳朵角度、双前爪和尾巴位置核对，截图对应上一轮首批生成的坐姿。原始透明 PNG 为 1085 × 1450 px，已逐字节核对归档文件。
-- 最终组合为[还饿 · 抬爪讨一口](../design/T-033-fullness-cats/hungry-a.png)、[刚刚好 · 并爪坐姿](../design/T-033-fullness-cats/just-right-selected.png)、[吃撑了 · 摊开趴平](../design/T-033-fullness-cats/full-a.png)。
+- 用户截图选定刚刚好 · 并爪坐姿（`just-right-selected.png`）。根据耳朵角度、双前爪和尾巴位置核对，截图对应上一轮首批生成的坐姿。原始透明 PNG 为 1085 × 1450 px，已逐字节核对归档文件。
+- 最终组合为还饿 · 抬爪讨一口（`hungry-a.png`）、刚刚好 · 并爪坐姿（`just-right-selected.png`）、吃撑了 · 摊开趴平（`full-a.png`）。
 
 所选坐姿由内置 ImageGen 使用上一节 A、C 共用提示词和同一组参考，追加以下姿态提示词。
 

@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Scan newly reachable files, including files deleted in a later commit."""
+
+import re
+import subprocess
+import sys
+
+
+LARGE_FILE = 1024 * 1024
+GENERATED = re.compile(
+    r"(^|/)(DerivedData|xcuserdata)(/|$)|"
+    r"\.(app|appex|xcarchive|xcresult|ipa|dSYM|xcactivitylog|mlmodelc)(/|$)",
+    re.IGNORECASE,
+)
+RUNTIME_ASSETS = (
+    "FullTake/Assets.xcassets/",
+    "FullTakeActivity/Assets.xcassets/",
+    "FullTake/Models/",
+)
+
+
+def git(*args, data=None):
+    return subprocess.check_output(
+        ["git", *args], input=data, text=True, encoding="utf-8", errors="replace"
+    )
+
+
+def main(remote_url):
+    tips = {
+        fields[1]
+        for line in sys.stdin
+        if (fields := line.split()) and fields[1].strip("0")
+    }
+    if not tips:
+        return 0
+
+    advertised = git("ls-remote", "--refs", "--", remote_url)
+    remote_oids = {line.split("\t", 1)[0] for line in advertised.splitlines()}
+    known = git("cat-file", "--batch-check=%(objectname) %(objecttype)", data="\n".join(remote_oids) + "\n")
+    ancestors = []
+    for line in known.splitlines():
+        object_id, _, kind = line.partition(" ")
+        if kind in {"commit", "tag"}:
+            ancestors.append("^" + object_id)
+    objects = git("rev-list", "--objects", "--stdin", data="\n".join([*tips, *ancestors]) + "\n")
+    if not objects:
+        return 0
+    entries = git("cat-file", "--batch-check=%(objecttype) %(objectsize) %(rest)", data=objects)
+
+    blocked = False
+    for line in entries.splitlines():
+        kind, value, path = line.split(" ", 2)
+        if kind != "blob":
+            continue
+        size = int(value)
+        generated = bool(GENERATED.search(path))
+        if size < LARGE_FILE and not generated:
+            continue
+        runtime = path.startswith(RUNTIME_ASSETS)
+        blocked |= generated or not runtime
+        label = "blocked" if generated or not runtime else "app asset"
+        print(f"pre-push ({label}): {size / 1024**2:.2f} MiB  {path}", file=sys.stderr)
+    if blocked:
+        print("Archive drafts and build outputs outside Git before pushing.", file=sys.stderr)
+    return int(blocked)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[2]))
+    except subprocess.CalledProcessError as error:
+        sys.exit(f"pre-push: could not verify outgoing Git objects ({error.returncode}).")

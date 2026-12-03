@@ -364,7 +364,7 @@ struct JournalDailySection: View {
                 .id(meal.id)
             }
         }
-        .frame(height: 87)
+        .aspectRatio(JournalCloth.aspectRatio, contentMode: .fit)
         .overlay(alignment: .trailing) {
             Group {
                 if let fullness = meals.first?.fullness {
@@ -377,7 +377,8 @@ struct JournalDailySection: View {
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
-        .clipShape(.rect(cornerRadius: 8))
+        .overlay { JournalStitch() }
+        .clipShape(.rect(cornerRadius: 5))
     }
 }
 

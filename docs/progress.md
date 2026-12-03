@@ -228,9 +228,11 @@
 
 ## T-029 垃圾桶图案与删除手势三版预览
 
-- 状态 **已完成**，签名构建 7 已在 iPhone 15 Pro Max 上原位安装并启动。
+- 状态 **已完成**，签名构建 8 已在 iPhone 15 Pro Max 上原位安装并启动。
 - 2026-12-03 预览包含翻盖桶、侧边按钮和投递盒。分别演示左滑开盖后松手删除、左滑露出后点按删除，以及把餐照拖入投口。三版均可撤销预览中的删除。
 - 在浏览器核对三版的滑动、确认和撤销，以及 320 px 深色外观和投递盒的单指触摸。[浅色对照](../DerivedData/Verification/T-029/inspection.png) · [深色对照](../DerivedData/Verification/T-029/inspection-dark.png)
 - 2026-12-03 用户选定「翻盖桶」继续细化。从松手位置接续餐垫离场，底色逐渐退淡，桶盖合拢后由下一餐平滑补位，预览外框保持稳定。浏览器复核分段动效、重播与撤销，以及 320 px 深色外观和减少动态效果下的触摸删除。[收尾关键帧](../DerivedData/Verification/T-029/Refined/sequence.png)
 - 2026-12-03 在原生首页实装「翻盖桶」。删除后提供 6 秒撤销，恢复时连同照片、抠图文件和元数据一起回到原位。真机通过继续左滑删除、点桶删除、撤销、重启和分享用例。签名 Release 1.0（构建 7）已装到 iPhone 15 Pro Max 并启动，升级前后的 9 条本机记录标识一致。[真机测试](../DerivedData/Verification/T-029/Native/iphone.xcresult) · [动画关键帧](../DerivedData/Verification/T-029/Native/animation-frames.jpg) · [安装](../DerivedData/Verification/T-029/Native/install.log)
 - iOS 18.6 模拟器通过 20 项回归，2 项真机用例按预期跳过。[模拟器回归](../DerivedData/Verification/T-029/Native/regression.xcresult)
+- 2026-12-03 依照翻盖桶预览校正桶身轮廓、桶盖把手与右侧转轴。滑动区只显示桶图，删除后提供「撤销」按钮。单日视图统一桌布比例和边距，单指横滑切换限制在天体模型触区。iPhone 通过日视图尺寸与空白横滑、天体切换、删除与撤销两项流程测试。构建 8 已原位安装并启动，更新前后 9 条本机记录标识一致。[真机画面](../DerivedData/Verification/T-029/Fidelity/device-fidelity.png) · [真机测试](../DerivedData/Verification/T-029/Fidelity/iphone.xcresult) · [安装](../DerivedData/Verification/T-029/Fidelity/install.log)
+- 构建 8 对应的 iOS 18.6 模拟器回归通过 20 项，2 项真机用例按预期跳过。[模拟器回归](../DerivedData/Verification/T-029/Fidelity/regression.xcresult)

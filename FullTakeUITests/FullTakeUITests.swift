@@ -96,12 +96,28 @@ final class FullTakeUITests: XCTestCase {
         if !orbit.exists { app.swipeDown() }
         XCTAssertTrue(orbit.waitForExistence(timeout: 5))
         XCTAssertEqual(orbit.value as? String, "日视图")
+        let yesterdayMeal = app.descendants(matching: .any)["meal-2026.11.27-lunch"]
+        let earlierMeal = app.buttons["meal-2026.11.24-lunch"]
+        XCTAssertTrue(earlierMeal.waitForExistence(timeout: 5))
+        XCTAssertEqual(earlierMeal.frame.minX, yesterdayMeal.frame.minX, accuracy: 2)
+        XCTAssertEqual(earlierMeal.frame.width, yesterdayMeal.frame.width, accuracy: 2)
+        XCTAssertEqual(earlierMeal.frame.height, yesterdayMeal.frame.height, accuracy: 2)
         screenshot("历史日视图")
+        let dateSpace = timeline.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(
+            dx: timeline.frame.width * 0.74, dy: earlierMeal.frame.minY - timeline.frame.minY - 24
+        ))
+        XCTAssertGreaterThan(dateSpace.screenPoint.y, timeline.frame.minY)
+        dateSpace.press(forDuration: 0.12, thenDragTo: dateSpace.withOffset(CGVector(dx: -94, dy: 0)))
+        XCTAssertEqual(orbit.value as? String, "日视图")
         orbit.swipeLeft()
         XCTAssertEqual(orbit.value as? String, "月视图")
         screenshot("历史月视图")
         let blank = app.coordinate(withNormalizedOffset: CGVector(dx: 0.74, dy: 0.76))
         blank.press(forDuration: 0.12, thenDragTo: blank.withOffset(CGVector(dx: -94, dy: 0)))
+        XCTAssertEqual(orbit.value as? String, "月视图")
+        blank.press(forDuration: 0.12, thenDragTo: blank.withOffset(CGVector(dx: 78, dy: 0)))
+        XCTAssertEqual(orbit.value as? String, "月视图")
+        orbit.swipeLeft()
         XCTAssertEqual(orbit.value as? String, "年视图")
         screenshot("历史年视图")
         orbit.swipeLeft()

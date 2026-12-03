@@ -2,13 +2,15 @@ import SwiftUI
 import UIKit
 
 struct JournalCloth: View {
+    static let aspectRatio: CGFloat = 382.0 / 142
+
     let kind: MealKind
     var tiled = false
 
     var body: some View {
         GeometryReader { geometry in
             if tiled, geometry.size.width > 0 {
-                let height = geometry.size.width * 142 / 382
+                let height = geometry.size.width / Self.aspectRatio
                 let count = max(1, Int(ceil(geometry.size.height / height)))
                 VStack(spacing: 0) {
                     ForEach(0..<count, id: \.self) { _ in
@@ -162,37 +164,47 @@ struct JournalSwipeProgress {
 
 struct JournalTrash: View {
     let progress: CGFloat
+    let ink: Color
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(.primary.opacity(0.10))
-                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.foreground, lineWidth: 1.8) }
-                .overlay {
-                    HStack(spacing: 6) {
-                        Capsule()
-                        Capsule()
-                    }
-                    .frame(width: 8.6, height: 11)
-                    .opacity(0.68)
+            let body = UnevenRoundedRectangle(topLeadingRadius: 3, bottomLeadingRadius: 10,
+                                              bottomTrailingRadius: 10, topTrailingRadius: 3)
+            body.fill(Palette.adaptive(0xFFFBF1, dark: 0xF5D7C9).opacity(0.19))
+                .overlay(alignment: .bottom) {
+                    body.strokeBorder(ink.opacity(0.12), lineWidth: 5)
+                        .mask(alignment: .bottom) { Rectangle().frame(height: 5) }
                 }
-                .frame(width: 27, height: 23)
-                .offset(x: 10.5, y: 17)
-            ZStack(alignment: .top) {
+                .overlay { body.strokeBorder(ink, lineWidth: 2) }
+                .overlay {
+                    HStack(spacing: 10) {
+                        Capsule().frame(width: 1)
+                        Capsule().frame(width: 1)
+                    }
+                    .frame(height: 12)
+                    .foregroundStyle(ink.opacity(0.64))
+                }
+                .frame(width: 28, height: 25)
+                .offset(x: 10, y: 17)
+            ZStack(alignment: .topLeading) {
                 UnevenRoundedRectangle(topLeadingRadius: 3, topTrailingRadius: 3)
-                    .strokeBorder(.foreground, lineWidth: 1.35)
-                    .frame(width: 10.5, height: 5)
+                    .strokeBorder(ink, lineWidth: 1.5)
+                    .frame(width: 11, height: 7)
+                    .frame(height: 5, alignment: .top)
+                    .clipped()
+                    .offset(x: 11, y: 1)
                 Capsule()
-                    .fill(.foreground.opacity(0.14))
-                    .overlay { Capsule().strokeBorder(.foreground, lineWidth: 1.8) }
-                    .frame(width: 34, height: 5.5)
-                    .offset(y: 4)
+                    .fill(Palette.adaptive(0xF9E9D8, dark: 0x754136))
+                    .overlay { Capsule().strokeBorder(ink, lineWidth: 2) }
+                    .frame(width: 34, height: 6)
+                    .offset(y: 6)
+                Circle().fill(ink).frame(width: 3, height: 3).offset(x: 30, y: 8)
             }
-            .frame(width: 34, height: 10)
-            .rotationEffect(.degrees(35 * progress), anchor: UnitPoint(x: 0.90, y: 0.76))
-            .offset(x: 7, y: 8)
+            .frame(width: 34, height: 12, alignment: .topLeading)
+            .rotationEffect(.degrees(35 * progress), anchor: UnitPoint(x: 31.0 / 34, y: 0.90))
+            .offset(x: 7, y: 7)
         }
-        .frame(width: 48, height: 42)
+        .frame(width: 48, height: 43, alignment: .topLeading)
         .accessibilityHidden(true)
     }
 }

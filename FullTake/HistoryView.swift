@@ -213,8 +213,6 @@ struct HistoryView: View {
                             )
                             .id(weekMonth)
                             Spacer(minLength: 1)
-                                .frame(maxWidth: .infinity)
-                                .modifier(archiveSwipe)
                         }
                     }
                     .frame(minHeight: geometry.size.height, alignment: .top)
@@ -276,7 +274,6 @@ struct HistoryView: View {
                         .padding(.bottom, 22)
                 }
             }
-            .modifier(archiveSwipe)
             VStack(alignment: .leading, spacing: JournalDayDetent.daySpacing) {
                 if let yesterday {
                     homeDay(yesterday).journalArchiveAnchor(yesterday.date)
@@ -600,20 +597,19 @@ struct HistoryView: View {
     }
 
     private func deletionReceipt(for deletion: MealStore.Deletion) -> some View {
-        HStack {
-            Text("已删除\(deletion.meal.kind.title)记录")
-                .font(.subheadline)
-            Spacer(minLength: 12)
-            Button("撤销") { undo(deletion) }
+        Button { undo(deletion) } label: {
+            Text("撤销")
                 .font(.subheadline.weight(.semibold))
-                .frame(minWidth: 44, minHeight: 44)
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("undo-meal-deletion")
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .foregroundStyle(Palette.journalInk)
+                .background(Palette.journalWash, in: Capsule())
         }
-        .padding(.horizontal, 16)
-        .foregroundStyle(Palette.journalInk)
-        .background(Palette.journalWash, in: .rect(cornerRadius: 16))
+        .buttonStyle(.plain)
         .shadow(color: .black.opacity(0.12), radius: 9, y: 3)
+        .accessibilityLabel("撤销删除\(deletion.meal.kind.title)")
+        .accessibilityIdentifier("undo-meal-deletion")
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     private func deleteFromHome(_ meal: Meal) -> Bool {
@@ -875,7 +871,7 @@ private struct JournalMealSwipe: View {
                 }
                 .sensoryFeedback(.impact(weight: .light), trigger: progress.isArmed) { _, armed in armed }
             }
-            .aspectRatio(382.0 / 142, contentMode: .fit)
+            .aspectRatio(JournalCloth.aspectRatio, contentMode: .fit)
         }
         .clipped()
         .allowsHitTesting(!isDeleting)
@@ -928,30 +924,22 @@ private struct JournalMealSwipe: View {
         return Button {
             finish(removes: true, width: width)
         } label: {
-            VStack(spacing: 4) {
-                let lid = isDeleting ? 0 : reduceMotion ? (progress.isArmed ? 1.0 : 0) : progress.lid
-                JournalTrash(progress: lid)
-                    .opacity(isDeleting ? 0.34 : 1)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.18).delay(0.18), value: isDeleting)
-                Text(progress.isArmed ? "松手删除" : "删除")
-                    .font(.caption.weight(.semibold))
-                    .fixedSize()
-                    .opacity(isDeleting ? 0 : 1)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.13), value: isDeleting)
-            }
-            .foregroundStyle(progress.isArmed && !isDeleting ? ivory : ink)
-            .opacity(min(1, Double(distance) / 46))
-            .frame(width: min(140, distance))
-            .frame(maxHeight: .infinity)
-            .frame(width: distance, alignment: .trailing)
-            .background {
-                ZStack {
-                    Palette.adaptive(0xF5E5D8, dark: 0x50312B)
-                    Palette.adaptive(0x983F35, dark: 0xAC5246)
-                        .opacity(isDeleting ? 0 : tint)
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.30), value: isDeleting)
+            let lid = isDeleting ? 0 : reduceMotion ? (progress.isArmed ? 1.0 : 0) : progress.lid
+            JournalTrash(progress: lid, ink: progress.isArmed && !isDeleting ? ivory : ink)
+                .opacity(isDeleting ? 0.34 : 1)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.18).delay(0.18), value: isDeleting)
+                .opacity(min(1, Double(distance) / 46))
+                .frame(width: min(140, distance))
+                .frame(maxHeight: .infinity)
+                .frame(width: distance, alignment: .trailing)
+                .background {
+                    ZStack {
+                        Palette.adaptive(0xF5E5D8, dark: 0x50312B)
+                        Palette.adaptive(0x983F35, dark: 0xAC5246)
+                            .opacity(isDeleting ? 0 : tint)
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.30), value: isDeleting)
+                    }
                 }
-            }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("删除这餐")

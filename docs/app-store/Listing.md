@@ -66,4 +66,4 @@ No account needed. Photos and records stay on your device. For iPhone with iOS 1
 - 首发定为免费，排除中国大陆。先通过内部 TestFlight 跑真机流程，正式版本选择审核通过后手动发布。其他地区随账户和当地要求确认。
 - App 隐私拟填「未收集数据」。餐照和模型处理留在设备上，用户自行通过系统分享。年龄分级据实际功能答题，由 App Store Connect 给出结果。出口合规据最终二进制和 Apple 问卷填写。
 - 欧盟分发需要在 App Store Connect 按实际情况确认经营者身份。如果适用，Apple 会验证并展示相关联系资料。公开支持邮箱和审核联系人独立填写。[Apple 的欧盟经营者要求](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)
-- 截图采用 iPhone 17 Pro 的 1206 × 2622 像素，顺序为「今天」「照片预览」「历史回顾」「分享预览」。以最终送审版本核对截图和文案。[本地截图](../../DerivedData/Verification/T-035/AppStoreScreenshots/) · [Apple 截图规格](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+- 三种语言各使用四张 iPhone 截图，顺序为「今天」「照片预览」「历史回顾」「分享预览」。在 iPhone 17 Pro Max 模拟器采集 1320 × 2868 像素原图，并导出 1206 × 2622 像素中屏版本。[大屏截图](../../DerivedData/Verification/T-037/AppStoreScreenshots/) · [中屏截图](../../DerivedData/Verification/T-037/AppStoreScreenshots-medium/) · [Apple 截图规格](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)

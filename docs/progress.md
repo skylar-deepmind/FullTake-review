@@ -284,9 +284,9 @@
 
 ## T-035 App Store 首发准备
 
-- 状态 **待收尾**，待确认正式支持和隐私网址，登录现有团队的 App Store Connect 核对应用记录和分发签名，再上内部 TestFlight 真机验收。
+- 状态 **待收尾**，正式支持与隐私网址已发布。待登录现有团队的 App Store Connect 核对应用记录和分发签名，再上内部 TestFlight 真机验收。
 - 已补应用内隐私入口、离线政策和 Apple 隐私清单，准备公开政策与支持页、商店资料和审核步骤。首发排除中国大陆，按免费、过审后手动发布准备。无签名 Release 归档和 22 项 iOS 18.6 模拟器回归通过。[首发准备与验证](tasks/T-035-app-store-prep.md)
-- 已生成并核对 Cloudflare Pages 发布包，等待登录 Cloudflare 后部署并验证正式地址。[正式网址](tasks/T-035-app-store-prep.md#正式支持和隐私网址)
+- Cloudflare Pages 正式地址已公开验证，并接入 App、README 和商店资料。[正式网址](tasks/T-035-app-store-prep.md#正式支持和隐私网址)
 
 ## T-036 App 与支持网站的语言切换
 

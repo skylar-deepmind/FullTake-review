@@ -25,4 +25,5 @@
 - 核对当前 GitHub 分支均早于引入临时地址的本地提交。临时地址仍在本地早期提交中，公开推送本次首发前需核对待上传历史也已移除该地址。
 - 删除默认地址后，iOS 18.6 模拟器通过简体中文、繁体中文和英文的离线隐私政策回归，README 链接与 GIF 体积检查通过。[模拟器结果](../../DerivedData/Verification/T-035/privacy-without-default-host.xcresult)
 - 按 Cloudflare Pages 的直接上传方式准备，拟用项目名 `fulltake-support`。已从仓库文案生成发布 ZIP，包含支持和隐私的两个入口、六个语言专属页、样式和图标。压缩包校验通过，展开文件与已有站点一致，未包含旧域名、托管配置或仓库文件。[发布 ZIP](../../DerivedData/Verification/T-035/CloudflarePages/fulltake-support.zip)
-- Cloudflare 后台当前会话停在登录页。登录后先在 Workers & Pages 创建 Pages 项目并直接上传 ZIP，再用 Cloudflare 分配的生产地址验证支持页和隐私页。发布地址以后台显示为准。
+- 已在 Cloudflare Pages 创建项目并直接上传 ZIP。未登录请求验证两个入口、六个语言专属页、样式和图标均返回 HTTP 200，内容逐字节与发布包一致。已将正式地址写入 App、README 和商店草稿。[技术支持](https://fulltake-support.pages.dev/) · [隐私政策](https://fulltake-support.pages.dev/privacy/)
+- 线上浏览器核对了 App 传入的语言参数、同页语言切换及支持邮箱。重新编译后确认 App 内的两个网址均指向 Cloudflare Pages，三语隐私入口的界面测试通过。[模拟器结果](../../DerivedData/Verification/T-035/CloudflarePages/app-privacy.xcresult)

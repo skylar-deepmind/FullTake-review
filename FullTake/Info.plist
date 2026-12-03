@@ -17,5 +17,9 @@
     </array>
     <key>NSSupportsLiveActivities</key>
     <true/>
+    <key>FullTakePrivacyPolicyURL</key>
+    <string>https://fulltake-support.pages.dev/privacy/</string>
+    <key>FullTakeSupportURL</key>
+    <string>https://fulltake-support.pages.dev/</string>
 </dict>
 </plist>

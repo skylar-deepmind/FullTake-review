@@ -8,6 +8,7 @@ struct HistoryView: View {
     @State private var path: [Route] = []
     @State private var showsCamera = false
     @State private var camera = Camera()
+    @State private var showsPrivacyPolicy = false
     @State private var showsEarlier = false
     @State private var returningToToday = 0
     @State private var isWaitingForToday = false
@@ -136,6 +137,9 @@ struct HistoryView: View {
             .sheet(item: $systemShare) { item in
                 SystemShareSheet(item: item)
             }
+            .sheet(isPresented: $showsPrivacyPolicy) {
+                PrivacyPolicyView()
+            }
             .confirmationDialog("删除这餐？", isPresented: Binding(
                 get: { archiveDeletion != nil }, set: { if !$0 { archiveDeletion = nil } }
             ), titleVisibility: .visible, presenting: archiveDeletion) { meal in
@@ -186,6 +190,22 @@ struct HistoryView: View {
             }
         }
         .frame(height: 68, alignment: .top)
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .trailing) {
+            if !archivesVisible {
+                Button {
+                    showsPrivacyPolicy = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 19))
+                        .foregroundStyle(Palette.journalMuted)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("隐私政策")
+            }
+        }
         .padding(.horizontal, 24)
         .animation(animation, value: archivesVisible)
     }

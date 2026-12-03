@@ -181,6 +181,14 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["FullTake"].exists)
         XCTAssertEqual(recordButton.label, "记一餐")
         screenshot("00-空日记首页")
+
+        app.buttons["隐私政策"].tap()
+        XCTAssertTrue(app.navigationBars["隐私政策"].waitForExistence(timeout: 5))
+        let policy = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "餐照和用餐记录")).firstMatch
+        XCTAssertTrue(policy.exists)
+        app.buttons["完成"].tap()
+        XCTAssertTrue(recordButton.isHittable)
+
         recordButton.tap()
         #if targetEnvironment(simulator)
         XCTAssertTrue(app.staticTexts["当前设备无法使用相机"].waitForExistence(timeout: 5))

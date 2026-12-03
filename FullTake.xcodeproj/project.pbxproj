@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A03500000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A03500000000000000000004 /* PrivacyInfo.xcprivacy */; };
+		A03500000000000000000002 /* PrivacyPolicy.md in Resources */ = {isa = PBXBuildFile; fileRef = A03500000000000000000005 /* PrivacyPolicy.md */; };
+		A03500000000000000000003 /* PrivacyPolicyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A03500000000000000000006 /* PrivacyPolicyView.swift */; };
 		A02702000000000000000002 /* JournalArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02701000000000000000002 /* JournalArchive.swift */; };
 		A02702000000000000000001 /* JournalArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02701000000000000000001 /* JournalArtwork.swift */; };
 		A02210000000000000000001 /* FoodCoverageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02210000000000000000005 /* FoodCoverageModel.swift */; };
@@ -86,6 +89,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A03500000000000000000004 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A03500000000000000000005 /* PrivacyPolicy.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = PrivacyPolicy.md; path = "docs/app-store/PrivacyPolicy.md"; sourceTree = SOURCE_ROOT; };
+		A03500000000000000000006 /* PrivacyPolicyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicyView.swift; sourceTree = "<group>"; };
 		A02701000000000000000002 /* JournalArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalArchive.swift; sourceTree = "<group>"; };
 		A02701000000000000000001 /* JournalArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalArtwork.swift; sourceTree = "<group>"; };
 		A02210000000000000000005 /* FoodCoverageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodCoverageModel.swift; sourceTree = "<group>"; };
@@ -159,6 +165,9 @@
 				A0220000000000000000000D /* U2Netp-Notice.txt */,
 				A1251C85F58A79F78CB5D848 /* MealStore.swift */,
 				8780AF4C32E65150F36FA234 /* Palette.swift */,
+				A03500000000000000000004 /* PrivacyInfo.xcprivacy */,
+				A03500000000000000000005 /* PrivacyPolicy.md */,
+				A03500000000000000000006 /* PrivacyPolicyView.swift */,
 				6688F8562E8058ED60D5F042 /* ShareImage.swift */,
 				9421DAEB918FA197801B5C52 /* TestLaunch.swift */,
 			);
@@ -327,6 +336,8 @@
 				1C992D20015CBFF0E4E56D80 /* Assets.xcassets in Resources */,
 				A0220000000000000000000C /* U2Netp-Notice.txt in Resources */,
 				A02210000000000000000004 /* FoodCoverage-Notice.txt in Resources */,
+				A03500000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+				A03500000000000000000002 /* PrivacyPolicy.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -362,6 +373,7 @@
 				BC5C40CF315643FCD0A16AEF /* MealStore.swift in Sources */,
 				BE7112C5804B70311F5C8E4B /* Palette.swift in Sources */,
 				5E68F0C920FB001C6EE9737E /* ShareImage.swift in Sources */,
+				A03500000000000000000003 /* PrivacyPolicyView.swift in Sources */,
 				674CA5BC0B75A52FB2ED1FA3 /* TestLaunch.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

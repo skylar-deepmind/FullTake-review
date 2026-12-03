@@ -57,3 +57,9 @@
 
 - 展开且待补记时，去掉标题行上方的 3 pt 留边，将标题与餐照及猫咪所在行的间距从 6 pt 增至 10 pt。两张同宽真机截图中，标题下沿到餐照上沿的可见留白从 5 px 增至 13 px。真机换档和保存复测通过，iOS 26.3.1 模拟器最大辅助字号下标题及时间完整显示，15 项测试通过。[真机调整后](../../DerivedData/Verification/T-032/HeaderSpacing/phone-final-1.png) · [间距测量](../../DerivedData/Verification/T-032/HeaderSpacing/gap.txt) · [真机结果](../../DerivedData/Verification/T-032/HeaderSpacing/iphone.xcresult) · [大字号截图](../../DerivedData/Verification/T-032/HeaderSpacing/sim-large-1.png) · [模拟器结果](../../DerivedData/Verification/T-032/HeaderSpacing/sim-large.xcresult)
 - 签名 Release 1.0（构建 19）已在 iPhone 15 Pro Max 原位更新并启动。安装前后的 11 条餐记录和 26 个文件的路径、大小及修改时间一致。[签名构建](../../DerivedData/Verification/T-032/HeaderSpacing/signed19.log) · [安装核对](../../DerivedData/Verification/T-032/HeaderSpacing/install-verification.txt)
+
+### 再上移标题行
+
+- 保留全宽区域的标题行，将「饭后补记」与时间额外上移 8 pt。两张同宽的真机截图中，餐照上沿位置一致，标题与餐照的可见间隙由 13 px 增至 29 px。真机左右换档与保存回写通过。iOS 26.3.1 模拟器最大辅助字号复测通过，共 15 项测试。[真机截图](../../DerivedData/Verification/T-032/HeaderRaised/phone-final-1.png) · [间距测量](../../DerivedData/Verification/T-032/HeaderRaised/gap.txt) · [真机结果](../../DerivedData/Verification/T-032/HeaderRaised/iphone-final.xcresult) · [大字号截图](../../DerivedData/Verification/T-032/HeaderRaised/sim-large-1.png) · [模拟器结果](../../DerivedData/Verification/T-032/HeaderRaised/sim-large.xcresult)
+- 第一次真机自动化选中了同时呈现的原有待补记活动，触发一次换档，未保存餐记录。重试给隔离测试活动加专用标记后完成换档和保存复测，标记仅存在于测试工程。
+- 签名 Release 1.0（构建 20）已在 iPhone 15 Pro Max 原位更新并启动。安装前后的 11 条餐记录和 26 个文件的路径、大小及修改时间一致，隔离验证包已清理。[签名构建](../../DerivedData/Verification/T-032/HeaderRaised/signed20.log) · [安装核对](../../DerivedData/Verification/T-032/HeaderRaised/install-verification.txt)

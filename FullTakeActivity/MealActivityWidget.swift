@@ -36,6 +36,7 @@ struct MealActivityWidget: Widget {
                             }
                             .lineLimit(1)
                             .padding(.horizontal, 4)
+                            .offset(y: -8)
                         }
                         MealActivityContent(context: context, inExpandedIsland: true)
                     }

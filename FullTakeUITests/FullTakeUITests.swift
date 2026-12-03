@@ -84,17 +84,16 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["昨天"].isHittable)
         let timeline = app.scrollViews["meal-timeline"]
         let todayTop = app.staticTexts["今天"].frame.minY
-        let start = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.67))
-        start.press(forDuration: 0.08, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 64)),
-                    withVelocity: .default, thenHoldForDuration: 0)
-        XCTAssertTrue(app.staticTexts["历史回顾"].waitForExistence(timeout: 5))
+        pullHistory(timeline, by: 64, velocity: .fast)
+        XCTAssertFalse(app.staticTexts["历史回顾"].exists)
         XCTAssertFalse(app.staticTexts["昨天"].isHittable)
-        XCTAssertLessThan(app.staticTexts["今天"].frame.minY - todayTop, 30)
-        screenshot("短划离开今天，历史标题已切换")
-        app.swipeDown()
-        XCTAssertTrue(app.staticTexts["昨天"].isHittable)
-        if !orbit.exists { app.swipeDown() }
+        XCTAssertEqual(app.staticTexts["今天"].frame.minY, todayTop, accuracy: 2)
+        pullHistory(timeline, by: 190)
         XCTAssertTrue(orbit.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["昨天"].isHittable)
+        XCTAssertEqual(app.staticTexts["昨天"].frame.minY, timeline.frame.minY, accuracy: 2)
+        screenshot("越过门槛松手后显示昨天")
+        timeline.swipeDown()
         XCTAssertEqual(orbit.value as? String, "日视图")
         let yesterdayMeal = app.descendants(matching: .any)["meal-2026.11.27-lunch"]
         let earlierMeal = app.buttons["meal-2026.11.24-lunch"]
@@ -151,10 +150,10 @@ final class FullTakeUITests: XCTestCase {
         continueAfterFailure = false
         let app = launch(seed: true, archive: true)
         let orbit = app.buttons["journal-orbit"]
-        app.swipeDown()
-        if !orbit.exists { app.swipeDown() }
-        XCTAssertTrue(orbit.waitForExistence(timeout: 5))
         let timeline = app.scrollViews["meal-timeline"]
+        XCTAssertTrue(app.staticTexts["今天"].waitForExistence(timeout: 5))
+        pullHistory(timeline, by: 190)
+        XCTAssertTrue(orbit.waitForExistence(timeout: 5))
         timeline.pinch(withScale: 0.55, velocity: -1)
         XCTAssertEqual(orbit.value as? String, "月视图")
         timeline.pinch(withScale: 0.55, velocity: -1)
@@ -293,7 +292,8 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertLessThan(pending.frame.maxY, timeline.frame.midY)
         screenshot("拍照返回今天，昨天位于取景范围外")
 
-        timeline.swipeDown()
+        pullHistory(timeline, by: 190)
+        XCTAssertTrue(yesterday.waitForExistence(timeout: 5))
         XCTAssertTrue(yesterday.isHittable)
         timeline.swipeUp()
         XCTAssertFalse(yesterday.isHittable)
@@ -524,6 +524,13 @@ final class FullTakeUITests: XCTestCase {
         let start = handle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         start.press(forDuration: 0.55, thenDragTo: start.withOffset(CGVector(dx: distance, dy: 0)),
                     withVelocity: .slow, thenHoldForDuration: 0.35)
+    }
+
+    @MainActor
+    private func pullHistory(_ timeline: XCUIElement, by distance: CGFloat, velocity: XCUIGestureVelocity = .default) {
+        let start = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.48))
+        start.press(forDuration: 0.08, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
+                    withVelocity: velocity, thenHoldForDuration: 0.24)
     }
 
     @MainActor

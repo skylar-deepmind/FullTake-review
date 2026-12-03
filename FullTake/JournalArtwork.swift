@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 struct JournalCloth: View {
     static let aspectRatio: CGFloat = 382.0 / 142
@@ -219,8 +220,11 @@ final class JournalScrollActivity {
     }
 }
 
-struct JournalScrollProbe: UIViewRepresentable {
+struct JournalHistoryPullRegion: UIViewRepresentable {
     let activity: JournalScrollActivity
+    let enabled: Bool
+    let onChange: (CGFloat) -> Void
+    let onEnd: (CGFloat?) -> Void
 
     func makeUIView(context: Context) -> ProbeView {
         let view = ProbeView()
@@ -229,18 +233,154 @@ struct JournalScrollProbe: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: ProbeView, context: Context) {}
+    func updateUIView(_ view: ProbeView, context: Context) {
+        view.enabled = enabled
+        view.onChange = onChange
+        view.onEnd = onEnd
+        view.bindViewport()
+    }
 
-    final class ProbeView: UIView {
+    final class ProbeView: UIView, UIGestureRecognizerDelegate {
         weak var activity: JournalScrollActivity?
+        var enabled = false
+        var onChange: ((CGFloat) -> Void)?
+        var onEnd: ((CGFloat?) -> Void)?
         private weak var viewport: UIScrollView?
+        private lazy var pull: DownwardPull = {
+            let recognizer = DownwardPull(target: self, action: #selector(didPull(_:)))
+            recognizer.delegate = self
+            return recognizer
+        }()
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            if activity?.viewport === viewport { activity?.viewport = nil }
-            viewport = window == nil ? nil : enclosingJournalScrollView
-            if let viewport { activity?.viewport = viewport }
+            bindViewport()
         }
+
+        func bindViewport() {
+            let next = window == nil ? nil : enclosingJournalScrollView
+            let host = next == nil ? nil : window
+            guard viewport !== next || pull.view !== host else { return }
+            if activity?.viewport === viewport { activity?.viewport = nil }
+            pull.view?.removeGestureRecognizer(pull)
+            viewport = next
+            if let viewport, let host {
+                activity?.viewport = viewport
+                host.addGestureRecognizer(pull)
+                viewport.panGestureRecognizer.require(toFail: pull)
+            }
+        }
+
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            guard enabled, let viewport, viewport.bounds.contains(touch.location(in: viewport)) else { return false }
+            let insets = viewport.adjustedContentInset
+            let canScrollToday = viewport.contentSize.height + insets.top + insets.bottom > viewport.bounds.height + 8
+            return !canScrollToday || viewport.contentOffset.y <= -insets.top + 8
+        }
+
+        @objc private func didPull(_ recognizer: DownwardPull) {
+            let distance = recognizer.distance
+            switch recognizer.state {
+            case .began, .changed: onChange?(distance)
+            case .ended: onEnd?(distance)
+            case .cancelled, .failed: onEnd?(nil)
+            default: break
+            }
+        }
+    }
+
+    // Decide from actual touch movement so the scroll view can still take every other direction.
+    final class DownwardPull: UIGestureRecognizer {
+        private var finger: UITouch?
+        private var origin = CGPoint.zero
+        private(set) var distance: CGFloat = 0
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            guard finger == nil, touches.count == 1, let touch = touches.first else {
+                state = state == .possible ? .failed : .cancelled
+                return
+            }
+            finger = touch
+            origin = touch.location(in: view)
+        }
+
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+            guard let finger, touches.contains(finger) else { return }
+            let point = finger.location(in: view)
+            let horizontal = abs(point.x - origin.x)
+            let vertical = point.y - origin.y
+            distance = max(0, vertical)
+            if state == .possible {
+                guard max(horizontal, abs(vertical)) >= 8 else { return }
+                state = vertical > horizontal * 1.25 ? .began : .failed
+            } else {
+                state = .changed
+            }
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+            guard let finger, touches.contains(finger) else { return }
+            distance = max(0, finger.location(in: view).y - origin.y)
+            state = state == .possible ? .failed : .ended
+        }
+
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+            state = state == .possible ? .failed : .cancelled
+        }
+
+        override func reset() {
+            super.reset()
+            finger = nil
+            distance = 0
+        }
+    }
+}
+
+struct JournalHistoryPull {
+    static let threshold: CGFloat = 145
+
+    let distance: CGFloat
+
+    var isArmed: Bool { distance >= Self.threshold }
+    var progress: CGFloat { min(1, max(0, distance / Self.threshold)) }
+    var cueOpacity: Double { Double(min(1, max(0, (progress - 0.1) * 2.7))) }
+
+    var travel: CGFloat {
+        let preview = 57 * progress * (0.78 + 0.22 * progress)
+        let overshoot = min(68, max(0, distance - Self.threshold))
+        return preview + overshoot * 0.20
+    }
+}
+
+struct JournalHistoryStitch: View {
+    let pull: JournalHistoryPull
+
+    private let ink = Palette.adaptive(0x855638, dark: 0xF6C59D)
+    private let thread = Palette.adaptive(0xB0825E, dark: 0xD1A183)
+
+    var body: some View {
+        HStack(spacing: 7) {
+            seam(anchor: .trailing)
+            Image(systemName: "chevron.up")
+                .font(.system(size: 8, weight: .semibold))
+                .foregroundStyle(pull.isArmed ? Palette.journalCanvas : ink)
+                .frame(width: 23, height: 22)
+                .background(pull.isArmed ? ink : Palette.journalWash, in: Capsule())
+            seam(anchor: .leading)
+        }
+        .opacity(pull.cueOpacity)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private func seam(anchor: UnitPoint) -> some View {
+        Path { path in
+            path.move(to: CGPoint(x: 0, y: 1))
+            path.addLine(to: CGPoint(x: 54, y: 1))
+        }
+        .stroke(thread, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+        .frame(width: 54, height: 2)
+        .scaleEffect(x: 0.3 + 0.7 * pull.progress, y: 1, anchor: anchor)
     }
 }
 

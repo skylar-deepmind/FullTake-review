@@ -152,7 +152,8 @@ private struct MealActivityContent: View {
 
     private func track(_ style: FullnessTrack.Style) -> some View {
         FullnessTrack(position: context.state.position, style: style, showsNeighbors: !context.state.saved)
-            .animation(reduceMotion ? nil : FullnessTrack.animation, value: context.state.position)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: context.state.position)
+            .invalidatableContent(!context.state.saved)
     }
 
     private func controls(pitch: CGFloat, hitWidth: CGFloat) -> some View {

@@ -49,8 +49,6 @@ struct FullnessTrack: View, Animatable {
         case expandedIsland
     }
 
-    static let animation = Animation.easeOut(duration: 0.28)
-
     private var position: CGFloat
     let style: Style
     var drag: CGFloat

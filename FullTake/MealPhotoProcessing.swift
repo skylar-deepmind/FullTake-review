@@ -43,13 +43,16 @@ enum MealPhotoProcessing {
 
     static func prepare(_ data: Data, model: () -> MealSubjectModel? = { .bundled },
                         foodModel: () -> FoodCoverageModel? = { .bundled }) throws -> PreparedMealPhoto {
+        try Task.checkCancellation()
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let normalized = downsample(source, maxPixels: storedMaxPixels) else {
             throw CocoaError(.fileReadCorruptFile)
         }
         let original = try compactOriginal(data, source: source, normalized: normalized)
+        try Task.checkCancellation()
         let analysisImage = downsample(source, maxPixels: 1024) ?? normalized
         let cutout = try? cutout(for: analysisImage, model: model, foodModel: foodModel)
+        try Task.checkCancellation()
         return PreparedMealPhoto(original: original.data, format: original.format, cutout: cutout)
     }
 
@@ -335,14 +338,10 @@ enum MealPhotoProcessing {
             if preserved, let cutout = encodeCutout(initial, photo: image) { return cutout }
         }
         guard let coverage, coverage.canRecover else { return nil }
-        let full = result.flatMap { try? mask(for: $0.observation.allInstances, in: $0) }
-        let padded = try? paddedMask(for: image)
-        let subject = subject()
-        let all = [(full, result?.observation.allInstances.count ?? 1), (padded, 1), (subject, 1)]
         var evidence = [UInt8](repeating: 0, count: FoodCoverageEvidence.side * FoodCoverageEvidence.side)
         var sources: [(mask: CGImage, samples: [UInt8], subjects: Int)] = []
-        for (mask, subjects) in all {
-            guard let mask, let samples = FoodCoverageEvidence.samples(in: mask) else { continue }
+        func assess(_ mask: CGImage?, subjects: Int) -> PreparedMealPhoto.Cutout? {
+            guard let mask, let samples = FoodCoverageEvidence.samples(in: mask) else { return nil }
             if coverage.supportsFullSubject(samples),
                let candidate = candidate(from: mask, subjects: subjects), candidate.canPlate,
                let cutout = encodeCutout(candidate, photo: image) {
@@ -350,7 +349,16 @@ enum MealPhotoProcessing {
             }
             for index in evidence.indices { evidence[index] = max(evidence[index], samples[index]) }
             sources.append((mask, samples, subjects))
+            return nil
         }
+
+        try Task.checkCancellation()
+        let full = result.flatMap { try? mask(for: $0.observation.allInstances, in: $0) }
+        if let cutout = assess(full, subjects: result?.observation.allInstances.count ?? 1) { return cutout }
+        try Task.checkCancellation()
+        if let cutout = assess(try? paddedMask(for: image), subjects: 1) { return cutout }
+        try Task.checkCancellation()
+        if let cutout = assess(subject(), subjects: 1) { return cutout }
 
         guard let food = coverage.foodMask(supportedBy: evidence) else { return nil }
         if let cutout = cutout(from: food, keeping: nil, subjects: 1, coverage: coverage, photo: image) {

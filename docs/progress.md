@@ -252,3 +252,4 @@
 - 状态 **已完成**。
 - 核对相机启动、拍后装盘与保存流程。iPhone 15 Pro Max 内 9 条记录合计约 10.6 MB，新餐照的存储编码目标由最长边 2560 px 调至 1920 px。27 张高分辨率样本的照片文件合计减少约 44%。[排查、大小和画质复测](tasks/T-031-camera-and-storage.md)
 - iOS 18.6 模拟器通过 21 项、跳过 2 项真机用例，通用 iPhone 无签名 Release 构建通过。真机核查使用已安装的构建 10，新压缩参数在模拟器和 macOS 样本上验证。[模拟器回归](../DerivedData/Verification/T-031/simulator.xcresult) · [构建日志](../DerivedData/Verification/T-031/release.log)
+- 2026-12-03 改为先显示拍到的照片并允许重拍，再完成装盘和压缩。iPhone 15 Pro Max 三次实拍从快门到预览为 724–801 ms。22 项模拟器回归、两项真机流程及相册重选保存通过，通用 iPhone Release 构建通过。顺带核查了首页桌布和历史回顾的详情入口差异。[拍后等待与详情入口](tasks/T-031-camera-and-storage.md#缩短拍后等待)

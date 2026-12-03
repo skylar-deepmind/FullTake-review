@@ -21,6 +21,10 @@ enum TestLaunch {
         return CameraFixture(rawValue: arguments[index + 1])
     }
 
+    static var cameraReviewDelay: Duration? {
+        ProcessInfo.processInfo.arguments.contains("--ui-test-delay-camera-review") ? .seconds(6) : nil
+    }
+
     static func capture(_ fixture: CameraFixture) -> CapturedPhoto? {
         guard let jpeg = fixtureImage(index: fixture == .plated ? 0 : 1).jpegData(compressionQuality: 0.94)
         else { return nil }

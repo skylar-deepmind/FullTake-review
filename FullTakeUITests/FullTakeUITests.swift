@@ -209,7 +209,7 @@ final class FullTakeUITests: XCTestCase {
             let record = app.buttons["record-meal"]
             let shutter = app.buttons["拍摄"]
             let retake = app.buttons["重拍"]
-            let confirm = app.buttons["确认保存"]
+            let confirm = enabledPhotoSaveButton(in: app)
             let pending = app.descendants(matching: .any).matching(NSPredicate(
                 format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "待补记"
             ))
@@ -255,6 +255,35 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
+    func testPhotoReviewAllowsRetakeWhileProcessing() {
+        continueAfterFailure = false
+        let app = launch(seed: false, cameraFixture: "plated", delayCameraReview: true)
+        let shutter = app.buttons["拍摄"]
+        let retake = app.buttons["重拍"]
+        let confirm = app.buttons["确认保存"]
+        let readyToSave = enabledPhotoSaveButton(in: app)
+
+        app.buttons["record-meal"].tap()
+        XCTAssertTrue(shutter.waitForExistence(timeout: 5))
+        shutter.tap()
+        XCTAssertTrue(retake.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["正在处理餐照…"].exists)
+        XCTAssertFalse(confirm.isEnabled)
+        screenshot("处理期间已显示餐照和重拍")
+        retake.tap()
+
+        XCTAssertTrue(shutter.waitForExistence(timeout: 5))
+        shutter.tap()
+        XCTAssertTrue(retake.waitForExistence(timeout: 3))
+        XCTAssertFalse(confirm.isEnabled)
+        XCTAssertTrue(readyToSave.waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["装盘预览"].exists)
+        readyToSave.tap()
+        XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "饭后补记，")).count, 1)
+    }
+
+    @MainActor
     func testSavingFirstMealTodayKeepsYesterdayAboveTheViewport() {
         continueAfterFailure = false
         #if targetEnvironment(simulator)
@@ -278,7 +307,7 @@ final class FullTakeUITests: XCTestCase {
         let shutter = app.buttons["拍摄"]
         XCTAssertTrue(shutter.waitForExistence(timeout: 10))
         shutter.tap()
-        let confirm = app.buttons["确认保存"]
+        let confirm = enabledPhotoSaveButton(in: app)
         XCTAssertTrue(confirm.waitForExistence(timeout: 20))
         confirm.tap()
         XCTAssertTrue(record.waitForExistence(timeout: 10))
@@ -328,6 +357,7 @@ final class FullTakeUITests: XCTestCase {
         let exposure = app.descendants(matching: .any)["曝光补偿"]
         let shutter = app.buttons["拍摄"]
         let retake = app.buttons["重拍"]
+        let confirm = enabledPhotoSaveButton(in: app)
         app.buttons["record-meal"].tap()
         allowCameraIfNeeded(on: XCUIApplication(bundleIdentifier: "com.apple.springboard"))
         XCTAssertTrue(viewfinder.waitForExistence(timeout: 10))
@@ -357,7 +387,7 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertLessThan(exposure.frame.midX, nextSubject.screenPoint.x)
         firstSubject.tap()
         shutter.tap()
-        XCTAssertTrue(retake.waitForExistence(timeout: 20))
+        XCTAssertTrue(confirm.waitForExistence(timeout: 20))
         screenshot("实拍调暗")
 
         retake.tap()
@@ -368,7 +398,7 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertEqual(exposure.value as? String, "0.0")
         dragExposure(by: -145)
         shutter.tap()
-        XCTAssertTrue(retake.waitForExistence(timeout: 20))
+        XCTAssertTrue(confirm.waitForExistence(timeout: 20))
         screenshot("实拍调亮")
         #endif
     }
@@ -394,7 +424,7 @@ final class FullTakeUITests: XCTestCase {
                 screenshot("真机-拍摄取景")
             }
             shutter.tap()
-            let confirm = app.buttons["确认保存"]
+            let confirm = enabledPhotoSaveButton(in: app)
             XCTAssertTrue(confirm.waitForExistence(timeout: 20))
             if retakeOnce {
                 screenshot("真机-餐照确认")
@@ -505,8 +535,13 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
+    private func enabledPhotoSaveButton(in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == %@ AND enabled == true", "确认保存")).firstMatch
+    }
+
+    @MainActor
     private func launch(seed: Bool, cameraFixture: String? = nil, archive: Bool = false,
-                        yesterdayOnly: Bool = false) -> XCUIApplication {
+                        yesterdayOnly: Bool = false, delayCameraReview: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "--ui-test-store", UUID().uuidString,
@@ -516,6 +551,7 @@ final class FullTakeUITests: XCTestCase {
         if archive { app.launchArguments.append("--ui-test-archive") }
         if yesterdayOnly { app.launchArguments.append("--ui-test-yesterday-only") }
         if let cameraFixture { app.launchArguments += ["--ui-test-camera", cameraFixture] }
+        if delayCameraReview { app.launchArguments.append("--ui-test-delay-camera-review") }
         app.launch()
         return app
     }

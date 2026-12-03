@@ -20,3 +20,16 @@
 ## 构建与回归
 
 - iOS 18.6 模拟器 21 项通过，2 项只适用于真机的用例跳过。新增测试确认导入 1800 × 2400 px 的照片得到 1440 × 1920 px 的存储文件，回归覆盖拍后重拍、确认、重启、分享和日期归档。通用 iPhone 无签名 Release 构建通过。iPhone 上的构建 10 用于文件核查，未原位更新压缩改动。[模拟器回归](../../DerivedData/Verification/T-031/simulator.xcresult) · [构建日志](../../DerivedData/Verification/T-031/release.log)
+
+## 缩短拍后等待
+
+- 拿到照片后，先解码完整画面的预览并进入现有确认页，这时即可重拍或重选。压缩、装盘判断和预览合成继续在后台完成，结果出来后才启用确认保存。重拍会取消上一张的处理，只有当前预览可以保存。相机启动和系统拍摄仍遵循原有权限、曝光和画质流程。[拍照确认](../../FullTake/Camera.swift)
+- 装盘补救依原有顺序检查全实例、扩边、备用模型。当某一路已经通过餐食覆盖与装盘条件，后面的补救不再计算。应用取消处理时在编码和补救的边界提前退出。[餐照处理](../../FullTake/MealPhotoProcessing.swift)
+- iPhone 15 Pro Max 的隔离测试版记录了三次实拍。快门到确认页出现分别为 724、766、801 ms，快门到可保存分别为 2881、981、1145 ms。计时来自应用内部阶段，覆盖对焦与曝光重拍、确认保存和返回今天。正式安装的构建 10 保持原状。[真机阶段计时](../../DerivedData/Verification/T-031/FastPreview/capture-timing-final.tsv) · [真机报告](../../DerivedData/Verification/T-031/FastPreview/iphone.xcresult)
+- 使用 144 张餐照比对改动前后的处理结果。47 张通过装盘，全部样本的装盘判断、蒙版、格式和照片大小一致。Mac 批测中位耗时均为约 64 ms。[处理前](../../DerivedData/Verification/T-031/FastPreview/prepared-baseline.json) · [处理后](../../DerivedData/Verification/T-031/FastPreview/prepared-current.json)
+- iOS 18.6 模拟器通过 22 项、跳过 2 项真机用例。新增慢处理用例验证照片已显示、保存仍停用、可直接重拍，最终只保存第二张。另在紧凑屏幕重选并保存一张 HEIC，复核重启后的文件和拍摄时间。通用 iPhone 无签名 Release 构建通过，真机的临时验证应用已清理，构建 10 的餐照目录清单一致。[模拟器回归](../../DerivedData/Verification/T-031/FastPreview/simulator.xcresult) · [处理中的确认页](../../DerivedData/Verification/T-031/FastPreview/pending-preview.png) · [相册回归](../../DerivedData/Verification/T-031/FastPreview/album-final.xcresult) · [构建日志](../../DerivedData/Verification/T-031/FastPreview/release.log)
+
+## 详情入口核查
+
+- 首页样式的今天和昨天桌布使用滑动操作，点照片不跳转。历史回顾的单日桌布另有单餐入口，昨天经月视图选日期进入单日回顾时也能点开。同一餐的入口行为取决于所在视图，与有没有装盘无关。[日记入口](../../FullTake/HistoryView.swift) · [单日桌布](../../FullTake/JournalArchive.swift)
+- 详情可放大查看单张餐照、看确切时间和餐别，以及查看或补记饱腹感。装盘餐照多一个原图和装盘切换按钮。历史桌布长按即有分享和删除，详情本身不承担这两项操作。保留详情入口，待有独立照片预览承接原图和时间时再考虑合并页面。[详情界面](../../FullTake/MealDetailView.swift)

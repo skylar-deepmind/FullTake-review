@@ -355,6 +355,7 @@ struct CameraScreen: View {
     @State private var stage = Stage.camera
     @State private var showsPhotoLibrary = false
     @State private var selectedPhoto: PhotosPickerItem?
+    @State private var preparedReview: ReviewedMealPhoto?
     @State private var previewFailed = false
     @State private var saveFailed = false
     @State private var didSave = false
@@ -365,7 +366,7 @@ struct CameraScreen: View {
     private enum Stage {
         case camera
         case processing(PhotoInput)
-        case review(ReviewedMealPhoto, fromLibrary: Bool)
+        case review(PhotoReviewSource, fromLibrary: Bool)
     }
 
     private enum PhotoInput {
@@ -401,16 +402,20 @@ struct CameraScreen: View {
                     .tint(.white)
                     .foregroundStyle(.white)
                 }
-                .task { await prepare(input) }
-            case let .review(photo, fromLibrary):
+                .task { await loadPreview(input) }
+            case let .review(source, fromLibrary):
                 CaptureReviewView(
-                    photo: photo, retryTitle: fromLibrary ? "重新选择照片" : "重拍",
+                    source: source, result: preparedReview, retryTitle: fromLibrary ? "重新选择照片" : "重拍",
                     onRetry: {
+                        preparedReview = nil
                         stage = .camera
                         showsPhotoLibrary = fromLibrary
                     },
-                    onConfirm: { save(photo) }
+                    onConfirm: {
+                        if let preparedReview { save(preparedReview, source: source) }
+                    }
                 )
+                .task(id: source.id) { await finishReview(source, fromLibrary: fromLibrary) }
                 .environment(\.colorScheme, journalColorScheme)
                 .disabled(didSave)
                 .alert("照片保存失败", isPresented: $saveFailed) {
@@ -559,7 +564,7 @@ struct CameraScreen: View {
         .disabled(camera.state == .capturing)
     }
 
-    private func prepare(_ input: PhotoInput) async {
+    private func loadPreview(_ input: PhotoInput) async {
         let importTime = Date.now
         let importTimeZone = TimeZone.current
         do {
@@ -577,28 +582,15 @@ struct CameraScreen: View {
                 capture = nil
             }
             try Task.checkCancellation()
-            #if DEBUG
-            let fixture = input.isFromLibrary ? nil : TestLaunch.cameraFixture
-            #endif
-            let review = try await Task.detached(priority: .userInitiated) {
+            let source = try await Task.detached(priority: .userInitiated) {
                 try autoreleasepool {
-                    let prepared: PreparedMealPhoto
-                    #if DEBUG
-                    if let fixture {
-                        prepared = try TestLaunch.prepareCapture(data, fixture: fixture)
-                    } else {
-                        prepared = try MealPhotoProcessing.prepare(data)
-                    }
-                    #else
-                    prepared = try MealPhotoProcessing.prepare(data)
-                    #endif
                     let (date, timeZone) = capture.map { ($0.date, $0.timeZone) }
                         ?? MealPhotoProcessing.captureTimestamp(in: data, fallbackDate: importTime, timeZone: importTimeZone)
-                    return try ReviewedMealPhoto(prepared, date: date, timeZone: timeZone)
+                    return try PhotoReviewSource(data: data, date: date, timeZone: timeZone)
                 }
             }.value
             guard !Task.isCancelled, case .processing = stage else { return }
-            stage = .review(review, fromLibrary: input.isFromLibrary)
+            stage = .review(source, fromLibrary: input.isFromLibrary)
         } catch {
             guard !Task.isCancelled, case .processing = stage else { return }
             stage = .camera
@@ -606,10 +598,49 @@ struct CameraScreen: View {
         }
     }
 
-    private func save(_ photo: ReviewedMealPhoto) {
+    private func finishReview(_ source: PhotoReviewSource, fromLibrary: Bool) async {
+        #if DEBUG
+        let fixture = fromLibrary ? nil : TestLaunch.cameraFixture
+        let fixtureDelay = fixture == nil ? nil : TestLaunch.cameraReviewDelay
+        #endif
+        let worker = Task.detached(priority: .userInitiated) {
+            #if DEBUG
+            if let fixtureDelay { try await Task.sleep(for: fixtureDelay) }
+            #endif
+            try Task.checkCancellation()
+            return try autoreleasepool {
+                let prepared: PreparedMealPhoto
+                #if DEBUG
+                if let fixture {
+                    prepared = try TestLaunch.prepareCapture(source.data, fixture: fixture)
+                } else {
+                    prepared = try MealPhotoProcessing.prepare(source.data)
+                }
+                #else
+                prepared = try MealPhotoProcessing.prepare(source.data)
+                #endif
+                return ReviewedMealPhoto(prepared, original: source.original)
+            }
+        }
+        do {
+            let result = try await withTaskCancellationHandler {
+                try await worker.value
+            } onCancel: {
+                worker.cancel()
+            }
+            guard !Task.isCancelled, case let .review(active, _) = stage, active.id == source.id else { return }
+            preparedReview = result
+        } catch {
+            guard !Task.isCancelled, case let .review(active, _) = stage, active.id == source.id else { return }
+            stage = .camera
+            previewFailed = true
+        }
+    }
+
+    private func save(_ photo: ReviewedMealPhoto, source: PhotoReviewSource) {
         guard !didSave else { return }
         do {
-            try onSave(photo.prepared, photo.date, photo.timeZone)
+            try onSave(photo.prepared, source.date, source.timeZone)
             didSave = true
             dismiss()
         } catch {
@@ -618,26 +649,35 @@ struct CameraScreen: View {
     }
 }
 
-private struct ReviewedMealPhoto: Sendable {
+private struct PhotoReviewSource: Sendable {
+    let id = UUID()
+    let data: Data
     let date: Date
     let timeZone: TimeZone
-    let prepared: PreparedMealPhoto
     let original: CGImage
-    let foreground: MealForeground?
 
-    init(_ prepared: PreparedMealPhoto, date: Date, timeZone: TimeZone) throws {
-        guard let source = CGImageSourceCreateWithData(prepared.original as CFData, nil),
+    init(data: Data, date: Date, timeZone: TimeZone) throws {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = MealPhotoProcessing.downsample(source, maxPixels: 1400) else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        let foreground = prepared.cutout.flatMap { cutout -> MealForeground? in
-            guard let source = CGImageSourceCreateWithData(cutout.mask as CFData, nil),
-                  let mask = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
-            return MealPhotoProcessing.foreground(of: image, mask: mask, tracesOutline: cutout.vessel == .plate)
-        }
+        self.data = data
         self.date = date
         self.timeZone = timeZone
         original = image
+    }
+}
+
+private struct ReviewedMealPhoto: Sendable {
+    let prepared: PreparedMealPhoto
+    let foreground: MealForeground?
+
+    init(_ prepared: PreparedMealPhoto, original: CGImage) {
+        let foreground = prepared.cutout.flatMap { cutout -> MealForeground? in
+            guard let source = CGImageSourceCreateWithData(cutout.mask as CFData, nil),
+                  let mask = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+            return MealPhotoProcessing.foreground(of: original, mask: mask, tracesOutline: cutout.vessel == .plate)
+        }
         self.foreground = foreground
         self.prepared = foreground == nil
             ? PreparedMealPhoto(original: prepared.original, format: prepared.format, cutout: nil)
@@ -646,7 +686,8 @@ private struct ReviewedMealPhoto: Sendable {
 }
 
 private struct CaptureReviewView: View {
-    let photo: ReviewedMealPhoto
+    let source: PhotoReviewSource
+    let result: ReviewedMealPhoto?
     let retryTitle: String
     let onRetry: () -> Void
     let onConfirm: () -> Void
@@ -657,7 +698,7 @@ private struct CaptureReviewView: View {
         GeometryReader { geometry in
             let panelHeight = geometry.size.height * 0.63
             VStack(spacing: 0) {
-                Image(uiImage: UIImage(cgImage: photo.original))
+                Image(uiImage: UIImage(cgImage: source.original))
                     .resizable()
                     .scaledToFit()
                     .frame(width: geometry.size.width, height: geometry.size.height - panelHeight)
@@ -670,22 +711,23 @@ private struct CaptureReviewView: View {
 
     private var panel: some View {
         VStack(spacing: 12) {
-            Text(photo.foreground == nil ? "原图预览" : "装盘预览")
+            Text(result.map { $0.foreground == nil ? "原图预览" : "装盘预览" } ?? "正在处理餐照…")
                 .font(.title3.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($headingFocused)
+            let foreground = result?.foreground
             let preview = MealPhotoArtwork(
-                image: UIImage(cgImage: photo.foreground?.image ?? photo.original),
-                vessel: photo.prepared.cutout?.vessel, framed: true,
-                foregroundOutline: photo.foreground?.outline ?? [],
+                image: UIImage(cgImage: foreground?.image ?? source.original),
+                vessel: result?.prepared.cutout?.vessel, framed: true,
+                foregroundOutline: foreground?.outline ?? [],
                 surface: Palette.journalWash, frameColor: .clear
             )
             Group {
-                if photo.foreground == nil {
+                if foreground == nil {
                     preview
                 } else {
                     preview.onTablecloth().background {
-                        JournalCloth(kind: .suggested(at: photo.date, in: photo.timeZone))
+                        JournalCloth(kind: .suggested(at: source.date, in: source.timeZone))
                     }
                 }
             }
@@ -695,6 +737,8 @@ private struct CaptureReviewView: View {
             HStack(spacing: 37) {
                 action(retryTitle, symbol: "ReviewRetry", fill: Color(rgb: 0xA92935), run: onRetry)
                 action("确认保存", symbol: "ReviewCheck", fill: Color(rgb: 0x216748), run: onConfirm)
+                    .disabled(result == nil)
+                    .opacity(result == nil ? 0.42 : 1)
             }
         }
         .padding(.horizontal, 24)

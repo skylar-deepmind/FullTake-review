@@ -20,3 +20,10 @@
 - 在 iOS 26.3 模拟器，预先显示「刚刚好」后，在状态提交前点中间猫，记录仍写为「还饿」。原因是中间保存按钮携带上一次系统归档的档位。正式实现需要保护提交前的保存，并核对快速连点、左右回绕、系统提交失败和辅助功能。[旧档误存复现](../../DerivedData/Verification/T-032/Optimistic/early-save-simulator.xcresult) · [保存命令取到的档位](../../DerivedData/Verification/T-032/Optimistic/early-save-action.tsv)
 - 同一模拟器另测保存保护。切换开始时先占用该活动的更新权，保存仅接受已确认的中心档。确认前点击仍收到旧档命令，但没有写入。系统确认后再次点击，只写入「刚刚好」。这是已触发切换时的保护验证，正式落地还需复核调度次序、两侧快速交替点击和真机保存反馈。[保存保护回归](../../DerivedData/Verification/T-032/Optimistic/protected-save.xcresult) · [两次保存命令](../../DerivedData/Verification/T-032/Optimistic/protected-save-actions.tsv)
 - 建议保留三只猫和中间保存，优先采用一次点击预先显示一档的路径。如果产品优先支持快速连点，可以固定三档位置，改为直接点目标档位，避免每步都依赖轨道重新预览。本轮只做隔离验证，正式应用仍是构建 12。模拟器试验包已清理，iPhone 在验证后断开，真机试验包待重新联机清理。
+
+## 先切画面候选的验收
+
+- 按用户要求保留三只猫、左右切换和中间保存。候选把左右改为预绘轨道的系统开关。同一界面版本只接受一次切换，后续动作等已有切换完成后返回。保存命令必须匹配系统已确认的档位和界面版本，前一版控件延迟到达也不会写入旧档。候选和回归用例保存在本地补丁。[候选补丁](../../DerivedData/Verification/T-032/Production/optimistic-candidate.patch)
+- 在 iPhone 15 Pro Max（iOS 27.2.1）和 iPhone 17 Pro 模拟器（iOS 26.3.1）用 3 秒诊断延迟覆盖同侧双击、左右和右左快速交替、确认前抢先点中间和确认后保存。同一界面版本只切一档，抢先保存未写入，最终日记只有一条「刚刚好」。iOS 18.6 回归 22 项通过、3 项跳过。[真机用例](../../DerivedData/Verification/T-032/Production/device-joined.xcresult) · [模拟器用例](../../DerivedData/Verification/T-032/Production/sim-joined.xcresult) · [iOS 18.6 回归](../../DerivedData/Verification/T-032/Production/regression.xcresult)
+- 真机和模拟器截图都显示，同侧双击会在提交前撤回到上一档，两个方向交替时系统会同时呈现两侧开关的预览。测试了合成预览图层与提交前覆盖点击区。前者可减少叠影，但双击仍会回退且两侧预览可能与最终档位不符；后者干扰首次点击。快点时画面尚未达到验收条件。[真机截图](../../DerivedData/Verification/T-032/Production/device-joined-shots/manifest.json) · [分支与合成试验](../../DerivedData/Verification/T-032/Production/sim-conditional.xcresult) · [覆盖点击区试验](../../DerivedData/Verification/T-032/Production/sim-shield.xcresult)
+- 候选未装入正式应用，主工作分支只保留试验记录。iPhone 的构建 12 保持在位，在 iPhone 和模拟器清理了隔离试验包与自动化 runner。[安装清单核对](../../DerivedData/Verification/T-032/Production/apps-after-research.json)

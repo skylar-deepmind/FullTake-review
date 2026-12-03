@@ -404,7 +404,7 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
-    func testIslandPreviewsBothDirectionsAndRejectsUnconfirmedSave() throws {
+    func testIslandRespondsInBothDirectionsAndRejectsUnconfirmedSave() throws {
         #if targetEnvironment(simulator)
         guard #available(iOS 26.0, *) else { throw XCTSkip("需要可测试灵动岛的 iOS 模拟器。") }
         #endif
@@ -443,13 +443,13 @@ final class FullTakeUITests: XCTestCase {
         let right = center.withOffset(CGVector(dx: pitch, dy: 0))
 
         right.tap()
-        screenshot("右侧单点确认前")
+        screenshot("右侧点按反馈")
         XCTAssertTrue(initial.exists)
         XCTAssertTrue(middle.waitForExistence(timeout: 8))
         screenshot("右侧单点确认后")
 
         left.tap()
-        screenshot("左侧单点确认前")
+        screenshot("左侧点按反馈")
         XCTAssertTrue(middle.exists)
         XCTAssertTrue(initial.waitForExistence(timeout: 8))
         screenshot("左侧单点确认后")

@@ -141,7 +141,7 @@ private struct MealActivityContent: View {
                     if context.state.saved {
                         checkmark.position(x: centerX + 15 * ExpandedIslandCats.scale, y: centerY + 20)
                     } else {
-                        controls(pitch: ExpandedIslandCats.pitch, hitWidth: 72, islandWidth: bounds.size.width)
+                        controls(pitch: ExpandedIslandCats.pitch, hitWidth: 72, showsPressFeedback: true)
                             .fixedSize()
                             .position(x: centerX, y: centerY)
                     }
@@ -152,13 +152,13 @@ private struct MealActivityContent: View {
 
     private func track(_ style: FullnessTrack.Style) -> some View {
         FullnessTrack(position: context.state.position, style: style, showsNeighbors: !context.state.saved)
-            .animation(reduceMotion || inExpandedIsland ? nil : .easeOut(duration: 0.16), value: context.state.position)
+            .animation(reduceMotion ? nil : .easeOut(duration: inExpandedIsland ? 0.24 : 0.16), value: context.state.position)
             .invalidatableContent(!inExpandedIsland && !context.state.saved)
     }
 
-    private func controls(pitch: CGFloat, hitWidth: CGFloat, islandWidth: CGFloat? = nil) -> some View {
+    private func controls(pitch: CGFloat, hitWidth: CGFloat, showsPressFeedback: Bool = false) -> some View {
         HStack(spacing: pitch - hitWidth) {
-            side(.previous, hitWidth: hitWidth, islandWidth: islandWidth)
+            side(.previous, hitWidth: hitWidth, showsPressFeedback: showsPressFeedback)
             Button(intent: SaveMealCatIntent(activityID: context.activityID, fullness: context.state.fullness,
                                              revision: context.state.revision)) {
                 hitArea(width: hitWidth)
@@ -166,7 +166,7 @@ private struct MealActivityContent: View {
             .buttonStyle(.plain)
             .accessibilityLabel(context.state.fullness.title)
             .accessibilityHint("保存这餐的饱腹感")
-            side(.next, hitWidth: hitWidth, islandWidth: islandWidth)
+            side(.next, hitWidth: hitWidth, showsPressFeedback: showsPressFeedback)
         }
         .transition(.identity)
     }
@@ -187,13 +187,12 @@ private struct MealActivityContent: View {
             .contentShape(Rectangle())
     }
 
-    private func side(_ direction: Fullness.Direction, hitWidth: CGFloat, islandWidth: CGFloat?) -> some View {
+    private func side(_ direction: Fullness.Direction, hitWidth: CGFloat, showsPressFeedback: Bool) -> some View {
         let intent = ShiftMealCatIntent(activityID: context.activityID, direction: direction, revision: context.state.revision)
         return Group {
-            if let islandWidth {
+            if showsPressFeedback {
                 Toggle(isOn: false, intent: intent) { hitArea(width: hitWidth) }
-                    .toggleStyle(IslandCatToggleStyle(width: islandWidth, hitWidth: hitWidth, direction: direction,
-                                                     position: context.state.position + direction.rawValue))
+                    .toggleStyle(IslandCatPressStyle())
             } else {
                 Button(intent: intent) { hitArea(width: hitWidth) }
                     .buttonStyle(.plain)
@@ -203,44 +202,22 @@ private struct MealActivityContent: View {
     }
 }
 
-private struct IslandCatToggleStyle: ToggleStyle {
-    let width: CGFloat
-    let hitWidth: CGFloat
-    let direction: Fullness.Direction
-    let position: Int
-
+private struct IslandCatPressStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
-        Group {
-            if configuration.isOn {
-                configuration.label.overlay { pendingTrack }
+        Button {
+            configuration.isOn = true
+        } label: {
+            configuration.label.overlay(alignment: .bottom) {
+                Capsule()
+                    .fill(MealActivityContent.badgeColor)
+                    .frame(width: 22, height: 3)
+                    .padding(.bottom, 1)
+                    .opacity(configuration.isOn ? 1 : 0)
                     .allowsHitTesting(false)
-            } else {
-                Button {
-                    configuration.isOn = true
-                } label: {
-                    configuration.label
-                }
-                .buttonStyle(.plain)
+                    .accessibilityHidden(true)
             }
         }
-        .frame(width: hitWidth, height: 68)
-        .contentShape(Rectangle())
-        .transition(.identity)
-        .transaction { $0.disablesAnimations = true }
-    }
-
-    private var pendingTrack: some View {
-        let hitCenter = ExpandedIslandCats.centerX(in: width) + CGFloat(direction.rawValue) * ExpandedIslandCats.pitch
-        return FullnessTrack(position: position, style: .expandedIsland)
-            .frame(width: width, height: ExpandedIslandCats.height)
-            .background(.black)
-            .mask(alignment: .trailing) {
-                Rectangle().frame(width: width - ExpandedIslandCats.photoWidth(in: width) - 4)
-            }
-            .compositingGroup()
-            .offset(x: width / 2 - hitCenter, y: -ExpandedIslandCats.verticalOffset)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        .buttonStyle(.plain)
     }
 }
 

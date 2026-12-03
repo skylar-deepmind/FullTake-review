@@ -34,3 +34,9 @@
 - 用 iPhone 15 Pro Max 的隔离应用对系统状态提交加入 3 秒诊断延迟。左右分别单点，确认前后的猫咪区域像素完全一致，且确认前的无障碍树仍是旧档。确认前抢先点中间、同侧双击及两侧交替均未写入旧档，最终确认后只保存了目标档位。正式包的切换路径没有诊断延迟。[真机用例](../../DerivedData/Verification/T-032/Build13/iphone.xcresult) · [画面对照结果](../../DerivedData/Verification/T-032/Build13/single-press-proof.txt)
 - iOS 18.6 模拟器 22 项通过，3 项需要真机或新系统的用例按预期跳过。[模拟器回归](../../DerivedData/Verification/T-032/Build13/regression.xcresult)
 - 签名 Release 1.0（构建 13）已原位安装到 iPhone 15 Pro Max 并启动。升级前 11 条餐记录、26 个原有文件的路径、大小与修改时间一致。隔离测试包与 runner 已清理。[签名构建](../../DerivedData/Verification/T-032/Build13/signed.log) · [安装核对](../../DerivedData/Verification/T-032/Build13/install-verification.txt)
+
+## 恢复横移与构建 14
+
+- 用户在构建 13 看到猫咪原地换图。带动画的预绘整组猫咪能在提交前横移，但正常时序的录屏仍可见两套猫咪叠影。改用预绘开关状态显示被点一侧的短亮线，系统确认后由唯一一条猫咪轨道沿对应方向横移一格，时长 0.24 秒。开启减弱动态效果时直接切换，保存保护沿用界面版本校验。[普通时序的双轨叠影](../../DerivedData/Verification/T-032/Slide/timing-left-scan.jpg) · [单轨动画帧](../../DerivedData/Verification/T-032/Slide/single-track-motion.jpg)
+- 在 iOS 26.3 模拟器以正常确认速度录屏，逐帧检查左右点击反馈、猫咪间的连续位置和最终档位。iPhone 15 Pro Max 的隔离版用 3 秒诊断延迟确认左右反馈都先出现，旧保存控件在确认前不会写入旧档，最终确认后保存一次。[普通时序测试](../../DerivedData/Verification/T-032/Slide/single-track.xcresult) · [真机反馈画面](../../DerivedData/Verification/T-032/Slide/phone-feedback.jpg) · [真机测试](../../DerivedData/Verification/T-032/Slide/iphone-final.xcresult)
+- iOS 18.6 的 14 项单元测试与通用 iPhone 签名 Release 构建通过。构建 14 已在 iPhone 15 Pro Max 原位更新并启动，11 条餐记录、26 个原有文件的路径、大小和修改时间一致。真机和模拟器的隔离包已清理。[单元测试](../../DerivedData/Verification/T-032/Slide/unit.xcresult) · [签名构建](../../DerivedData/Verification/T-032/Slide/signed14.log) · [安装核对](../../DerivedData/Verification/T-032/Slide/install-verification.txt)

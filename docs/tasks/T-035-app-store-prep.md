@@ -28,3 +28,12 @@
 - 已在 Cloudflare Pages 创建项目并直接上传 ZIP。未登录请求验证两个入口、六个语言专属页、样式和图标均返回 HTTP 200，内容逐字节与发布包一致。已将正式地址写入 App、README 和商店草稿。[技术支持](https://fulltake-support.pages.dev/) · [隐私政策](https://fulltake-support.pages.dev/privacy/)
 - 线上浏览器核对了 App 传入的语言参数、同页语言切换及支持邮箱。重新编译后确认 App 内的两个网址均指向 Cloudflare Pages，三语隐私入口的界面测试通过。[模拟器结果](../../DerivedData/Verification/T-035/CloudflarePages/app-privacy.xcresult)
 - 按用户要求关闭旧 Sites 站点的公开访问，访问名单仅保留站点所有者。未登录验证旧首页、隐私页及英文入口均返回 HTTP 401，新支持页及隐私页均返回 HTTP 200，正文与 Cloudflare Pages 发布包一致。
+
+## 应用记录与分发签名
+
+- 在已确认的团队中注册主应用 `com.fulltake.app` 和灵动岛扩展 `com.fulltake.app.mealactivity`。建立简体中文为主要语言的 iOS 应用记录，SKU 为 `com.fulltake.app`。Apple 的应用记录表单仅可选完全访问权限，未增加团队成员。已保存正式支持网址和隐私政策网址。App Store Connect 应用记录
+- 核对应用和扩展仅依赖 Apple 框架及随包模型，未集成独立加密实现。在主应用中声明 `ITSAppUsesNonExemptEncryption` 为 `NO`。以 Xcode 26.3 归档 1.0（21），构建号接续此前真机测试的 20。核对包内版本、隐私清单和两个正式网址。[Apple 加密声明说明](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption)
+- 用现有 Apple Distribution 证书为两个明确的 App ID 创建 App Store 分发描述文件，导出 IPA。`codesign --verify --deep --strict` 校验通过，确认主应用和扩展均使用 App Store 分发签名及构建号 21。[签名归档](../../DerivedData/Verification/T-035/TestFlight/FullTake-1.0-21-final.xcarchive) · [导出日志](../../DerivedData/Verification/T-035/TestFlight/export-manual.log)
+- 1.0（21）以 TestFlight Internal Only 上传，Apple 已确认收件。创建「FullTake 内部测试」群组，手动分发构建，且仅添加账户持有人。[上传日志](../../DerivedData/Verification/T-035/TestFlight/upload.log)
+- Apple 处理完成后已将 1.0（21）添加到「FullTake 内部测试」，复核群组显示 1 名测试员、1 个构建版本，构建状态为「正在测试」。当前连接清单中的 iPhone 不可用，待账户持有人在 TestFlight 安装后真机验收。内部 TestFlight 群组
+- 上传回执提示从 2027 年 4 月起需要 iOS 27 SDK。本次上传和处理均已通过。[Apple 提交要求](https://developer.apple.com/app-store/submitting/)

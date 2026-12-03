@@ -17,6 +17,8 @@
     </array>
     <key>NSSupportsLiveActivities</key>
     <true/>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
     <key>FullTakePrivacyPolicyURL</key>
     <string>https://fulltake-support.pages.dev/privacy/</string>
     <key>FullTakeSupportURL</key>

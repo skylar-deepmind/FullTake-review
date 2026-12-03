@@ -40,3 +40,9 @@
 - 用户在构建 13 看到猫咪原地换图。带动画的预绘整组猫咪能在提交前横移，但正常时序的录屏仍可见两套猫咪叠影。改用预绘开关状态显示被点一侧的短亮线，系统确认后由唯一一条猫咪轨道沿对应方向横移一格，时长 0.24 秒。开启减弱动态效果时直接切换，保存保护沿用界面版本校验。[普通时序的双轨叠影](../../DerivedData/Verification/T-032/Slide/timing-left-scan.jpg) · [单轨动画帧](../../DerivedData/Verification/T-032/Slide/single-track-motion.jpg)
 - 在 iOS 26.3 模拟器以正常确认速度录屏，逐帧检查左右点击反馈、猫咪间的连续位置和最终档位。iPhone 15 Pro Max 的隔离版用 3 秒诊断延迟确认左右反馈都先出现，旧保存控件在确认前不会写入旧档，最终确认后保存一次。[普通时序测试](../../DerivedData/Verification/T-032/Slide/single-track.xcresult) · [真机反馈画面](../../DerivedData/Verification/T-032/Slide/phone-feedback.jpg) · [真机测试](../../DerivedData/Verification/T-032/Slide/iphone-final.xcresult)
 - iOS 18.6 的 14 项单元测试与通用 iPhone 签名 Release 构建通过。构建 14 已在 iPhone 15 Pro Max 原位更新并启动，11 条餐记录、26 个原有文件的路径、大小和修改时间一致。真机和模拟器的隔离包已清理。[单元测试](../../DerivedData/Verification/T-032/Slide/unit.xcresult) · [签名构建](../../DerivedData/Verification/T-032/Slide/signed14.log) · [安装核对](../../DerivedData/Verification/T-032/Slide/install-verification.txt)
+
+## 去掉短横线与构建 15
+
+- 移除两侧触碰时绘制短横线的开关样式，改用透明的 App Intent 按钮。左右点击换档仍使用同一条猫咪轨道，收到新档位后横移一格。沿用中间保存和界面版本校验。[灵动岛代码](../../FullTakeActivity/MealActivityWidget.swift)
+- 在 iOS 26.3 模拟器用正常确认速度，录屏逐帧核对两侧点击后的横移。iPhone 15 Pro Max 隔离版用 3 秒诊断延迟截取左右确认前的画面，两侧均无短横线。单点、同侧双击、左右交替及确认前点中间的测试通过，最后只保存一次已确认的「刚刚好」。未测量真机触碰到横移首帧的时间。iOS 18.6 的 14 项单元测试通过。[模拟器横移帧](../../DerivedData/Verification/T-032/NoPressLine/normal-final-motion.jpg) · [真机画面对比](../../DerivedData/Verification/T-032/NoPressLine/phone-final-comparison.jpg) · [真机测试](../../DerivedData/Verification/T-032/NoPressLine/iphone-final.xcresult) · [单元测试](../../DerivedData/Verification/T-032/NoPressLine/unit-final.xcresult)
+- 签名 Release 1.0（构建 15）在 iPhone 15 Pro Max 原位安装并启动。升级前 12 条餐记录、28 个原有文件的路径、大小和修改时间一致。隔离真机和模拟器测试包已清理。[签名构建](../../DerivedData/Verification/T-032/NoPressLine/signed15.log) · [安装核对](../../DerivedData/Verification/T-032/NoPressLine/install-verification.txt)

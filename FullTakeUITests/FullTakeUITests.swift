@@ -443,13 +443,13 @@ final class FullTakeUITests: XCTestCase {
         let right = center.withOffset(CGVector(dx: pitch, dy: 0))
 
         right.tap()
-        screenshot("右侧点按反馈")
+        screenshot("右侧切换确认前")
         XCTAssertTrue(initial.exists)
         XCTAssertTrue(middle.waitForExistence(timeout: 8))
         screenshot("右侧单点确认后")
 
         left.tap()
-        screenshot("左侧点按反馈")
+        screenshot("左侧切换确认前")
         XCTAssertTrue(middle.exists)
         XCTAssertTrue(initial.waitForExistence(timeout: 8))
         screenshot("左侧单点确认后")

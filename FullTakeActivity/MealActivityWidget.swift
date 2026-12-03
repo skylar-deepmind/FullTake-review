@@ -141,7 +141,7 @@ private struct MealActivityContent: View {
                     if context.state.saved {
                         checkmark.position(x: centerX + 15 * ExpandedIslandCats.scale, y: centerY + 20)
                     } else {
-                        controls(pitch: ExpandedIslandCats.pitch, hitWidth: 72, showsPressFeedback: true)
+                        controls(pitch: ExpandedIslandCats.pitch, hitWidth: 72)
                             .fixedSize()
                             .position(x: centerX, y: centerY)
                     }
@@ -156,9 +156,9 @@ private struct MealActivityContent: View {
             .invalidatableContent(!inExpandedIsland && !context.state.saved)
     }
 
-    private func controls(pitch: CGFloat, hitWidth: CGFloat, showsPressFeedback: Bool = false) -> some View {
+    private func controls(pitch: CGFloat, hitWidth: CGFloat) -> some View {
         HStack(spacing: pitch - hitWidth) {
-            side(.previous, hitWidth: hitWidth, showsPressFeedback: showsPressFeedback)
+            side(.previous, hitWidth: hitWidth)
             Button(intent: SaveMealCatIntent(activityID: context.activityID, fullness: context.state.fullness,
                                              revision: context.state.revision)) {
                 hitArea(width: hitWidth)
@@ -166,7 +166,7 @@ private struct MealActivityContent: View {
             .buttonStyle(.plain)
             .accessibilityLabel(context.state.fullness.title)
             .accessibilityHint("保存这餐的饱腹感")
-            side(.next, hitWidth: hitWidth, showsPressFeedback: showsPressFeedback)
+            side(.next, hitWidth: hitWidth)
         }
         .transition(.identity)
     }
@@ -187,37 +187,11 @@ private struct MealActivityContent: View {
             .contentShape(Rectangle())
     }
 
-    private func side(_ direction: Fullness.Direction, hitWidth: CGFloat, showsPressFeedback: Bool) -> some View {
+    private func side(_ direction: Fullness.Direction, hitWidth: CGFloat) -> some View {
         let intent = ShiftMealCatIntent(activityID: context.activityID, direction: direction, revision: context.state.revision)
-        return Group {
-            if showsPressFeedback {
-                Toggle(isOn: false, intent: intent) { hitArea(width: hitWidth) }
-                    .toggleStyle(IslandCatPressStyle())
-            } else {
-                Button(intent: intent) { hitArea(width: hitWidth) }
-                    .buttonStyle(.plain)
-            }
-        }
-        .accessibilityLabel("切换到\(context.state.fullness.adjacent(direction).title)")
-    }
-}
-
-private struct IslandCatPressStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Button {
-            configuration.isOn = true
-        } label: {
-            configuration.label.overlay(alignment: .bottom) {
-                Capsule()
-                    .fill(MealActivityContent.badgeColor)
-                    .frame(width: 22, height: 3)
-                    .padding(.bottom, 1)
-                    .opacity(configuration.isOn ? 1 : 0)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-        }
-        .buttonStyle(.plain)
+        return Button(intent: intent) { hitArea(width: hitWidth) }
+            .buttonStyle(.plain)
+            .accessibilityLabel("切换到\(context.state.fullness.adjacent(direction).title)")
     }
 }
 

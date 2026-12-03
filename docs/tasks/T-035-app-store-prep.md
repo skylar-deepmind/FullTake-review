@@ -9,7 +9,7 @@
 
 - 「今天」右上角新增隐私政策入口，正文随 App 安装并可离线阅读。政策和支持页面向审核人员和用户，网页政策与 App 使用同一份正文。[隐私政策](../app-store/zh-Hans.lproj/PrivacyPolicy.md) · [技术支持](../app-store/Support.md)
 - 主应用随包声明无跟踪、无数据收集，按 `C617.1` 声明临时分享文件时间戳访问。时间戳用于清理应用自己生成的临时文件。[Apple 的 Required Reason API](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype)
-- Sites 第 1 版已公开发布。两个页面用未登录的 HTTP 请求验证 GET 和 HEAD 都返回 200，正文、邮箱链接、样式和猫咪图标与本地版本一致。站点源提交和发布包保留在 Sites，构建输出放在忽略的 `DerivedData/Verification/T-035/`。[网页隐私政策](https://fulltake-support.invalid/privacy/) · [网页技术支持](https://fulltake-support.invalid/)
+- Sites 第 1 版已在默认地址公开发布。两个页面用未登录的 HTTP 请求验证 GET 和 HEAD 都返回 200，正文、邮箱链接、样式和猫咪图标与本地版本一致。站点源提交和发布包保留在 Sites，构建输出放在忽略的 `DerivedData/Verification/T-035/`。
 
 ## 验证与剩余工作
 
@@ -17,3 +17,10 @@
 - 在 iOS 26.3 的 iPhone 17 Pro 模拟器复测应用内隐私、相册记餐、灵动岛补记、历史与分享。导出 4 张 1206 × 2622、无透明通道的商店截图，使用示例餐照，并重录带有「今天」首页的 README 演示。[模拟器录制测试](../../DerivedData/Verification/T-035/demo.xcresult) · [商店截图](../../DerivedData/Verification/T-035/AppStoreScreenshots/)
 - 通用 iPhone 的无签名 Release 归档成功，确认最低 iOS 17，归档的隐私正文与仓库一致，两个网页链接和 `C617.1` 在包中。现有本地开发描述文件包含设备列表。App Store 分发签名需在登录后独立验证。[归档日志](../../DerivedData/Verification/T-035/archive.log)
 - App Store Connect 在当前浏览器会话要求登录。随后核对 `com.fulltake.app` 对应记录、构建号与分发签名，准备内部 TestFlight。用 TestFlight 验收 iPhone 实拍、拒绝相机后导入、补记、分享和隐私页，再定正式送审版本。
+
+## 正式支持和隐私网址
+
+- 用户指出站点的默认地址带有个人账号标识。已从 App 配置、README 和商店草稿移除该地址，App 内可离线读隐私政策并使用政策中的支持邮箱。
+- Sites 当前未绑定自定义域名。可接入已有域名或新注册的品牌域名，也可把现有静态站点部署到按项目命名的 Cloudflare Pages。待确认采用哪种地址后，验证两个正式页面可免登录访问，再回填 App 和商店资料。[Sites 自定义域名](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites) · [Cloudflare Pages 直接上传](https://developers.cloudflare.com/pages/get-started/direct-upload/)
+- 核对当前 GitHub 分支均早于引入临时地址的本地提交。临时地址仍在本地早期提交中，公开推送本次首发前需核对待上传历史也已移除该地址。
+- 删除默认地址后，iOS 18.6 模拟器通过简体中文、繁体中文和英文的离线隐私政策回归，README 链接与 GIF 体积检查通过。[模拟器结果](../../DerivedData/Verification/T-035/privacy-without-default-host.xcresult)

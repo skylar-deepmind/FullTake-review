@@ -6,7 +6,7 @@ FullTake 面向 iOS 17 或更新版本的 iPhone。餐照和记录保存在手�
 
 界面跟随 iPhone 的语言，支持简体中文、繁体中文和英文。也可以在 iPhone「设置」的 FullTake 页面单独选择语言。
 
-在「今天」右上角点 ⓘ 可以查看隐私政策和技术支持。网页版会根据浏览器语言选择，也可以在页眉点「简 / 繁 / En」即时切换。[隐私政策](https://fulltake-support.invalid/privacy/) · [技术支持](https://fulltake-support.invalid/)
+在「今天」右上角点 ⓘ 可以离线查看隐私政策和支持邮箱。[隐私政策](docs/app-store/zh-Hans.lproj/PrivacyPolicy.md) · [使用支持](docs/app-store/Support.md)
 
 ## 记一餐
 

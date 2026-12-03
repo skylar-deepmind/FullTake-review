@@ -9,8 +9,8 @@
 | 主语言 | 简体中文，添加繁体中文和英语（美国）商店本地化 |
 | 主类别 | 美食佳饮（Food & Drink） |
 | 关键词 | 餐食日记,拍照记录,美食日历,饱腹感,猫咪,餐照,早餐,午餐,晚餐,灵动岛 |
-| 技术支持网址 | [FullTake 技术支持](https://fulltake-support.invalid/) |
-| 隐私政策网址 | [FullTake 隐私政策](https://fulltake-support.invalid/privacy/) |
+| 技术支持网址 | 待正式网址确认后填写支持页 |
+| 隐私政策网址 | 待正式网址确认后填写隐私政策页 |
 
 ### 描述
 

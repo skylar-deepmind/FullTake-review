@@ -37,3 +37,4 @@
 - 1.0（21）以 TestFlight Internal Only 上传，Apple 已确认收件。创建「FullTake 内部测试」群组，手动分发构建，且仅添加账户持有人。[上传日志](../../DerivedData/Verification/T-035/TestFlight/upload.log)
 - Apple 处理完成后已将 1.0（21）添加到「FullTake 内部测试」，复核群组显示 1 名测试员、1 个构建版本，构建状态为「正在测试」。当前连接清单中的 iPhone 不可用，待账户持有人在 TestFlight 安装后真机验收。内部 TestFlight 群组
 - 上传回执提示从 2027 年 4 月起需要 iOS 27 SDK。本次上传和处理均已通过。[Apple 提交要求](https://developer.apple.com/app-store/submitting/)
+- 用户接受邀请并在 iPhone 安装了内部 TestFlight 版。App Store Connect 刷新后显示「已安装 1.0（21）」。当前 Mac 未连接可操作的 iPhone，拍照、相册导入、灵动岛补记及分享的真机验收留待设备可用后完成。

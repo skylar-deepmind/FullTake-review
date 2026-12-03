@@ -24,3 +24,5 @@
 - Sites 当前未绑定自定义域名。可接入已有域名或新注册的品牌域名，也可把现有静态站点部署到按项目命名的 Cloudflare Pages。待确认采用哪种地址后，验证两个正式页面可免登录访问，再回填 App 和商店资料。[Sites 自定义域名](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites) · [Cloudflare Pages 直接上传](https://developers.cloudflare.com/pages/get-started/direct-upload/)
 - 核对当前 GitHub 分支均早于引入临时地址的本地提交。临时地址仍在本地早期提交中，公开推送本次首发前需核对待上传历史也已移除该地址。
 - 删除默认地址后，iOS 18.6 模拟器通过简体中文、繁体中文和英文的离线隐私政策回归，README 链接与 GIF 体积检查通过。[模拟器结果](../../DerivedData/Verification/T-035/privacy-without-default-host.xcresult)
+- 按 Cloudflare Pages 的直接上传方式准备，拟用项目名 `fulltake-support`。已从仓库文案生成发布 ZIP，包含支持和隐私的两个入口、六个语言专属页、样式和图标。压缩包校验通过，展开文件与已有站点一致，未包含旧域名、托管配置或仓库文件。[发布 ZIP](../../DerivedData/Verification/T-035/CloudflarePages/fulltake-support.zip)
+- Cloudflare 后台当前会话停在登录页。登录后先在 Workers & Pages 创建 Pages 项目并直接上传 ZIP，再用 Cloudflare 分配的生产地址验证支持页和隐私页。发布地址以后台显示为准。

@@ -285,8 +285,8 @@ private struct CameraPreview: UIViewRepresentable {
         view.onFocus = acceptsFocus ? onFocus : nil
         view.isUserInteractionEnabled = acceptsFocus
         view.isAccessibilityElement = acceptsFocus
-        view.accessibilityLabel = "取景画面"
-        view.accessibilityHint = "轻点两下对焦到画面中央"
+        view.accessibilityLabel = String(localized: "取景画面")
+        view.accessibilityHint = String(localized: "轻点两下对焦到画面中央")
         view.accessibilityTraits = .button
     }
 
@@ -454,7 +454,7 @@ struct CameraScreen: View {
                 .task { await loadPreview(.library(item)) }
             case let .review(source, fromLibrary):
                 CaptureReviewView(
-                    source: source, result: preparedReview, retryTitle: fromLibrary ? "重新选择照片" : "重拍",
+                    source: source, result: preparedReview, retryTitle: fromLibrary ? String(localized: "重新选择照片") : String(localized: "重拍"),
                     onRetry: {
                         preparedReview = nil
                         stage = .camera
@@ -770,7 +770,7 @@ private struct CaptureReviewView: View {
 
     private var panel: some View {
         VStack(spacing: 12) {
-            Text(result.map { $0.foreground == nil ? "原图预览" : "装盘预览" } ?? "正在处理餐照…")
+            Text(result.map { $0.foreground == nil ? String(localized: "原图预览") : String(localized: "装盘预览") } ?? String(localized: "正在处理餐照…"))
                 .font(.title3.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($headingFocused)
@@ -795,7 +795,7 @@ private struct CaptureReviewView: View {
 
             HStack(spacing: 37) {
                 action(retryTitle, symbol: "ReviewRetry", fill: Color(rgb: 0xA92935), run: onRetry)
-                action("确认保存", symbol: "ReviewCheck", fill: Color(rgb: 0x216748), run: onConfirm)
+                action(String(localized: "确认保存"), symbol: "ReviewCheck", fill: Color(rgb: 0x216748), run: onConfirm)
                     .disabled(result == nil)
                     .opacity(result == nil ? 0.42 : 1)
             }

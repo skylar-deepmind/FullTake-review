@@ -5,9 +5,9 @@ enum MealKind: String, Codable {
 
     var title: String {
         switch self {
-        case .breakfast: "早餐"
-        case .lunch: "午餐"
-        case .dinner: "晚餐"
+        case .breakfast: String(localized: "早餐")
+        case .lunch: String(localized: "午餐")
+        case .dinner: String(localized: "晚餐")
         }
     }
 
@@ -56,9 +56,9 @@ enum Fullness: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .stillHungry: "还饿"
-        case .justRight: "刚刚好"
-        case .tooFull: "很撑"
+        case .stillHungry: String(localized: "还饿")
+        case .justRight: String(localized: "刚刚好")
+        case .tooFull: String(localized: "很撑")
         }
     }
 }
@@ -82,8 +82,8 @@ struct Meal: Codable, Equatable, Identifiable {
         self.vessel = vessel
     }
 
-    var dateLabel: String {
-        formatted("\(year: .defaultDigits)年\(month: .defaultDigits)月\(day: .defaultDigits)日")
+    var monthAndDayLabel: String {
+        JournalDate.format(capturedAt, as: .dateTime.month(.abbreviated).day(), in: captureTimeZone)
     }
 
     var timeLabel: String {
@@ -101,6 +101,19 @@ struct Meal: Codable, Equatable, Identifiable {
             timeZone: captureTimeZone,
             calendar: Calendar(identifier: .gregorian)
         ))
+    }
+}
+
+enum JournalDate {
+    static var locale: Locale {
+        Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+    }
+
+    static func format(_ date: Date, as style: Date.FormatStyle, in timeZone: TimeZone) -> String {
+        var format = style.locale(locale)
+        format.calendar = Calendar(identifier: .gregorian)
+        format.timeZone = timeZone
+        return date.formatted(format)
     }
 }
 

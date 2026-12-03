@@ -2,6 +2,28 @@ import XCTest
 
 final class FullTakeUITests: XCTestCase {
     @MainActor
+    func testAppLanguageLocalizesJournalAndOfflinePrivacy() {
+        continueAfterFailure = false
+        let languages = [
+            ("en", "Log a Meal", "Privacy Policy", "Meal photos and records", "Breakfast, Pending"),
+            ("zh-Hans", "记一餐", "隐私政策", "餐照和用餐记录", "早餐，待补记"),
+            ("zh-Hant", "記一餐", "隱私權政策", "餐點照片和用餐記錄", "早餐，待補記"),
+        ]
+        for (language, record, privacy, heading, breakfast) in languages {
+            let app = launch(seed: true, language: language)
+            let recordButton = app.buttons["record-meal"]
+            XCTAssertTrue(recordButton.waitForExistence(timeout: 5))
+            XCTAssertEqual(recordButton.label, record)
+            XCTAssertEqual(row(app, "breakfast").label, breakfast)
+            app.buttons[privacy].tap()
+            XCTAssertTrue(app.navigationBars[privacy].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", heading)).firstMatch.exists)
+            screenshot("Privacy-\(language)")
+            app.terminate()
+        }
+    }
+
+    @MainActor
     func testHomeLongPressEditsOneMealAndSurvivesRelaunch() {
         continueAfterFailure = false
         let app = launch(seed: true)
@@ -431,7 +453,7 @@ final class FullTakeUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
 
         let compact = springboard.descendants(matching: .any).matching(NSPredicate(
-            format: "label IN %@", ["待补记", "测速补记", "测速餐照"]
+            format: "label IN %@", ["待补记", "待補記", "Pending", "测速补记", "测速餐照"]
         )).firstMatch
         if compact.waitForExistence(timeout: 4), compact.isHittable {
             compact.press(forDuration: 0.7)
@@ -439,9 +461,9 @@ final class FullTakeUITests: XCTestCase {
             springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.46, dy: 0.033)).press(forDuration: 0.7)
         }
 
-        let initial = springboard.buttons["还饿"]
-        let middle = springboard.buttons["刚刚好"]
-        let last = springboard.buttons["很撑"]
+        let initial = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["还饿", "還餓", "Still hungry"])).firstMatch
+        let middle = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["刚刚好", "剛剛好", "Just right"])).firstMatch
+        let last = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["很撑", "很撐", "Stuffed"])).firstMatch
         XCTAssertTrue(initial.waitForExistence(timeout: 8))
         let frame = initial.frame
         let center = springboard.coordinate(withNormalizedOffset: .zero)
@@ -638,11 +660,11 @@ final class FullTakeUITests: XCTestCase {
     @MainActor
     private func launch(seed: Bool, cameraFixture: String? = nil, archive: Bool = false,
                         yesterdayOnly: Bool = false, delayCameraReview: Bool = false,
-                        delayIslandUpdate: Bool = false) -> XCUIApplication {
+                        delayIslandUpdate: Bool = false, language: String = "zh-Hans") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "--ui-test-store", UUID().uuidString,
-            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+            "-AppleLanguages", "(\(language))", "-AppleLocale", "en_US"
         ]
         if seed { app.launchArguments.append("--ui-test-seed") }
         if archive { app.launchArguments.append("--ui-test-archive") }

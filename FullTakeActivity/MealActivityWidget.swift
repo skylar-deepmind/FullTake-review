@@ -29,6 +29,7 @@ struct MealActivityWidget: Widget {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 Text("饭后补记")
                                     .font(.subheadline.weight(.semibold))
+                                    .minimumScaleFactor(0.8)
                                 Spacer(minLength: 8)
                                 Text(context.attributes.timeLabel)
                                     .font(.caption.monospacedDigit())

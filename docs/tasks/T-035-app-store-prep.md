@@ -7,7 +7,7 @@
 
 ## 应用与网页
 
-- 「今天」右上角新增隐私政策入口，正文随 App 安装并可离线阅读。政策和支持页面向审核人员和用户，网页政策与 App 使用同一份正文。[隐私政策](../app-store/PrivacyPolicy.md) · [技术支持](../app-store/Support.md)
+- 「今天」右上角新增隐私政策入口，正文随 App 安装并可离线阅读。政策和支持页面向审核人员和用户，网页政策与 App 使用同一份正文。[隐私政策](../app-store/zh-Hans.lproj/PrivacyPolicy.md) · [技术支持](../app-store/Support.md)
 - 主应用随包声明无跟踪、无数据收集，按 `C617.1` 声明临时分享文件时间戳访问。时间戳用于清理应用自己生成的临时文件。[Apple 的 Required Reason API](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype)
 - Sites 第 1 版已公开发布。两个页面用未登录的 HTTP 请求验证 GET 和 HEAD 都返回 200，正文、邮箱链接、样式和猫咪图标与本地版本一致。站点源提交和发布包保留在 Sites，构建输出放在忽略的 `DerivedData/Verification/T-035/`。[网页隐私政策](https://fulltake-support.invalid/privacy/) · [网页技术支持](https://fulltake-support.invalid/)
 

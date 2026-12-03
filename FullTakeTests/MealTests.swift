@@ -166,7 +166,7 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(reopened.meals, [oldest, latest])
         XCTAssertNil(reopened.meals.first?.fullness)
         XCTAssertEqual(oldest.kind, .breakfast)
-        XCTAssertEqual(oldest.dateLabel, "2026年11月28日")
+        XCTAssertEqual(oldest.shareDateLabel, "2026.11.28")
         XCTAssertEqual(oldest.timeLabel, "07:35")
         XCTAssertEqual(try Data(contentsOf: reopened.photoURL(for: oldest)), photo)
 
@@ -225,7 +225,8 @@ final class MealTests: XCTestCase {
         let request = VNRecognizeTextRequest()
         request.recognitionLanguages = ["zh-Hans", "en-US"]
         try VNImageRequestHandler(cgImage: dateRegion).perform([request])
-        XCTAssertEqual(request.results?.compactMap { $0.topCandidates(1).first?.string.replacingOccurrences(of: " ", with: "") }, ["7月5日"])
+        let recognizedDates = request.results?.compactMap { $0.topCandidates(1).first?.string.filter { !$0.isWhitespace } }
+        XCTAssertEqual(recognizedDates, [meal.monthAndDayLabel.filter { !$0.isWhitespace }])
 
         var lunch = Meal(capturedAt: try date("2024-07-05T04:15:00Z"), captureTimeZone: timeZone)
         lunch.fullness = meal.fullness

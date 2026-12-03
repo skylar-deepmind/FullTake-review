@@ -477,7 +477,7 @@ struct HistoryView: View {
 
     private func homeDay(_ day: JournalDays.Day) -> some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text(day.date == journal.today ? "今天" : day.date == journal.yesterday ? "昨天" : shortDate(day.date))
+            Text(day.date == journal.today ? String(localized: "今天") : day.date == journal.yesterday ? String(localized: "昨天") : shortDate(day.date))
                 .font(.system(.headline, design: .default).weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
             ForEach(day.tables, id: \.first?.id) { meals in
@@ -525,8 +525,7 @@ struct HistoryView: View {
     }
 
     private func shortDate(_ date: Date) -> String {
-        let parts = journal.calendar.dateComponents([.month, .day], from: date)
-        return "\(parts.month ?? 1)月\(parts.day ?? 1)日"
+        JournalDate.format(date, as: .dateTime.month(.abbreviated).day(), in: journal.calendar.timeZone)
     }
 
     private func returnToToday() {
@@ -659,7 +658,7 @@ struct HistoryView: View {
             try withAnimation(orbitSettle) { try store.updateFullness(fullness, for: meal.id) }
             Task { await MealActivityCoordinator.end(for: meal.id) }
         } catch {
-            issue = "无法保存饱腹感，请重试。"
+            issue = String(localized: "无法保存饱腹感，请重试。")
         }
     }
 
@@ -668,7 +667,7 @@ struct HistoryView: View {
             sharePreview = try ShareImage.prepare(meal: meal, original: store.photoURL(for: meal),
                                                  artwork: store.photoAsset(for: meal))
         } catch {
-            issue = "无法生成分享图片，请重试。"
+            issue = String(localized: "无法生成分享图片，请重试。")
         }
     }
 
@@ -746,7 +745,7 @@ struct HistoryView: View {
             Task { await MealActivityCoordinator.end(for: meal.id) }
             return true
         } catch {
-            issue = "无法删除用餐记录，请重试。"
+            issue = String(localized: "无法删除用餐记录，请重试。")
             return false
         }
     }
@@ -758,7 +757,7 @@ struct HistoryView: View {
                 undoableDeletion = nil
             }
         } catch {
-            issue = "无法撤销删除，请重试。"
+            issue = String(localized: "无法撤销删除，请重试。")
         }
     }
 
@@ -768,7 +767,7 @@ struct HistoryView: View {
             Task { await MealActivityCoordinator.end(for: meal.id) }
             if store.meals.isEmpty { returnToToday() }
         } catch {
-            issue = "无法删除用餐记录，请重试。"
+            issue = String(localized: "无法删除用餐记录，请重试。")
         }
     }
 
@@ -822,7 +821,7 @@ private struct JournalHomeTable: View {
         .overlay {
             if meals.count > 1, let first = meals.first, let fullness = first.fullness {
                 GeometryReader { geometry in
-                    JournalFullnessHandle(label: "修改饱腹感，共桌，\(fullness.title)", identifier: "cat-\(first.id)",
+                    JournalFullnessHandle(label: String(localized: "修改饱腹感，共桌，\(fullness.title)"), identifier: "cat-\(first.id)",
                                           meals: meals, enabled: !isRevealed, onAction: onFullness) {
                         CatArt(fullness: fullness)
                             .frame(width: min(94, geometry.size.width * 0.24), height: 92)
@@ -884,8 +883,8 @@ private struct JournalFullnessHandle<Artwork: View>: View {
             .accessibilityActions {
                 ForEach(meals) { meal in
                     ForEach(Fullness.allCases) { fullness in
-                        let action = "设为\(fullness.title)"
-                        Button(meals.count == 1 ? action : "\(meal.kind.title) · \(meal.timeLabel)，\(action)") {
+                        let action = String(localized: "设为\(fullness.title)")
+                        Button(meals.count == 1 ? action : String(localized: "\(meal.kind.title) · \(meal.timeLabel)，\(action)")) {
                             onAction(.select(meal, fullness))
                         }
                     }
@@ -963,13 +962,13 @@ private struct JournalMealSwipe: View {
                 .contentShape(Rectangle())
                 .onTapGesture { if restingOffset != 0 { close() } }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(meal.kind.title)，\(meal.fullness?.title ?? "待补记")")
+                .accessibilityLabel(String(localized: "\(meal.kind.title)，\(meal.fullness?.title ?? String(localized: "待补记"))"))
                 .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
                 .accessibilityAction(named: Text("分享")) { onShare() }
                 .accessibilityAction(named: Text("显示删除")) { expose(-JournalSwipeProgress.revealDistance) }
 
             if single {
-                let label = meal.fullness.map { "修改饱腹感，\(meal.kind.title)，\($0.title)" } ?? "饭后补记，\(meal.kind.title)"
+                let label = meal.fullness.map { String(localized: "修改饱腹感，\(meal.kind.title)，\($0.title)") } ?? String(localized: "饭后补记，\(meal.kind.title)")
                 let identifier = meal.fullness == nil ? "paw-\(meal.id)" : "cat-\(meal.id)"
                 JournalFullnessHandle(label: label, identifier: identifier, meals: [meal], onAction: onFullness) {
                     if let fullness = meal.fullness {

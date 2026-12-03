@@ -7,19 +7,12 @@ struct MealDetailView: View {
 
     @State private var showsOriginal = false
 
-    private var dayTitle: String {
-        meal.capturedAt.formatted(Date.VerbatimFormatStyle(
-            format: "\(month: .defaultDigits)月\(day: .defaultDigits)日",
-            locale: Locale(identifier: "zh_CN"), timeZone: meal.captureTimeZone, calendar: Calendar(identifier: .gregorian)
-        ))
-    }
-
     var body: some View {
         VStack(spacing: 14) {
             MealPhotoView(asset: store.photoAsset(for: meal), maxPixels: 1440, originalOnly: showsOriginal, onCloth: true)
                 .overlay(alignment: .bottomTrailing) {
                     if meal.vessel != nil {
-                        Button(showsOriginal ? "看装盘" : "看原图") { showsOriginal.toggle() }
+                        Button(showsOriginal ? String(localized: "看装盘") : String(localized: "看原图")) { showsOriginal.toggle() }
                             .font(.footnote.weight(.medium))
                             .padding(.horizontal, 12)
                             .frame(minHeight: 44)
@@ -30,7 +23,7 @@ struct MealDetailView: View {
                 }
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(meal.fullness?.title ?? "待补记").font(.headline)
+                    Text(meal.fullness?.title ?? String(localized: "待补记")).font(.headline)
                     Text("\(meal.kind.title) · \(meal.timeLabel)")
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(Palette.journalMuted)
@@ -56,7 +49,7 @@ struct MealDetailView: View {
         .padding(.vertical, 10)
         .foregroundStyle(Palette.journalInk)
         .background(Palette.archiveCanvas.ignoresSafeArea())
-        .navigationTitle(dayTitle)
+        .navigationTitle(meal.monthAndDayLabel)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(Palette.archiveCanvas, for: .navigationBar)

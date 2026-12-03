@@ -6,7 +6,7 @@
 | --- | --- |
 | 名称 | FullTake |
 | 副标题 | 拍下每一餐，饭后选只猫 |
-| 主语言 | 简体中文，与应用界面一致 |
+| 主语言 | 简体中文，添加繁体中文和英语（美国）商店本地化 |
 | 主类别 | 美食佳饮（Food & Drink） |
 | 关键词 | 餐食日记,拍照记录,美食日历,饱腹感,猫咪,餐照,早餐,午餐,晚餐,灵动岛 |
 | 技术支持网址 | [FullTake 技术支持](https://fulltake-support.invalid/) |
@@ -25,12 +25,40 @@
 
 ## 审核备注
 
-FullTake is a meal photo journal for iPhone with a Simplified Chinese interface. No account or login is required. Meal records and image processing stay on the device.
+FullTake is a meal photo journal for iPhone. It follows the device or per-app language setting and supports English, Simplified Chinese, and Traditional Chinese. No account or login is required. Meal records and image processing stay on the device.
 
-1. On the Today screen, tap 记一餐 (Record a meal). Take a photo or use the album icon next to the shutter (从相册导入) to choose a photo. The photo picker is also available if camera access is denied. Tap the green checkmark to save.
+1. On the Today screen, tap Log a Meal (记一餐). Take a photo or use the album icon next to the shutter to choose a photo. The photo picker is also available if camera access is denied. Tap the green checkmark to save.
 2. Press and hold the paw next to the saved meal. Slide left or right while holding, then release to save a fullness state. On a compatible iPhone with Live Activities enabled, you can also expand the Dynamic Island activity, choose a cat and tap the center to save.
 3. Swipe right on the meal to open sharing. Pull down from the top of the Today journal to see history once there are past records. To see it on a fresh installation, import a photo taken on an earlier date.
 4. Tap the information button in the top-right corner of Today to view the privacy policy. The in-app policy is available offline.
+
+## English (U.S.) listing
+
+- Subtitle · A photo journal for meals
+- Keywords · meal journal,food diary,meal photos,fullness,cat,breakfast,lunch,dinner,live activity
+
+Take a photo of your meal, then pick a cat when you’re done eating. From still hungry to just right or stuffed, each cat helps you remember how that meal felt.
+
+- Take a photo or pick one from your library. FullTake sorts it into breakfast, lunch, or dinner based on when you took it.
+- Touch and hold the paw in your journal and slide sideways to pick a cat. On compatible iPhones, you can also check in from the Dynamic Island.
+- Pull down from Today to browse your journal by day, month, or year.
+- Swipe right to share a meal. After checking in, you can share a meal photo with its date and cat.
+
+No account needed. Photos and records stay on your device. For iPhone with iOS 17 or later.
+
+## 繁體中文商店文案
+
+- 副標題 · 拍下每一餐，飯後選隻貓
+- 關鍵字 · 餐點日記,拍照記錄,美食日曆,飽足感,貓咪,餐點照片,早餐,午餐,晚餐,動態島
+
+拍下這一餐，吃完再選一隻貓咪。還餓、剛剛好，或是很撐，一眼就能想起那頓飯吃得怎麼樣。
+
+- 拍照或從相簿選一張。FullTake 會依照片的拍攝時間，把它放進早餐、午餐或晚餐。
+- 吃完再補記。按住日記裡的爪印，左右滑動來選貓咪。支援動態島的 iPhone 也能從即時動態補記。
+- 從「今天」往下拉，按日、月或年翻看以前的餐點照片。
+- 想把這一餐分享給朋友，往右滑就能預覽並分享。補記後可分享附上日期和貓咪的餐點照片。
+
+不需要註冊，照片和記錄儲存在你的裝置上。適用於 iOS 17 或更新版本的 iPhone。
 
 ## App Store Connect 配置
 

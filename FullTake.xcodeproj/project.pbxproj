@@ -48,6 +48,9 @@
 		F01600000000000000000012 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8780AF4C32E65150F36FA234 /* Palette.swift */; };
 		F01600000000000000000013 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F01600000000000000000035 /* Assets.xcassets */; };
 		F01600000000000000000014 /* FullTakeActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = F01600000000000000000006 /* FullTakeActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A03600000000000000000001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A03600000000000000000011 /* Localizable.strings */; };
+		A03600000000000000000002 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A03600000000000000000011 /* Localizable.strings */; };
+		A03600000000000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A03600000000000000000012 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -90,7 +93,6 @@
 
 /* Begin PBXFileReference section */
 		A03500000000000000000004 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		A03500000000000000000005 /* PrivacyPolicy.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = PrivacyPolicy.md; path = "docs/app-store/PrivacyPolicy.md"; sourceTree = SOURCE_ROOT; };
 		A03500000000000000000006 /* PrivacyPolicyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicyView.swift; sourceTree = "<group>"; };
 		A02701000000000000000002 /* JournalArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalArchive.swift; sourceTree = "<group>"; };
 		A02701000000000000000001 /* JournalArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalArtwork.swift; sourceTree = "<group>"; };
@@ -126,6 +128,15 @@
 		F01600000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F01600000000000000000006 /* FullTakeActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FullTakeActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F01600000000000000000035 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A0360000000000000000001f /* en */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = "en"; path = "docs/app-store/en.lproj/PrivacyPolicy.md"; sourceTree = SOURCE_ROOT; };
+		A03600000000000000000020 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = "zh-Hans"; path = "docs/app-store/zh-Hans.lproj/PrivacyPolicy.md"; sourceTree = SOURCE_ROOT; };
+		A03600000000000000000021 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = "zh-Hant"; path = "docs/app-store/zh-Hant.lproj/PrivacyPolicy.md"; sourceTree = SOURCE_ROOT; };
+		A03600000000000000000029 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "FullTake/en.lproj/Localizable.strings"; sourceTree = SOURCE_ROOT; };
+		A0360000000000000000002a /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "FullTake/zh-Hans.lproj/Localizable.strings"; sourceTree = SOURCE_ROOT; };
+		A0360000000000000000002b /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "FullTake/zh-Hant.lproj/Localizable.strings"; sourceTree = SOURCE_ROOT; };
+		A03600000000000000000033 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "FullTake/en.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		A03600000000000000000034 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "FullTake/zh-Hans.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		A03600000000000000000035 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "FullTake/zh-Hant.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -167,6 +178,8 @@
 				8780AF4C32E65150F36FA234 /* Palette.swift */,
 				A03500000000000000000004 /* PrivacyInfo.xcprivacy */,
 				A03500000000000000000005 /* PrivacyPolicy.md */,
+				A03600000000000000000011 /* Localizable.strings */,
+				A03600000000000000000012 /* InfoPlist.strings */,
 				A03500000000000000000006 /* PrivacyPolicyView.swift */,
 				6688F8562E8058ED60D5F042 /* ShareImage.swift */,
 				9421DAEB918FA197801B5C52 /* TestLaunch.swift */,
@@ -306,6 +319,8 @@
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = 071B5E55D7E88A48D2D2BA80;
 			minimizedProjectReferenceProxies = 1;
@@ -338,13 +353,18 @@
 				A02210000000000000000004 /* FoodCoverage-Notice.txt in Resources */,
 				A03500000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 				A03500000000000000000002 /* PrivacyPolicy.md in Resources */,
+				A03600000000000000000001 /* Localizable.strings in Resources */,
+				A03600000000000000000003 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		F01600000000000000000029 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (F01600000000000000000013 /* Assets.xcassets in Resources */, );
+			files = (
+				F01600000000000000000013 /* Assets.xcassets in Resources */,
+				A03600000000000000000002 /* Localizable.strings in Resources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
@@ -431,6 +451,39 @@
 		};
 /* End PBXTargetDependency section */
 
+/* Begin PBXVariantGroup section */
+		A03500000000000000000005 /* PrivacyPolicy.md */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A0360000000000000000001f /* en */,
+				A03600000000000000000020 /* zh-Hans */,
+				A03600000000000000000021 /* zh-Hant */,
+			);
+			name = PrivacyPolicy.md;
+			sourceTree = "<group>";
+		};
+		A03600000000000000000011 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A03600000000000000000029 /* en */,
+				A0360000000000000000002a /* zh-Hans */,
+				A0360000000000000000002b /* zh-Hant */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		A03600000000000000000012 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A03600000000000000000033 /* en */,
+				A03600000000000000000034 /* zh-Hans */,
+				A03600000000000000000035 /* zh-Hant */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
 /* Begin XCBuildConfiguration section */
 		3AD322832DD00D18BE9F4191 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -441,7 +494,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FullTake/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FullTake;
-				INFOPLIST_KEY_NSCameraUsageDescription = "FullTake 使用相机拍摄并在本机保存用餐照片。";
+				INFOPLIST_KEY_NSCameraUsageDescription = "FullTake uses the camera to take meal photos and saves them on this device.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -481,7 +534,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FullTake/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FullTake;
-				INFOPLIST_KEY_NSCameraUsageDescription = "FullTake 使用相机拍摄并在本机保存用餐照片。";
+				INFOPLIST_KEY_NSCameraUsageDescription = "FullTake uses the camera to take meal photos and saves them on this device.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (

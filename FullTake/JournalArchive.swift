@@ -9,9 +9,9 @@ enum JournalArchiveMode: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .day: "日视图"
-        case .month: "月视图"
-        case .year: "年视图"
+        case .day: String(localized: "日视图")
+        case .month: String(localized: "月视图")
+        case .year: String(localized: "年视图")
         }
     }
 }
@@ -177,7 +177,7 @@ struct JournalArchive: View {
     }
 
     private func monthCard(_ month: JournalDays.Month) -> some View {
-        let title = "\(calendar.component(.month, from: month.date)) 月"
+        let title = JournalDate.format(month.date, as: .dateTime.month(.wide), in: calendar.timeZone)
         return VStack(alignment: .leading, spacing: 7) {
             HStack {
                 Text(title).font(.system(size: 27, weight: .semibold))
@@ -210,7 +210,7 @@ struct JournalArchive: View {
             ForEach(months) { month in
                 Button { onSelectMonth(month.date) } label: {
                     HStack(spacing: 12) {
-                        Text("\(calendar.component(.month, from: month.date)) 月")
+                        Text(JournalDate.format(month.date, as: .dateTime.month(.abbreviated), in: calendar.timeZone))
                             .font(.footnote)
                             .foregroundStyle(Palette.journalMuted)
                             .frame(width: 36, alignment: .leading)
@@ -234,7 +234,8 @@ struct JournalArchive: View {
         let weeks = Dictionary(grouping: month.days) { journal.week(of: $0.date)?.start ?? $0.date }
         return VStack(alignment: .leading, spacing: 13) {
             Button(action: onReturnToMonths) {
-                Label("\(calendar.component(.month, from: month.date)) 月", systemImage: "chevron.left")
+                Label(JournalDate.format(month.date, as: .dateTime.month(.wide), in: calendar.timeZone),
+                      systemImage: "chevron.left")
                     .font(.headline)
                     .frame(minHeight: 34)
             }
@@ -248,7 +249,7 @@ struct JournalArchive: View {
                     ForEach(days) { day in
                         Button { onSelectDay(day.date) } label: {
                             HStack(spacing: 8) {
-                                Text("\(calendar.component(.day, from: day.date))日")
+                                Text(JournalDate.format(day.date, as: .dateTime.day(), in: calendar.timeZone))
                                     .font(.footnote)
                                     .foregroundStyle(Palette.journalMuted)
                                     .frame(width: 36, alignment: .leading)
@@ -311,7 +312,7 @@ struct JournalDailySection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 17) {
             HStack {
-                Text("\(calendar.component(.month, from: month.date))月")
+                Text(JournalDate.format(month.date, as: .dateTime.month(.wide), in: calendar.timeZone))
                     .font(.title3.bold())
                 Spacer()
                 Text(calendar.component(.year, from: month.date).formatted(.number.grouping(.never)))
@@ -321,10 +322,8 @@ struct JournalDailySection: View {
             .accessibilityAddTraits(.isHeader)
             ForEach(month.days) { day in
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text("\(calendar.component(.day, from: day.date))").font(.system(size: 29, weight: .semibold))
-                        Text("日").font(.footnote).foregroundStyle(Palette.journalMuted)
-                    }
+                    Text(JournalDate.format(day.date, as: .dateTime.day(), in: calendar.timeZone))
+                    .font(.system(size: 29, weight: .semibold))
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                     ForEach(day.tables, id: \.first?.id) { meals in
@@ -355,7 +354,7 @@ struct JournalDailySection: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(meal.kind.title)，\(meal.fullness?.title ?? "待补记")")
+                .accessibilityLabel(String(localized: "\(meal.kind.title)，\(meal.fullness?.title ?? String(localized: "待补记"))"))
                 .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
                 .contextMenu {
                     Button("分享这餐", systemImage: "square.and.arrow.up") { onShare(meal) }
@@ -425,7 +424,13 @@ private struct JournalStatistics: View {
             }
             .clipShape(.rect(cornerRadius: 2))
         }
-        .accessibilityLabel(Fullness.allCases.map { "\($0.title) \(counts[$0.carouselIndex]) 餐" }.joined(separator: "，"))
+        .accessibilityLabel({
+            let summaries = Fullness.allCases.map { fullness in
+                let count = counts[fullness.carouselIndex].formatted()
+                return String(localized: "\(fullness.title) \(count) 餐")
+            }
+            return summaries.formatted(.list(type: .and).locale(JournalDate.locale))
+        }())
     }
 }
 

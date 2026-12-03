@@ -56,10 +56,7 @@ struct ShareImage: Identifiable {
 
     @MainActor
     private static func compose(photo: UIImage, plated: MealPhotoArtwork?, meal: Meal, fullness: Fullness) throws -> Data {
-        let date = meal.capturedAt.formatted(Date.VerbatimFormatStyle(
-            format: "\(month: .defaultDigits)月\(day: .defaultDigits)日",
-            locale: Locale(identifier: "zh_CN"), timeZone: meal.captureTimeZone, calendar: Calendar(identifier: .gregorian)
-        ))
+        let date = meal.monthAndDayLabel
         let canvas = ZStack(alignment: .topLeading) {
             JournalCloth(kind: meal.kind, tiled: true)
             Group {

@@ -368,6 +368,23 @@ final class MealTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testLargeImportedPhotoUsesSmallerStorageDimensions() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let size = CGSize(width: 1800, height: 2400)
+        let input = UIGraphicsImageRenderer(size: size, format: format).pngData { context in
+            UIColor.systemBlue.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+        }
+        let prepared = try MealPhotoProcessing.prepare(input, model: { nil }, foodModel: { nil })
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(prepared.original as CFData, nil))
+        let stored = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+
+        XCTAssertEqual(stored.width, 1440)
+        XCTAssertEqual(stored.height, 1920)
+    }
+
     func testFoodCoverageRejectsOmittedSideAndClippedSubject() {
         let side = FoodCoverageEvidence.side
         var main = Array(repeating: UInt8(0), count: side * side)

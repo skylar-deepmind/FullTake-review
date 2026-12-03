@@ -23,7 +23,7 @@ struct ShareImage: Identifiable {
                                         meal: meal, fullness: fullness)
                 try image.write(to: file, options: .atomic)
             } else if original.pathExtension == MealPhotoFormat.heic.filenameSuffix {
-                guard let photo = MealPhoto.thumbnail(at: original, maxPixels: MealPhotoProcessing.storedMaxPixels),
+                guard let photo = MealPhoto.thumbnail(at: original, maxPixels: 2560),
                       let data = photo.jpegData(compressionQuality: 0.96) else {
                     throw CocoaError(.fileReadCorruptFile)
                 }

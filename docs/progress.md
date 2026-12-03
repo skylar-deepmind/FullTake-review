@@ -246,3 +246,9 @@
 - iOS 18.6 模拟器通过 20 项回归，2 项真机用例按预期跳过。[模拟器回归](../DerivedData/Verification/T-030/Native/regression-installed.xcresult)
 - 2026-12-03 修正手动推回今天时旧桌布从屏幕上沿重新闪入。等手指离开且滚动停止后再移除已离场的历史区域，在重新定位期间保持今天内容的屏幕位置。真机复测慢推、快滑、重新进入昨天及拍照返回。签名构建 10 已原位安装并启动，9 条原有记录标识一致。[原版回跳关键帧](../DerivedData/Verification/T-030/Return/baseline-scan.jpg) · [真机测试](../DerivedData/Verification/T-030/Return/iphone.xcresult) · [安装](../DerivedData/Verification/T-030/Return/install.log)
 - 修复后逐帧核对快滑时旧桌布离开上沿后未再闪回。iOS 18.6 模拟器通过 20 项回归，2 项真机用例按预期跳过。[修复后关键帧](../DerivedData/Verification/T-030/Return/fixed-scan.jpg) · [模拟器回归](../DerivedData/Verification/T-030/Return/regression.xcresult)
+
+## T-031 发版前核查拍照等待与餐照占用
+
+- 状态 **已完成**。
+- 核对相机启动、拍后装盘与保存流程。iPhone 15 Pro Max 内 9 条记录合计约 10.6 MB，新餐照的存储编码目标由最长边 2560 px 调至 1920 px。27 张高分辨率样本的照片文件合计减少约 44%。[排查、大小和画质复测](tasks/T-031-camera-and-storage.md)
+- iOS 18.6 模拟器通过 21 项、跳过 2 项真机用例，通用 iPhone 无签名 Release 构建通过。真机核查使用已安装的构建 10，新压缩参数在模拟器和 macOS 样本上验证。[模拟器回归](../DerivedData/Verification/T-031/simulator.xcresult) · [构建日志](../DerivedData/Verification/T-031/release.log)

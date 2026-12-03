@@ -39,7 +39,7 @@ struct MealForeground: Sendable {
 enum MealPhotoProcessing {
     private static let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
     private static let context = CIContext(options: [.cacheIntermediates: false])
-    static let storedMaxPixels = 2560
+    private static let storedMaxPixels = 1920
 
     static func prepare(_ data: Data, model: () -> MealSubjectModel? = { .bundled },
                         foodModel: () -> FoodCoverageModel? = { .bundled }) throws -> PreparedMealPhoto {

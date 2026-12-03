@@ -23,23 +23,23 @@ struct MealActivityWidget: Widget {
             .widgetURL(context.attributes.mealURL)
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    if !context.state.saved {
-                        Text("饭后补记")
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
-                    }
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    if !context.state.saved {
-                        Text(context.attributes.timeLabel)
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
-                }
                 DynamicIslandExpandedRegion(.bottom) {
-                    MealActivityContent(context: context, inExpandedIsland: true)
-                        .padding(.top, 3)
+                    VStack(spacing: 6) {
+                        if !context.state.saved {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text("饭后补记")
+                                    .font(.subheadline.weight(.semibold))
+                                Spacer(minLength: 8)
+                                Text(context.attributes.timeLabel)
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                            .lineLimit(1)
+                            .padding(.horizontal, 4)
+                        }
+                        MealActivityContent(context: context, inExpandedIsland: true)
+                    }
+                    .padding(.top, 3)
                 }
             } compactLeading: {
                 ActivityMealPhoto(data: context.attributes.photo)

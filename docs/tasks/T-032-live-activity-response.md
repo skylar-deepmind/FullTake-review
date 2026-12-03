@@ -46,3 +46,9 @@
 - 移除两侧触碰时绘制短横线的开关样式，改用透明的 App Intent 按钮。左右点击换档仍使用同一条猫咪轨道，收到新档位后横移一格。沿用中间保存和界面版本校验。[灵动岛代码](../../FullTakeActivity/MealActivityWidget.swift)
 - 在 iOS 26.3 模拟器用正常确认速度，录屏逐帧核对两侧点击后的横移。iPhone 15 Pro Max 隔离版用 3 秒诊断延迟截取左右确认前的画面，两侧均无短横线。单点、同侧双击、左右交替及确认前点中间的测试通过，最后只保存一次已确认的「刚刚好」。未测量真机触碰到横移首帧的时间。iOS 18.6 的 14 项单元测试通过。[模拟器横移帧](../../DerivedData/Verification/T-032/NoPressLine/normal-final-motion.jpg) · [真机画面对比](../../DerivedData/Verification/T-032/NoPressLine/phone-final-comparison.jpg) · [真机测试](../../DerivedData/Verification/T-032/NoPressLine/iphone-final.xcresult) · [单元测试](../../DerivedData/Verification/T-032/NoPressLine/unit-final.xcresult)
 - 签名 Release 1.0（构建 15）在 iPhone 15 Pro Max 原位安装并启动。升级前 12 条餐记录、28 个原有文件的路径、大小和修改时间一致。隔离真机和模拟器测试包已清理。[签名构建](../../DerivedData/Verification/T-032/NoPressLine/signed15.log) · [安装核对](../../DerivedData/Verification/T-032/NoPressLine/install-verification.txt)
+
+## 修复展开时两角文字裁切
+
+- 构建 17 的真机截图中，「饭」字左侧和时间末位的边缘有可见裁切。将标题和时间从系统顶部两侧区域移到下方全宽区域，置于餐照和猫咪上方并分别靠左、靠右对齐。锁屏和收起态沿用原布局。[构建 17 截图](../../DerivedData/Verification/T-033/island-final-1.png) · [Apple 展开区域说明](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities)
+- iPhone 15 Pro Max 真机与 iOS 26.3.1 模拟器均复测了展开、左右换档及保存回写。真机截图和模拟器最大辅助字号截图中，标题和时间均完整显示。模拟器同时通过 14 项单元测试，测试后恢复原字号。[真机截图](../../DerivedData/Verification/T-032/Header/phone-final-1.png) · [真机结果](../../DerivedData/Verification/T-032/Header/iphone.xcresult) · [最大字号截图](../../DerivedData/Verification/T-032/Header/sim-large-1.png) · [模拟器结果](../../DerivedData/Verification/T-032/Header/sim-large.xcresult)
+- 签名 Release 1.0（构建 18）已原位更新 iPhone 15 Pro Max 上的构建 17 并启动。更新前后的 10 条餐记录和 24 个文件的路径、大小与修改时间一致。[签名构建](../../DerivedData/Verification/T-032/Header/signed18.log) · [安装核对](../../DerivedData/Verification/T-032/Header/install-verification.txt)

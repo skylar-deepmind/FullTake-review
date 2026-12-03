@@ -52,3 +52,8 @@
 - 构建 17 的真机截图中，「饭」字左侧和时间末位的边缘有可见裁切。将标题和时间从系统顶部两侧区域移到下方全宽区域，置于餐照和猫咪上方并分别靠左、靠右对齐。锁屏和收起态沿用原布局。[构建 17 截图](../../DerivedData/Verification/T-033/island-final-1.png) · [Apple 展开区域说明](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities)
 - iPhone 15 Pro Max 真机与 iOS 26.3.1 模拟器均复测了展开、左右换档及保存回写。真机截图和模拟器最大辅助字号截图中，标题和时间均完整显示。模拟器同时通过 14 项单元测试，测试后恢复原字号。[真机截图](../../DerivedData/Verification/T-032/Header/phone-final-1.png) · [真机结果](../../DerivedData/Verification/T-032/Header/iphone.xcresult) · [最大字号截图](../../DerivedData/Verification/T-032/Header/sim-large-1.png) · [模拟器结果](../../DerivedData/Verification/T-032/Header/sim-large.xcresult)
 - 签名 Release 1.0（构建 18）已原位更新 iPhone 15 Pro Max 上的构建 17 并启动。更新前后的 10 条餐记录和 24 个文件的路径、大小与修改时间一致。[签名构建](../../DerivedData/Verification/T-032/Header/signed18.log) · [安装核对](../../DerivedData/Verification/T-032/Header/install-verification.txt)
+
+### 留出标题与餐照的距离
+
+- 展开且待补记时，去掉标题行上方的 3 pt 留边，将标题与餐照及猫咪所在行的间距从 6 pt 增至 10 pt。两张同宽真机截图中，标题下沿到餐照上沿的可见留白从 5 px 增至 13 px。真机换档和保存复测通过，iOS 26.3.1 模拟器最大辅助字号下标题及时间完整显示，15 项测试通过。[真机调整后](../../DerivedData/Verification/T-032/HeaderSpacing/phone-final-1.png) · [间距测量](../../DerivedData/Verification/T-032/HeaderSpacing/gap.txt) · [真机结果](../../DerivedData/Verification/T-032/HeaderSpacing/iphone.xcresult) · [大字号截图](../../DerivedData/Verification/T-032/HeaderSpacing/sim-large-1.png) · [模拟器结果](../../DerivedData/Verification/T-032/HeaderSpacing/sim-large.xcresult)
+- 签名 Release 1.0（构建 19）已在 iPhone 15 Pro Max 原位更新并启动。安装前后的 11 条餐记录和 26 个文件的路径、大小及修改时间一致。[签名构建](../../DerivedData/Verification/T-032/HeaderSpacing/signed19.log) · [安装核对](../../DerivedData/Verification/T-032/HeaderSpacing/install-verification.txt)

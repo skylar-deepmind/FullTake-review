@@ -24,7 +24,7 @@ struct MealActivityWidget: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 6) {
+                    VStack(spacing: 10) {
                         if !context.state.saved {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 Text("饭后补记")
@@ -39,7 +39,7 @@ struct MealActivityWidget: Widget {
                         }
                         MealActivityContent(context: context, inExpandedIsland: true)
                     }
-                    .padding(.top, 3)
+                    .padding(.top, context.state.saved ? 3 : 0)
                 }
             } compactLeading: {
                 ActivityMealPhoto(data: context.attributes.photo)

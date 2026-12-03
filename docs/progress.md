@@ -239,8 +239,10 @@
 
 ## T-030 历史回顾下拉阻力与提示三版预览
 
-- 状态 **已完成**，签名构建 9 已在 iPhone 15 Pro Max 原位安装并启动。
+- 状态 **已完成**，签名构建 10 已在 iPhone 15 Pro Max 原位安装并启动。
 - 2026-12-03 沿用用户确认的宽幅桌布，预览缝线绷紧、露出旧桌布、星轨点亮三种提示。短拉随手指展示提示，松手回到今天。越过门槛后松手进入昨天，切换历史回顾标题。三版按各自的阻力曲线和门槛运行。
 - 浏览器验证三版演示、返回今天及 320 px 深色外观下的单指短拉与长拉，也覆盖减少动态效果。[三版门槛对照](../DerivedData/Verification/T-030/threshold-comparison.png) · [窄屏历史](../DerivedData/Verification/T-030/dark-settled.png)
 - 2026-12-03 实装「缝线绷紧」。在今天的起始位置向下拉时，小箭头与缝线随拖动展开。手指移动 145 点时触发触感，短拉或退回门槛前松手回弹，过门槛松手后直接对齐最近可看的历史日。真机两项测试覆盖短拉、长拉、昨天对齐、历史切换及实拍返回。签名构建 9 已在 iPhone 15 Pro Max 原位安装并启动，升级前后 9 条原记录标识一致。[原生动效关键帧](../DerivedData/Verification/T-030/Native/stitch-installed-frames.jpg) · [真机测试](../DerivedData/Verification/T-030/Native/iphone-installed.xcresult) · [安装](../DerivedData/Verification/T-030/Native/install.log)
 - iOS 18.6 模拟器通过 20 项回归，2 项真机用例按预期跳过。[模拟器回归](../DerivedData/Verification/T-030/Native/regression-installed.xcresult)
+- 2026-12-03 修正手动推回今天时旧桌布从屏幕上沿重新闪入。等手指离开且滚动停止后再移除已离场的历史区域，在重新定位期间保持今天内容的屏幕位置。真机复测慢推、快滑、重新进入昨天及拍照返回。签名构建 10 已原位安装并启动，9 条原有记录标识一致。[原版回跳关键帧](../DerivedData/Verification/T-030/Return/baseline-scan.jpg) · [真机测试](../DerivedData/Verification/T-030/Return/iphone.xcresult) · [安装](../DerivedData/Verification/T-030/Return/install.log)
+- 修复后逐帧核对快滑时旧桌布离开上沿后未再闪回。iOS 18.6 模拟器通过 20 项回归，2 项真机用例按预期跳过。[修复后关键帧](../DerivedData/Verification/T-030/Return/fixed-scan.jpg) · [模拟器回归](../DerivedData/Verification/T-030/Return/regression.xcresult)

@@ -295,7 +295,18 @@ final class FullTakeUITests: XCTestCase {
         pullHistory(timeline, by: 190)
         XCTAssertTrue(yesterday.waitForExistence(timeout: 5))
         XCTAssertTrue(yesterday.isHittable)
-        timeline.swipeUp()
+        let push = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.42, dy: 0.62))
+        let distanceToToday = today.frame.minY - timeline.frame.minY + 26
+        push.press(forDuration: 0.08, thenDragTo: push.withOffset(CGVector(dx: 0, dy: -distanceToToday)),
+                   withVelocity: .slow, thenHoldForDuration: 0.36)
+        XCTAssertTrue(record.waitForExistence(timeout: 5))
+        XCTAssertFalse(yesterday.isHittable)
+        XCTAssertEqual(today.frame.minY, todayTop, accuracy: 2)
+
+        pullHistory(timeline, by: 190)
+        XCTAssertTrue(yesterday.waitForExistence(timeout: 5))
+        timeline.swipeUp(velocity: .fast)
+        XCTAssertTrue(record.waitForExistence(timeout: 5))
         XCTAssertFalse(yesterday.isHittable)
         XCTAssertEqual(today.frame.minY, todayTop, accuracy: 2)
 

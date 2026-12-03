@@ -213,10 +213,15 @@ struct JournalTrash: View {
 @MainActor
 final class JournalScrollActivity {
     weak var viewport: UIScrollView?
+    var todayTop: CGFloat?
 
     var isUserScrolling: Bool {
         guard let viewport else { return false }
         return viewport.isDragging || viewport.isDecelerating
+    }
+
+    var isTrackingOrScrolling: Bool {
+        viewport?.isTracking == true || isUserScrolling
     }
 }
 

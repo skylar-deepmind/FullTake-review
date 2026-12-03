@@ -9,7 +9,8 @@ struct HistoryView: View {
     @State private var showsCamera = false
     @State private var showsEarlier = false
     @State private var returningToToday = 0
-    @State private var todayReturnAnchor = UnitPoint.bottom
+    @State private var isWaitingForToday = false
+    @State private var fixedTodayTop: CGFloat?
     @State private var historyScrollTarget: HistoryScrollTarget?
     @State private var placingHistoryEntry = false
     @State private var historyPull = JournalHistoryPull(distance: 0)
@@ -236,7 +237,7 @@ struct HistoryView: View {
                     zoomArchives(value.magnification, at: point)
                 }, including: archivesVisible ? .all : .none)
                 .onChange(of: returningToToday) {
-                    withAnimation(animation) { proxy.scrollTo(DiaryAnchor.latest, anchor: todayReturnAnchor) }
+                    withAnimation(animation) { proxy.scrollTo(DiaryAnchor.latest, anchor: .bottom) }
                 }
                 .onChange(of: recordedMealID, initial: true) { _, target in
                     guard let target else { return }
@@ -270,6 +271,9 @@ struct HistoryView: View {
                 .sensoryFeedback(.impact(weight: .medium, intensity: 0.85), trigger: dayBoundaryFeedback)
             }
             .accessibilityIdentifier("meal-timeline")
+            .task(id: isWaitingForToday) {
+                if isWaitingForToday { await closeHistoryAfterScrolling() }
+            }
         }
     }
 
@@ -315,6 +319,10 @@ struct HistoryView: View {
             }
             .id(DiaryAnchor.latest)
             .offset(y: reduceMotion ? 0 : historyPull.travel)
+            .visualEffect { [fixedTodayTop] content, geometry in
+                let correction = fixedTodayTop.map { $0 - geometry.frame(in: .named("journal-scroll")).minY } ?? 0
+                return content.offset(y: correction)
+            }
             .overlay(alignment: .top) {
                 if !showsEarlier {
                     JournalHistoryStitch(pull: historyPull)
@@ -326,7 +334,7 @@ struct HistoryView: View {
         .background(alignment: .topLeading) {
             JournalHistoryPullRegion(activity: scrollActivity,
                                      enabled: hasEarlierMeals && !archivesVisible && !showsCamera && path.isEmpty &&
-                                        sharePreview == nil && fullnessScrub == nil && issue == nil,
+                                        fixedTodayTop == nil && sharePreview == nil && fullnessScrub == nil && issue == nil,
                                      onChange: updateHistoryPull, onEnd: finishHistoryPull)
                 .frame(width: 1, height: 1)
                 .allowsHitTesting(false)
@@ -355,6 +363,7 @@ struct HistoryView: View {
     }
 
     private func updateDayBoundary(_ todayTop: CGFloat?) {
+        scrollActivity.todayTop = todayTop
         guard showsEarlier, let todayTop else {
             hasSeenEarlier = false
             pastDayBoundary = nil
@@ -364,12 +373,44 @@ struct HistoryView: View {
         let isPast = todayTop > (wasPast ? 10 : 14)
         pastDayBoundary = isPast
         hasSeenEarlier = hasSeenEarlier || isPast
-        guard scrollActivity.isUserScrolling, !showsCamera else { return }
-        if wasPast, !isPast { dayBoundaryFeedback += 1 }
+        guard !showsCamera, historyScrollTarget == nil else { return }
+        if wasPast, !isPast, scrollActivity.isUserScrolling { dayBoundaryFeedback += 1 }
         if hasSeenEarlier, todayTop <= 6 {
-            withAnimation(animation) { showsEarlier = false }
-            todayReturnAnchor = .top
-            returningToToday += 1
+            isWaitingForToday = true
+        }
+    }
+
+    private func closeHistoryAfterScrolling() async {
+        defer {
+            if !Task.isCancelled {
+                fixedTodayTop = nil
+                isWaitingForToday = false
+            }
+        }
+        do {
+            while scrollActivity.isTrackingOrScrolling {
+                try await Task.sleep(for: .milliseconds(16))
+            }
+            try Task.checkCancellation()
+            guard mode == .day, archiveDate == nil, showsEarlier,
+                  let viewport = scrollActivity.viewport, let todayTop = scrollActivity.todayTop,
+                  todayTop <= 6 else { return }
+
+            let offset = max(-viewport.adjustedContentInset.top, -todayTop)
+            let earlierHeight = max(0, viewport.contentOffset.y + todayTop)
+            let todayHeight = viewport.contentSize.height - earlierHeight
+            // Keep today's screen position while SwiftUI removes the offscreen history and UIKit updates its offset.
+            fixedTodayTop = -offset
+            withTransaction(Transaction(animation: nil)) { showsEarlier = false }
+            for _ in 0..<12 {
+                viewport.layoutIfNeeded()
+                if viewport.contentSize.height <= todayHeight + 2 { break }
+                try await Task.sleep(for: .milliseconds(16))
+            }
+            viewport.setContentOffset(CGPoint(x: viewport.contentOffset.x, y: offset), animated: false)
+            try await Task.sleep(for: .milliseconds(16))
+        } catch {
+            // A new navigation request owns the scroll position after cancelling this task.
         }
     }
 
@@ -472,7 +513,8 @@ struct HistoryView: View {
         orbitDrag = 0
         historyScrollTarget = nil
         historyPull = .init(distance: 0)
-        todayReturnAnchor = .bottom
+        isWaitingForToday = false
+        fixedTodayTop = nil
         returningToToday += 1
     }
 

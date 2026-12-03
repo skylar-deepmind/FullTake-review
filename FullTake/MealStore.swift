@@ -6,11 +6,17 @@ import Observation
 final class MealStore {
     static let application = MealStore(root: defaultDirectory)
 
+    struct Deletion {
+        let meal: Meal
+        fileprivate let directory: URL
+    }
+
     private(set) var meals: [Meal] = []
     private(set) var loadFailed = false
     let root: URL
 
     private let files = FileManager.default
+    @ObservationIgnored private var retainedDeletions: Set<String> = []
 
     init(root: URL) {
         self.root = root
@@ -28,7 +34,7 @@ final class MealStore {
             meals = try directories.compactMap { directory in
                 let name = directory.lastPathComponent
                 if [".capture-", ".deleted-"].contains(where: { name.hasPrefix($0) }) {
-                    try? files.removeItem(at: directory)
+                    if !retainedDeletions.contains(name) { try? files.removeItem(at: directory) }
                     return nil
                 }
                 guard let id = UUID(uuidString: name) else { return nil }
@@ -102,6 +108,10 @@ final class MealStore {
     }
 
     func delete(_ id: Meal.ID) throws {
+        discard(try deleteForUndo(id))
+    }
+
+    func deleteForUndo(_ id: Meal.ID) throws -> Deletion {
         try requireLoaded()
         guard let index = meals.firstIndex(where: { $0.id == id }) else {
             throw CocoaError(.fileNoSuchFile)
@@ -109,8 +119,22 @@ final class MealStore {
         let meal = meals[index]
         let trash = root.appending(path: ".deleted-\(UUID())", directoryHint: .isDirectory)
         try files.moveItem(at: directory(for: meal), to: trash)
+        retainedDeletions.insert(trash.lastPathComponent)
         meals.remove(at: index)
-        try? files.removeItem(at: trash)
+        return Deletion(meal: meal, directory: trash)
+    }
+
+    func restore(_ deletion: Deletion) throws {
+        try requireLoaded()
+        try files.moveItem(at: deletion.directory, to: directory(for: deletion.meal))
+        retainedDeletions.remove(deletion.directory.lastPathComponent)
+        meals.append(deletion.meal)
+        meals.sort(by: Self.isOlder)
+    }
+
+    func discard(_ deletion: Deletion) {
+        retainedDeletions.remove(deletion.directory.lastPathComponent)
+        try? files.removeItem(at: deletion.directory)
     }
 
     func photoURL(for meal: Meal) -> URL {

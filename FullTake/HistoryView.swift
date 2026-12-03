@@ -28,6 +28,7 @@ struct HistoryView: View {
     @State private var sharePreview: ShareImage?
     @State private var systemShare: ShareImage?
     @State private var archiveDeletion: Meal?
+    @State private var undoableDeletion: MealStore.Deletion?
     @State private var issue: String?
 
     private enum Route: Hashable {
@@ -77,6 +78,13 @@ struct HistoryView: View {
                     footer
                 }
                 .accessibilityHidden(sharePreview != nil)
+                if let undoableDeletion, sharePreview == nil, fullnessScrub == nil {
+                    deletionReceipt(for: undoableDeletion)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .padding(.bottom, 83)
+                        .padding(.horizontal, 24)
+                        .transition(.opacity)
+                }
                 if let sharePreview {
                     shareCard(sharePreview)
                 }
@@ -134,6 +142,13 @@ struct HistoryView: View {
                 }
                 revealedMeal = nil
             }
+        }
+        .task(id: undoableDeletion?.meal.id) {
+            guard let deletion = undoableDeletion else { return }
+            do { try await Task.sleep(for: .seconds(6)) } catch { return }
+            guard undoableDeletion?.meal.id == deletion.meal.id else { return }
+            store.discard(deletion)
+            withAnimation(animation) { undoableDeletion = nil }
         }
     }
 
@@ -361,7 +376,7 @@ struct HistoryView: View {
             ForEach(day.tables, id: \.first?.id) { meals in
                 JournalHomeTable(meals: meals, store: store, revealedMeal: $revealedMeal,
                                  onFullness: handleFullness,
-                                 onShare: prepareShare, onDelete: delete)
+                                 onShare: prepareShare, onDelete: deleteFromHome)
             }
         }
     }
@@ -584,6 +599,51 @@ struct HistoryView: View {
         item.discard()
     }
 
+    private func deletionReceipt(for deletion: MealStore.Deletion) -> some View {
+        HStack {
+            Text("已删除\(deletion.meal.kind.title)记录")
+                .font(.subheadline)
+            Spacer(minLength: 12)
+            Button("撤销") { undo(deletion) }
+                .font(.subheadline.weight(.semibold))
+                .frame(minWidth: 44, minHeight: 44)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("undo-meal-deletion")
+        }
+        .padding(.horizontal, 16)
+        .foregroundStyle(Palette.journalInk)
+        .background(Palette.journalWash, in: .rect(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.12), radius: 9, y: 3)
+    }
+
+    private func deleteFromHome(_ meal: Meal) -> Bool {
+        do {
+            let previous = undoableDeletion
+            try withAnimation(animation) {
+                undoableDeletion = try store.deleteForUndo(meal.id)
+                if revealedMeal == meal.id { revealedMeal = nil }
+                if store.meals.isEmpty { returnToToday() }
+            }
+            if let previous { store.discard(previous) }
+            Task { await MealActivityCoordinator.end(for: meal.id) }
+            return true
+        } catch {
+            issue = "无法删除用餐记录，请重试。"
+            return false
+        }
+    }
+
+    private func undo(_ deletion: MealStore.Deletion) {
+        do {
+            try withAnimation(orbitSettle) {
+                try store.restore(deletion)
+                undoableDeletion = nil
+            }
+        } catch {
+            issue = "无法撤销删除，请重试。"
+        }
+    }
+
     private func delete(_ meal: Meal) {
         do {
             try withAnimation(orbitSettle) { try store.delete(meal.id) }
@@ -675,7 +735,7 @@ private struct JournalHomeTable: View {
     @Binding var revealedMeal: Meal.ID?
     let onFullness: (JournalFullnessAction) -> Void
     let onShare: (Meal) -> Void
-    let onDelete: (Meal) -> Void
+    let onDelete: (Meal) -> Bool
 
     var body: some View {
         VStack(spacing: 0) {
@@ -770,44 +830,56 @@ private struct JournalMealSwipe: View {
     @Binding var revealedMeal: Meal.ID?
     let onFullness: (JournalFullnessAction) -> Void
     let onShare: () -> Void
-    let onDelete: () -> Void
+    let onDelete: () -> Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drag: CGFloat = 0
     @State private var reveal: CGFloat = 0
+    @State private var departure: CGFloat?
+    @State private var collapsed = false
 
     private var restingOffset: CGFloat { revealedMeal == meal.id ? reveal : 0 }
     private var offset: CGFloat { min(152, max(-152, restingOffset + drag)) }
     private var progress: JournalSwipeProgress { .init(distance: offset) }
+    private var isDeleting: Bool { departure != nil }
     private var swipeAnimation: Animation? { reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.87) }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: offset < 0 ? .trailing : .leading) {
-                if offset != 0 { swipeAction }
-                cloth(width: geometry.size.width)
-                    .offset(x: offset)
-            }
-            .clipShape(.rect(cornerRadius: single ? 5 : 0))
-            .contentShape(Rectangle())
-            .overlay {
-                JournalPanRegion { drag = $0 } onEnd: { distance, cancelled in
-                    let final = restingOffset + distance
-                    if cancelled {
-                        withAnimation(swipeAnimation) { drag = 0 }
-                    } else if JournalSwipeProgress(distance: final).isArmed {
-                        finish(removes: final < 0)
-                    } else if abs(final) > 38 {
-                        expose(final < 0 ? -JournalSwipeProgress.revealDistance : JournalSwipeProgress.revealDistance)
-                    } else {
-                        close()
-                    }
+        JournalMealRowLayout(visibleFraction: collapsed ? 0 : 1) {
+            GeometryReader { geometry in
+                let width = geometry.size.width
+                ZStack(alignment: offset < 0 || isDeleting ? .trailing : .leading) {
+                    if offset != 0 || isDeleting { swipeAction(width: width) }
+                    cloth(width: width)
+                        .offset(x: departure ?? offset)
                 }
-                .allowsHitTesting(false)
+                .clipShape(.rect(cornerRadius: single ? 5 : 0))
+                .contentShape(Rectangle())
+                .overlay {
+                    JournalPanRegion { distance in
+                        if !isDeleting { drag = distance }
+                    } onEnd: { distance, cancelled in
+                        guard !isDeleting else { return }
+                        let final = restingOffset + distance
+                        if cancelled {
+                            withAnimation(swipeAnimation) { drag = 0 }
+                        } else if JournalSwipeProgress(distance: final).isArmed {
+                            finish(removes: final < 0, width: width)
+                        } else if abs(final) > 38 {
+                            expose(final < 0 ? -JournalSwipeProgress.revealDistance : JournalSwipeProgress.revealDistance)
+                        } else {
+                            close()
+                        }
+                    }
+                    .allowsHitTesting(false)
+                }
+                .sensoryFeedback(.impact(weight: .light), trigger: progress.isArmed) { _, armed in armed }
             }
-            .sensoryFeedback(.impact(weight: .light), trigger: progress.isArmed) { _, armed in armed }
+            .aspectRatio(382.0 / 142, contentMode: .fit)
         }
-        .aspectRatio(382.0 / 142, contentMode: .fit)
+        .clipped()
+        .allowsHitTesting(!isDeleting)
+        .accessibilityHidden(isDeleting)
     }
 
     private func cloth(width: CGFloat) -> some View {
@@ -843,36 +915,69 @@ private struct JournalMealSwipe: View {
         .overlay { JournalStitch() }
     }
 
-    private var swipeAction: some View {
-        let removes = offset < 0
-        let base = removes ? Palette.adaptive(0xF8E8E1, dark: 0x53302B) : Palette.adaptive(0xEAF1E4, dark: 0x2B4132)
-        let active = removes ? Palette.adaptive(0xE7A69B, dark: 0xA94E43) : Palette.adaptive(0xA9CC9E, dark: 0x4F8357)
+    @ViewBuilder private func swipeAction(width: CGFloat) -> some View {
+        if offset < 0 || isDeleting { deleteAction(width: width) }
+        else { shareAction(width: width) }
+    }
 
+    private func deleteAction(width: CGFloat) -> some View {
+        let distance = min(width, abs(departure ?? offset))
+        let tint = progress.isArmed ? 1 : progress.tint * 0.44
+        let ink = Palette.adaptive(0x803B32, dark: 0xFFD6C7)
+        let ivory = Color(rgb: 0xFFF6E9)
         return Button {
-            finish(removes: removes)
+            finish(removes: true, width: width)
         } label: {
-            Group {
-                if removes {
-                    JournalTrash(progress: progress.lid)
-                } else {
-                    Image(decorative: "JournalShare").resizable().frame(width: 20, height: 20)
-                }
+            VStack(spacing: 4) {
+                let lid = isDeleting ? 0 : reduceMotion ? (progress.isArmed ? 1.0 : 0) : progress.lid
+                JournalTrash(progress: lid)
+                    .opacity(isDeleting ? 0.34 : 1)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.18).delay(0.18), value: isDeleting)
+                Text(progress.isArmed ? "松手删除" : "删除")
+                    .font(.caption.weight(.semibold))
+                    .fixedSize()
+                    .opacity(isDeleting ? 0 : 1)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.13), value: isDeleting)
             }
-            .scaleEffect(reduceMotion ? 1 : 0.80 + 0.27 * progress.tint)
-            .opacity(min(1.0, Double(abs(offset)) / 46))
-            .frame(width: min(abs(offset), JournalSwipeProgress.revealDistance))
+            .foregroundStyle(progress.isArmed && !isDeleting ? ivory : ink)
+            .opacity(min(1, Double(distance) / 46))
+            .frame(width: min(140, distance))
             .frame(maxHeight: .infinity)
-            .frame(width: abs(offset), alignment: removes ? .trailing : .leading)
+            .frame(width: distance, alignment: .trailing)
             .background {
                 ZStack {
-                    base
-                    active.opacity(progress.tint)
+                    Palette.adaptive(0xF5E5D8, dark: 0x50312B)
+                    Palette.adaptive(0x983F35, dark: 0xAC5246)
+                        .opacity(isDeleting ? 0 : tint)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.30), value: isDeleting)
                 }
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(removes ? "删除这餐" : "分享这餐")
-        .accessibilityIdentifier(removes ? "delete-meal" : "preview-share")
+        .accessibilityLabel("删除这餐")
+        .accessibilityIdentifier("delete-meal")
+    }
+
+    private func shareAction(width: CGFloat) -> some View {
+        return Button {
+            finish(removes: false, width: width)
+        } label: {
+            Image(decorative: "JournalShare").resizable().frame(width: 20, height: 20)
+            .scaleEffect(reduceMotion ? 1 : 0.80 + 0.27 * progress.tint)
+            .opacity(min(1.0, Double(abs(offset)) / 46))
+            .frame(width: min(abs(offset), JournalSwipeProgress.revealDistance))
+            .frame(maxHeight: .infinity)
+            .frame(width: abs(offset), alignment: .leading)
+            .background {
+                ZStack {
+                    Palette.adaptive(0xEAF1E4, dark: 0x2B4132)
+                    Palette.adaptive(0xA9CC9E, dark: 0x4F8357).opacity(progress.tint)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("分享这餐")
+        .accessibilityIdentifier("preview-share")
     }
 
     private func expose(_ distance: CGFloat) {
@@ -883,10 +988,30 @@ private struct JournalMealSwipe: View {
         }
     }
 
-    private func finish(removes: Bool) {
-        close()
-        if removes { onDelete() }
-        else { onShare() }
+    private func finish(removes: Bool, width: CGFloat) {
+        guard !isDeleting else { return }
+        if !removes {
+            close()
+            onShare()
+        } else if reduceMotion {
+            if !onDelete() { close() }
+        } else {
+            withAnimation(.timingCurve(0.29, 0.47, 0.28, 1, duration: 0.36)) {
+                departure = -width - 10
+            } completion: {
+                withAnimation(.timingCurve(0.36, 0, 0.20, 1, duration: 0.32)) {
+                    collapsed = true
+                } completion: {
+                    if !onDelete() {
+                        withAnimation(swipeAnimation) {
+                            collapsed = false
+                            departure = nil
+                            close()
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private func close() {
@@ -895,5 +1020,23 @@ private struct JournalMealSwipe: View {
             if revealedMeal == meal.id { revealedMeal = nil }
             reveal = 0
         }
+    }
+}
+
+private struct JournalMealRowLayout: Layout {
+    var visibleFraction: CGFloat
+
+    var animatableData: CGFloat {
+        get { visibleFraction }
+        set { visibleFraction = newValue }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews[0].sizeThatFits(.init(width: proposal.width, height: nil))
+        return CGSize(width: size.width, height: size.height * visibleFraction)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews[0].place(at: bounds.origin, proposal: .init(width: bounds.width, height: nil))
     }
 }

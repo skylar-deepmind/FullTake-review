@@ -164,21 +164,36 @@ struct JournalTrash: View {
     let progress: CGFloat
 
     var body: some View {
-        ZStack {
-            artwork("JournalTrashBody", active: "JournalTrashBodyActive", size: 40)
-            artwork("JournalTrashCover", active: "JournalTrashCoverActive", size: 44)
-                .rotationEffect(.degrees(30 * progress), anchor: UnitPoint(x: 0.72, y: 0.40))
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(.primary.opacity(0.10))
+                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.foreground, lineWidth: 1.8) }
+                .overlay {
+                    HStack(spacing: 6) {
+                        Capsule()
+                        Capsule()
+                    }
+                    .frame(width: 8.6, height: 11)
+                    .opacity(0.68)
+                }
+                .frame(width: 27, height: 23)
+                .offset(x: 10.5, y: 17)
+            ZStack(alignment: .top) {
+                UnevenRoundedRectangle(topLeadingRadius: 3, topTrailingRadius: 3)
+                    .strokeBorder(.foreground, lineWidth: 1.35)
+                    .frame(width: 10.5, height: 5)
+                Capsule()
+                    .fill(.foreground.opacity(0.14))
+                    .overlay { Capsule().strokeBorder(.foreground, lineWidth: 1.8) }
+                    .frame(width: 34, height: 5.5)
+                    .offset(y: 4)
+            }
+            .frame(width: 34, height: 10)
+            .rotationEffect(.degrees(35 * progress), anchor: UnitPoint(x: 0.90, y: 0.76))
+            .offset(x: 7, y: 8)
         }
-        .frame(width: 44, height: 44)
+        .frame(width: 48, height: 42)
         .accessibilityHidden(true)
-    }
-
-    private func artwork(_ normal: String, active: String, size: CGFloat) -> some View {
-        ZStack {
-            Image(decorative: normal).resizable().opacity(1 - progress)
-            Image(decorative: active).resizable().opacity(progress)
-        }
-        .frame(width: size, height: size)
     }
 }
 

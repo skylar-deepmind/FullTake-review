@@ -12,3 +12,11 @@
 
 - iOS 18.6 模拟器 22 项通过，2 项真机用例跳过。[模拟器回归](../../DerivedData/Verification/T-032/simulator.xcresult)
 - 已验证通用 iPhone 签名 Release 1.0（构建 12）并原位替换 iPhone 15 Pro Max 上的构建 11。升级前后的 10 条记录和 24 个已有文件的路径、文件大小、修改时间一致，核对新版已启动、进程仍在运行。已清理耗时测试使用的隔离应用。[签名构建](../../DerivedData/Verification/T-032/release.log) · [安装](../../DerivedData/Verification/T-032/Installed/install.log) · [记录核对](../../DerivedData/Verification/T-032/Installed/verification.txt)
+
+## 构建 12 后的预先切换研究
+
+- 用户试用构建 12 后仍能感到右切停顿。现有 `Button(intent:)` 在状态提交后等待 WidgetKit 重绘。改用 `Toggle(isOn:intent:)` 的两种预先归档画面，可以先显示一次明确的视觉变化。隔离原型把右边的开关打开态绘为下一档的完整猫咪轨道，左边仍用普通按钮作对照。[Apple 交互文档](https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities) · [Apple 对预先绘制的说明](https://developer.apple.com/videos/play/wwdc2023/10028/)
+- iPhone 15 Pro Max 加入 4 秒诊断延迟。右切在实际提交前约 3.70 秒已截到新轨道，猫咪区域与提交后像素完全一致。左侧普通按钮在提交前仍是旧布局，只出现等待反馈。这证明首次右切的画面可以提前出现。截屏包含 XCTest 开销，不能用来推断触碰到首帧的精确时间。[真机对照](../../DerivedData/Verification/T-032/Optimistic/optimistic-proof.jpg) · [图像和时间核对](../../DerivedData/Verification/T-032/Optimistic/visual-proof.txt) · [真机报告](../../DerivedData/Verification/T-032/Optimistic/optimistic.xcresult)
+- 在 iOS 26.3 模拟器，预先显示「刚刚好」后，在状态提交前点中间猫，记录仍写为「还饿」。原因是中间保存按钮携带上一次系统归档的档位。正式实现需要保护提交前的保存，并核对快速连点、左右回绕、系统提交失败和辅助功能。[旧档误存复现](../../DerivedData/Verification/T-032/Optimistic/early-save-simulator.xcresult) · [保存命令取到的档位](../../DerivedData/Verification/T-032/Optimistic/early-save-action.tsv)
+- 同一模拟器另测保存保护。切换开始时先占用该活动的更新权，保存仅接受已确认的中心档。确认前点击仍收到旧档命令，但没有写入。系统确认后再次点击，只写入「刚刚好」。这是已触发切换时的保护验证，正式落地还需复核调度次序、两侧快速交替点击和真机保存反馈。[保存保护回归](../../DerivedData/Verification/T-032/Optimistic/protected-save.xcresult) · [两次保存命令](../../DerivedData/Verification/T-032/Optimistic/protected-save-actions.tsv)
+- 建议保留三只猫和中间保存，优先采用一次点击预先显示一档的路径。如果产品优先支持快速连点，可以固定三档位置，改为直接点目标档位，避免每步都依赖轨道重新预览。本轮只做隔离验证，正式应用仍是构建 12。模拟器试验包已清理，iPhone 在验证后断开，真机试验包待重新联机清理。

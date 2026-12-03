@@ -284,7 +284,7 @@
 
 ## T-035 App Store 首发准备
 
-- 状态 **待收尾**，账户持有人已安装 TestFlight 1.0（21），App Store Connect 已确认。待 iPhone 真机验收。
+- 状态 **已完成**，用户在 iPhone 试用 TestFlight 1.0（21），反馈未发现问题。内部 TestFlight 验收已收尾。
 - 已补应用内隐私入口、离线政策和 Apple 隐私清单，准备公开政策与支持页、商店资料和审核步骤。首发排除中国大陆，按免费、过审后手动发布准备。无签名 Release 归档和 22 项 iOS 18.6 模拟器回归通过。[首发准备与验证](tasks/T-035-app-store-prep.md)
 - Cloudflare Pages 正式地址已公开验证，并接入 App、README 和商店资料。旧临时站点已关闭公开访问。[正式网址](tasks/T-035-app-store-prep.md#正式支持和隐私网址)
 - 已在 App Store Connect 草稿保存正式支持与隐私政策网址，验证应用与灵动岛扩展的分发签名。[应用记录与分发签名](tasks/T-035-app-store-prep.md#应用记录与分发签名)

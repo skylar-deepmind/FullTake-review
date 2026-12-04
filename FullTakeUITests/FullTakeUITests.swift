@@ -186,7 +186,8 @@ final class FullTakeUITests: XCTestCase {
         if !dinner.isHittable { app.scrollViews["meal-timeline"].swipeUp() }
         revealShare(app, row: dinner)
         screenshot("分享预览-晚餐")
-        app.buttons["关闭分享预览"].tap()
+        openShareSheet(app)
+        app.buttons["header.closeButton"].tap()
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
     }
 

@@ -734,18 +734,7 @@ struct HistoryView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("关闭分享预览")
                     }
-                MealPhotoView(asset: MealPhotoAsset(original: item.fileURL, vessel: nil, framed: false),
-                              maxPixels: 1180, originalOnly: true, onCloth: true)
-                    .padding(item.pendingCloth == nil ? 0 : 16)
-                    .aspectRatio(1, contentMode: .fit)
-                    .background {
-                        if let kind = item.pendingCloth {
-                            JournalCloth(kind: kind, tiled: true)
-                        } else {
-                            Palette.journalWash
-                        }
-                    }
-                    .clipShape(.rect(cornerRadius: 14))
+                shareArtwork(item)
                 Button {
                     systemShare = item
                     sharePreview = nil
@@ -767,6 +756,27 @@ struct HistoryView: View {
             .padding(.horizontal, 24)
             .accessibilityAddTraits(.isModal)
         }
+    }
+
+    private func shareArtwork(_ item: ShareImage) -> some View {
+        Color.clear
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                GeometryReader { geometry in
+                    MealPhotoView(asset: MealPhotoAsset(original: item.fileURL, vessel: nil, framed: false),
+                                  maxPixels: 1180, originalOnly: true, onCloth: true)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .padding(item.pendingCloth == nil ? 0 : geometry.size.width * 0.15)
+                }
+            }
+            .background {
+                if let kind = item.pendingCloth {
+                    JournalCloth(kind: kind, tiled: true)
+                } else {
+                    Palette.journalWash
+                }
+            }
+            .clipShape(.rect(cornerRadius: 14))
     }
 
     private func closeShare(_ item: ShareImage) {

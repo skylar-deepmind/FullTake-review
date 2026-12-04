@@ -339,3 +339,4 @@
 
 - 状态 **已完成**。以四行花纹的完整周期铺桌布，修正分享图里两处过密的接缝。待补记餐的弹窗也铺对应餐别的桌布，系统分享保留完整餐照。已补记餐的弹窗和系统分享使用同一张合成图。
 - iOS 18.6 模拟器验证三款纹样的两个接缝像素均匀重复、待补记 JPEG 逐字节保留、补记后合成图和系统分享。iPhone 15 Pro Max 核对早餐和晚餐待补记预览、午餐补记预览以及系统分享。在原试用包上安装构建 29 并启动，已导入的饱腹样式文件一致。重录 README 分享 GIF，通用 iPhone Release 无签名构建通过。[三餐真机截图](../DerivedData/Verification/T-041/three-meals.png) · [真机回归](../DerivedData/Verification/T-041/iPhone.xcresult) · [模拟器回归](../DerivedData/Verification/T-041/Simulator.xcresult)
+- 待补记和已补记统一使用同尺寸方形预览。待补记餐照完整居中，四边各预留画布宽度的 15%，露出更多餐别桌布。iPhone 15 Pro Max 实测三餐预览和系统分享，构建 30 已原位更新并启动。模拟器复测待补记原 JPEG 逐字节一致及 HEIC 的完整餐照导出。通用 iPhone Release 无签名构建通过，README 已重录待补记分享。[新版三餐真机截图](../DerivedData/Verification/T-041/SquarePreview/three-meals.png) · [新版真机回归](../DerivedData/Verification/T-041/SquarePreview/iPhone.xcresult) · [新版模拟器回归](../DerivedData/Verification/T-041/SquarePreview/Simulator.xcresult)

@@ -31,8 +31,14 @@ final class FullTakeUITests: XCTestCase {
     func testSettingsPreferencesPersistAndSupportFollowsLanguage() {
         continueAfterFailure = false
         let app = launch(seed: true)
-        app.buttons["open-settings"].tap()
+        let open = app.buttons["open-settings"]
+        open.tap()
         let done = app.buttons["settings-done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        XCTAssertLessThan(done.frame.height, app.frame.height / 4)
+        done.tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        open.tap()
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         screenshot("Settings-Light")
 

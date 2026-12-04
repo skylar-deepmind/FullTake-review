@@ -122,6 +122,7 @@ struct SettingsView: View {
                 restoreDialog(restore)
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityAction(.escape) {
             if restore != nil { cancelRestore() }
             else if route != nil { go(nil) }
@@ -166,6 +167,7 @@ struct SettingsView: View {
                         Text("完成")
                             .font(.subheadline.weight(.medium))
                             .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .accessibilityIdentifier("settings-done")
                 }

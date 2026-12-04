@@ -502,8 +502,7 @@ private struct ReleaseNote: Identifiable {
     let heading: LocalizedStringResource
     let summary: LocalizedStringResource
 
-    // Insert each new release above the older entries.
     static let entries: [Self] = [
         Self(id: "1.0", heading: "1.0 · 首个版本", summary: "release.1.0.summary")
-    ]
+    ].sorted { $0.id.compare($1.id, options: .numeric) == .orderedDescending }
 }

@@ -1,0 +1,39 @@
+{
+  "identifier" : "4A96B71D",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "4967118441",
+      "localizations" : [
+        {
+          "description" : "Choose a built-in app icon and import your own fullness styles.",
+          "displayName" : "FullTake Personalization",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "从预置应用图标中选择，并导入自定义饱腹样式。",
+          "displayName" : "FullTake 个性化",
+          "locale" : "zh_Hans"
+        },
+        {
+          "description" : "從預設 App 圖示中選擇，並匯入自訂飽足樣式。",
+          "displayName" : "FullTake 個人化",
+          "locale" : "zh_Hant"
+        }
+      ],
+      "productID" : "com.fulltake.app.personalization",
+      "referenceName" : "FullTake Personalization",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}

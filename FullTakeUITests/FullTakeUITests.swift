@@ -15,12 +15,93 @@ final class FullTakeUITests: XCTestCase {
             XCTAssertTrue(recordButton.waitForExistence(timeout: 5))
             XCTAssertEqual(recordButton.label, record)
             XCTAssertEqual(row(app, "breakfast").label, breakfast)
-            app.buttons[privacy].tap()
-            XCTAssertTrue(app.navigationBars[privacy].waitForExistence(timeout: 5))
+            app.buttons["open-settings"].tap()
+            let privacyRow = app.buttons["settings-privacy"]
+            XCTAssertTrue(privacyRow.waitForExistence(timeout: 5))
+            XCTAssertEqual(privacyRow.label, privacy)
+            privacyRow.tap()
+            XCTAssertEqual(app.staticTexts["settings-title"].label, privacy)
             XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", heading)).firstMatch.exists)
             screenshot("Privacy-\(language)")
             app.terminate()
         }
+    }
+
+    @MainActor
+    func testSettingsPreferencesPersistAndSupportFollowsLanguage() {
+        continueAfterFailure = false
+        let app = launch(seed: true)
+        app.buttons["open-settings"].tap()
+        let done = app.buttons["settings-done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        screenshot("Settings-Light")
+
+        let appearance = app.buttons["settings-appearance"]
+        XCTAssertEqual(appearance.value as? String, "跟随系统")
+        appearance.tap()
+        XCTAssertEqual(appearance.value as? String, "浅色")
+        appearance.tap()
+        XCTAssertEqual(appearance.value as? String, "深色")
+        screenshot("Settings-Dark")
+
+        let haptics = app.switches["settings-haptics"]
+        XCTAssertEqual(haptics.value as? String, "1")
+        haptics.tap()
+        XCTAssertEqual(haptics.value as? String, "0")
+        app.buttons["settings-language-en"].tap()
+        XCTAssertEqual(app.staticTexts["settings-title"].label, "Settings")
+        XCTAssertEqual(appearance.value as? String, "Dark")
+
+        app.buttons["settings-release-notes"].tap()
+        XCTAssertTrue(app.staticTexts["1.0 · First Release"].exists)
+        screenshot("Settings-ReleaseNotes")
+        app.buttons["settings-back"].tap()
+        app.buttons["settings-help"].tap()
+        XCTAssertTrue(app.staticTexts["How do I log a meal?"].exists)
+        app.buttons["settings-back"].tap()
+        done.tap()
+        XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["record-meal"].label, "Log a Meal")
+        XCTAssertEqual(row(app, "breakfast").label, "Breakfast, Pending")
+
+        app.terminate()
+        app.launch()
+        app.buttons["open-settings"].tap()
+        XCTAssertTrue(appearance.waitForExistence(timeout: 5))
+        XCTAssertEqual(appearance.value as? String, "Dark")
+        XCTAssertEqual(haptics.value as? String, "0")
+        app.buttons["settings-language-zh-Hant"].tap()
+        XCTAssertEqual(app.staticTexts["settings-title"].label, "設定")
+        app.buttons["settings-release-notes"].tap()
+        XCTAssertTrue(app.staticTexts["1.0 · 首個版本"].exists)
+    }
+
+    @MainActor
+    func testPersonalizationLockedAndUnlockedControls() {
+        let locked = launch(seed: false)
+        locked.buttons["open-settings"].tap()
+        locked.buttons["settings-personalization"].tap()
+        XCTAssertTrue(locked.buttons["settings-unlock"].waitForExistence(timeout: 8))
+        XCTAssertFalse(locked.buttons["settings-import"].isEnabled)
+        XCTAssertFalse(locked.buttons["settings-icon-crayon"].isEnabled)
+        screenshot("Settings-PersonalizationLocked")
+        locked.terminate()
+
+        let app = launch(seed: false, purchased: true)
+        app.buttons["open-settings"].tap()
+        app.buttons["settings-personalization"].tap()
+        let importButton = app.buttons["settings-import"]
+        XCTAssertTrue(importButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(importButton.isEnabled)
+        XCTAssertTrue(app.buttons["settings-icon-crayon"].isEnabled)
+        screenshot("Settings-Personalization")
+        app.buttons["settings-copy"].tap()
+        XCTAssertEqual(app.staticTexts["settings-toast"].label, "提示词已复制")
+        app.buttons["settings-reset"].tap()
+        XCTAssertEqual(app.staticTexts["settings-toast"].label, "已恢复默认样式")
+        importButton.tap()
+        XCTAssertTrue(app.buttons["从照片选择"].exists)
+        XCTAssertTrue(app.buttons["从文件选择"].exists)
     }
 
     @MainActor
@@ -204,12 +285,17 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertEqual(recordButton.label, "记一餐")
         screenshot("00-空日记首页")
 
-        app.buttons["隐私政策"].tap()
-        XCTAssertTrue(app.navigationBars["隐私政策"].waitForExistence(timeout: 5))
+        app.buttons["open-settings"].tap()
+        let privacyRow = app.buttons["settings-privacy"]
+        XCTAssertTrue(privacyRow.waitForExistence(timeout: 5))
+        privacyRow.tap()
+        XCTAssertEqual(app.staticTexts["settings-title"].label, "隐私政策")
         let policy = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "餐照和用餐记录")).firstMatch
         XCTAssertTrue(policy.exists)
-        app.buttons["完成"].tap()
-        XCTAssertTrue(recordButton.isHittable)
+        app.buttons["settings-back"].tap()
+        app.buttons["settings-done"].tap()
+        let returned = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: recordButton)
+        XCTAssertEqual(XCTWaiter.wait(for: [returned], timeout: 4), .completed)
 
         recordButton.tap()
         #if targetEnvironment(simulator)
@@ -660,13 +746,14 @@ final class FullTakeUITests: XCTestCase {
     @MainActor
     private func launch(seed: Bool, cameraFixture: String? = nil, archive: Bool = false,
                         yesterdayOnly: Bool = false, delayCameraReview: Bool = false,
-                        delayIslandUpdate: Bool = false, language: String = "zh-Hans") -> XCUIApplication {
+                        delayIslandUpdate: Bool = false, language: String = "zh-Hans", purchased: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "--ui-test-store", UUID().uuidString,
             "-AppleLanguages", "(\(language))", "-AppleLocale", "en_US"
         ]
         if seed { app.launchArguments.append("--ui-test-seed") }
+        if purchased { app.launchArguments.append("--ui-test-purchased") }
         if archive { app.launchArguments.append("--ui-test-archive") }
         if yesterdayOnly { app.launchArguments.append("--ui-test-yesterday-only") }
         if let cameraFixture { app.launchArguments += ["--ui-test-camera", cameraFixture] }

@@ -4,9 +4,7 @@
 
 FullTake 面向 iOS 17 或更新版本的 iPhone。餐照和记录保存在手机上，打开就能开始记。
 
-界面跟随 iPhone 的语言，支持简体中文、繁体中文和英文。也可以在 iPhone「设置」的 FullTake 页面单独选择语言。
-
-在「今天」右上角点 ⓘ 可以离线查看隐私政策和支持邮箱。网页版支持用「简 / 繁 / En」即时切换语言。[隐私政策](https://fulltake-support.pages.dev/privacy/) · [使用支持](https://fulltake-support.pages.dev/)
+界面默认跟随 iPhone 的语言，支持简体中文、繁体中文和英文。
 
 ## 记一餐
 
@@ -31,6 +29,14 @@ FullTake 面向 iOS 17 或更新版本的 iPhone。餐照和记录保存在手�
 向右滑动一餐，打开分享预览。待补记时可以发出完整餐照，补记后可以发一张带餐照、日期和小猫的图片。
 
 ![右滑一餐，预览分享图并打开系统分享面板](docs/readme/share.gif)
+
+## 设置
+
+轻点首页顶部的小猫打开设置。偏好里可以切换外观、语言和触感反馈。支持里可以离线阅读隐私政策、帮助与更新日志，也可以恢复购买。[隐私政策](https://fulltake-support.pages.dev/privacy/) · [使用支持](https://fulltake-support.pages.dev/)
+
+解锁个性化后，可以选择一款内置应用图标，或导入一张透明三联 PNG，预览后三档一起替换。复制提示词后可将它粘贴到常用的 AI 工具里。
+
+![从首页打开设置，查看个性化和更新日志](docs/readme/settings.gif)
 
 ## 在 iPhone 上运行
 

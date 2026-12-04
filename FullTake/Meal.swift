@@ -5,9 +5,9 @@ enum MealKind: String, Codable {
 
     var title: String {
         switch self {
-        case .breakfast: String(localized: "早餐")
-        case .lunch: String(localized: "午餐")
-        case .dinner: String(localized: "晚餐")
+        case .breakfast: AppLanguage.current.text("早餐")
+        case .lunch: AppLanguage.current.text("午餐")
+        case .dinner: AppLanguage.current.text("晚餐")
         }
     }
 
@@ -56,9 +56,9 @@ enum Fullness: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .stillHungry: String(localized: "还饿")
-        case .justRight: String(localized: "刚刚好")
-        case .tooFull: String(localized: "很撑")
+        case .stillHungry: AppLanguage.current.text("还饿")
+        case .justRight: AppLanguage.current.text("刚刚好")
+        case .tooFull: AppLanguage.current.text("很撑")
         }
     }
 }
@@ -106,7 +106,7 @@ struct Meal: Codable, Equatable, Identifiable {
 
 enum JournalDate {
     static var locale: Locale {
-        Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+        AppLanguage.current.locale
     }
 
     static func format(_ date: Date, as style: Date.FormatStyle, in timeZone: TimeZone) -> String {
@@ -121,4 +121,74 @@ struct CapturedPhoto: Sendable {
     let jpeg: Data
     let date: Date
     let timeZone: TimeZone
+}
+
+enum AppLanguage: String, CaseIterable, Identifiable {
+    case simplified = "zh-Hans"
+    case traditional = "zh-Hant"
+    case english = "en"
+
+    static let preferenceKey = "fulltake.language"
+
+    var id: Self { self }
+    var locale: Locale { Locale(identifier: rawValue) }
+
+    var segment: String {
+        switch self {
+        case .simplified: "简"
+        case .traditional: "繁"
+        case .english: "En"
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .simplified: "简体中文"
+        case .traditional: "繁體中文"
+        case .english: "English"
+        }
+    }
+
+    var bundle: Bundle {
+        guard let url = Bundle.main.url(forResource: rawValue, withExtension: "lproj") else { return .main }
+        return Bundle(url: url) ?? .main
+    }
+
+    static var current: Self {
+        #if FULLTAKE_APP
+        effective(in: preferences)
+        #else
+        Self(rawValue: Bundle.main.preferredLocalizations.first ?? "") ?? .english
+        #endif
+    }
+
+    static func effective(in defaults: UserDefaults) -> Self {
+        if let value = defaults.string(forKey: preferenceKey), let language = Self(rawValue: value) { return language }
+        return Self(rawValue: Bundle.main.preferredLocalizations.first ?? "") ?? .english
+    }
+
+    func text(_ resource: LocalizedStringResource) -> String {
+        var resource = resource
+        resource.locale = locale
+        return String(localized: resource)
+    }
+
+    static var preferences: UserDefaults {
+        #if DEBUG
+        if let id = testStoreID, let suite = UserDefaults(suiteName: "com.fulltake.app.settings-test." + id) {
+            return suite
+        }
+        #endif
+        return .standard
+    }
+
+    #if DEBUG
+    static var testStoreID: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let offset = arguments.firstIndex(of: "--ui-test-store"),
+              arguments.indices.contains(offset + 1),
+              let id = UUID(uuidString: arguments[offset + 1]) else { return nil }
+        return id.uuidString
+    }
+    #endif
 }

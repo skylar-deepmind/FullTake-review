@@ -9,9 +9,9 @@ enum JournalArchiveMode: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .day: String(localized: "日视图")
-        case .month: String(localized: "月视图")
-        case .year: String(localized: "年视图")
+        case .day: AppLanguage.current.text("日视图")
+        case .month: AppLanguage.current.text("月视图")
+        case .year: AppLanguage.current.text("年视图")
         }
     }
 }
@@ -354,7 +354,7 @@ struct JournalDailySection: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "\(meal.kind.title)，\(meal.fullness?.title ?? String(localized: "待补记"))"))
+                .accessibilityLabel(AppLanguage.current.text("\(meal.kind.title)，\(meal.fullness?.title ?? AppLanguage.current.text("待补记"))"))
                 .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
                 .contextMenu {
                     Button("分享这餐", systemImage: "square.and.arrow.up") { onShare(meal) }
@@ -427,7 +427,7 @@ private struct JournalStatistics: View {
         .accessibilityLabel({
             let summaries = Fullness.allCases.map { fullness in
                 let count = counts[fullness.carouselIndex].formatted()
-                return String(localized: "\(fullness.title) \(count) 餐")
+                return AppLanguage.current.text("\(fullness.title) \(count) 餐")
             }
             return summaries.formatted(.list(type: .and).locale(JournalDate.locale))
         }())

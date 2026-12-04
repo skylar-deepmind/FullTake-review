@@ -12,7 +12,7 @@ struct MealDetailView: View {
             MealPhotoView(asset: store.photoAsset(for: meal), maxPixels: 1440, originalOnly: showsOriginal, onCloth: true)
                 .overlay(alignment: .bottomTrailing) {
                     if meal.vessel != nil {
-                        Button(showsOriginal ? String(localized: "看装盘") : String(localized: "看原图")) { showsOriginal.toggle() }
+                        Button(showsOriginal ? AppLanguage.current.text("看装盘") : AppLanguage.current.text("看原图")) { showsOriginal.toggle() }
                             .font(.footnote.weight(.medium))
                             .padding(.horizontal, 12)
                             .frame(minHeight: 44)
@@ -23,7 +23,7 @@ struct MealDetailView: View {
                 }
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(meal.fullness?.title ?? String(localized: "待补记")).font(.headline)
+                    Text(meal.fullness?.title ?? AppLanguage.current.text("待补记")).font(.headline)
                     Text("\(meal.kind.title) · \(meal.timeLabel)")
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(Palette.journalMuted)

@@ -2,13 +2,17 @@ import SwiftUI
 
 struct HistoryView: View {
     let store: MealStore
+    let settings: AppSettings
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.satietyArtwork) private var satietyArtwork
     @State private var path: [Route] = []
     @State private var showsCamera = false
     @State private var camera = Camera()
-    @State private var showsPrivacyPolicy = false
+    @State private var settingsOpen = false
+    @State private var settingsTransitioning = false
+    @State private var settingsProgress: CGFloat = 0
     @State private var showsEarlier = false
     @State private var returningToToday = 0
     @State private var isWaitingForToday = false
@@ -88,7 +92,8 @@ struct HistoryView: View {
                     }
                     footer
                 }
-                .accessibilityHidden(sharePreview != nil)
+                .accessibilityHidden(sharePreview != nil || settingsOpen || settingsTransitioning)
+                .allowsHitTesting(!settingsOpen && !settingsTransitioning)
                 if let undoableDeletion, sharePreview == nil, fullnessScrub == nil {
                     deletionReceipt(for: undoableDeletion)
                         .frame(maxHeight: .infinity, alignment: .bottom)
@@ -103,9 +108,25 @@ struct HistoryView: View {
                     HomeFullnessPicker(scrub: fullnessScrub)
                         .transition(reduceMotion ? .opacity : .scale(scale: 0.96, anchor: .trailing).combined(with: .opacity))
                 }
+                SettingsView(settings: settings, iconProgress: reduceMotion ? 1 : settingsProgress) {
+                    setSettingsOpen(false)
+                }
+                .opacity(settingsProgress)
+                .offset(y: reduceMotion ? 0 : 9 * (1 - settingsProgress))
+                .allowsHitTesting(settingsOpen && !settingsTransitioning)
+                .accessibilityHidden(!settingsOpen || settingsTransitioning)
+            }
+            .overlayPreferenceValue(SettingsAnchors.self) { anchors in
+                if settingsTransitioning && !reduceMotion, let from = anchors[.homeCat], let to = anchors[.icon] {
+                    GeometryReader { geometry in
+                        SettingsCatFlight(progress: settingsProgress, from: geometry[from], to: geometry[to])
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
             }
             .coordinateSpace(name: JournalFullnessHandleSpace.name)
-            .sensoryFeedback(.selection, trigger: fullnessFeedback)
+            .sensoryFeedback(.selection, trigger: fullnessFeedback) { _, _ in settings.haptics }
             .foregroundStyle(Palette.journalInk)
             .background(canvas.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
@@ -136,9 +157,6 @@ struct HistoryView: View {
             }
             .sheet(item: $systemShare) { item in
                 SystemShareSheet(item: item)
-            }
-            .sheet(isPresented: $showsPrivacyPolicy) {
-                PrivacyPolicyView()
             }
             .confirmationDialog("删除这餐？", isPresented: Binding(
                 get: { archiveDeletion != nil }, set: { if !$0 { archiveDeletion = nil } }
@@ -182,32 +200,64 @@ struct HistoryView: View {
                     .modifier(archiveSwipe)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
-                Image(decorative: "JournalBrand")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 62, height: 55)
-                    .padding(.top, 4)
+                settingsEntry
             }
         }
         .frame(height: 68, alignment: .top)
         .frame(maxWidth: .infinity)
-        .overlay(alignment: .trailing) {
-            if !archivesVisible {
-                Button {
-                    showsPrivacyPolicy = true
-                } label: {
-                    Image(systemName: "info.circle")
-                        .font(.system(size: 19))
-                        .foregroundStyle(Palette.journalMuted)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("隐私政策")
-            }
-        }
         .padding(.horizontal, 24)
         .animation(animation, value: archivesVisible)
+    }
+
+    private var settingsEntry: some View {
+        Button {
+            setSettingsOpen(true)
+        } label: {
+            Image(decorative: "JournalBrand")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 62, height: 56)
+                .opacity(settingsTransitioning && !reduceMotion ? 0 : 1)
+                .anchorPreference(key: SettingsAnchors.self, value: .bounds) { [.homeCat: $0] }
+                .overlay(alignment: .bottomTrailing) {
+                    SettingsGlyph("SettingsGear", size: 13)
+                        .foregroundStyle(Palette.settingsAccent)
+                        .frame(width: 23, height: 23)
+                        .background(Palette.settingsPaper, in: Circle())
+                        .overlay { Circle().strokeBorder(Palette.settingsBorder, lineWidth: 1) }
+                        .opacity(settingsTransitioning && !reduceMotion ? 0 : 1)
+                        .offset(x: 2, y: 1)
+                }
+                .padding(.horizontal, 6)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("打开设置")
+        .accessibilityIdentifier("open-settings")
+        .padding(.top, 4)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func setSettingsOpen(_ open: Bool) {
+        guard !settingsTransitioning, settingsOpen != open else { return }
+        settingsOpen = open
+        settingsTransitioning = true
+        let motion: Animation = if reduceMotion {
+            .easeOut(duration: 0.095)
+        } else if open {
+            .timingCurve(0.28, 0.55, 0.42, 1, duration: 0.270)
+        } else {
+            .timingCurve(0.22, 0.74, 0.2, 1, duration: 0.238)
+        }
+        // Mount the shared cat at the current endpoint before animating towards the other anchor.
+        Task { @MainActor in
+            await Task.yield()
+            withAnimation(motion, completionCriteria: .logicallyComplete) {
+                settingsProgress = open ? 1 : 0
+            } completion: {
+                settingsTransitioning = false
+            }
+        }
     }
 
     private var emptyDiary: some View {
@@ -290,7 +340,7 @@ struct HistoryView: View {
                     datedFrames = frames
                     scrollToHistoryEntry(using: proxy)
                 }
-                .sensoryFeedback(.impact(weight: .medium, intensity: 0.85), trigger: dayBoundaryFeedback)
+                .sensoryFeedback(.impact(weight: .medium, intensity: 0.85), trigger: dayBoundaryFeedback) { _, _ in settings.haptics }
             }
             .accessibilityIdentifier("meal-timeline")
             .task(id: isWaitingForToday) {
@@ -477,7 +527,7 @@ struct HistoryView: View {
 
     private func homeDay(_ day: JournalDays.Day) -> some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text(day.date == journal.today ? String(localized: "今天") : day.date == journal.yesterday ? String(localized: "昨天") : shortDate(day.date))
+            Text(day.date == journal.today ? AppLanguage.current.text("今天") : day.date == journal.yesterday ? AppLanguage.current.text("昨天") : shortDate(day.date))
                 .font(.system(.headline, design: .default).weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
             ForEach(day.tables, id: \.first?.id) { meals in
@@ -658,16 +708,16 @@ struct HistoryView: View {
             try withAnimation(orbitSettle) { try store.updateFullness(fullness, for: meal.id) }
             Task { await MealActivityCoordinator.end(for: meal.id) }
         } catch {
-            issue = String(localized: "无法保存饱腹感，请重试。")
+            issue = AppLanguage.current.text("无法保存饱腹感，请重试。")
         }
     }
 
     private func prepareShare(_ meal: Meal) {
         do {
             sharePreview = try ShareImage.prepare(meal: meal, original: store.photoURL(for: meal),
-                                                 artwork: store.photoAsset(for: meal))
+                                                 artwork: store.photoAsset(for: meal), satietyArtwork: satietyArtwork)
         } catch {
-            issue = String(localized: "无法生成分享图片，请重试。")
+            issue = AppLanguage.current.text("无法生成分享图片，请重试。")
         }
     }
 
@@ -745,7 +795,7 @@ struct HistoryView: View {
             Task { await MealActivityCoordinator.end(for: meal.id) }
             return true
         } catch {
-            issue = String(localized: "无法删除用餐记录，请重试。")
+            issue = AppLanguage.current.text("无法删除用餐记录，请重试。")
             return false
         }
     }
@@ -757,7 +807,7 @@ struct HistoryView: View {
                 undoableDeletion = nil
             }
         } catch {
-            issue = String(localized: "无法撤销删除，请重试。")
+            issue = AppLanguage.current.text("无法撤销删除，请重试。")
         }
     }
 
@@ -767,7 +817,7 @@ struct HistoryView: View {
             Task { await MealActivityCoordinator.end(for: meal.id) }
             if store.meals.isEmpty { returnToToday() }
         } catch {
-            issue = String(localized: "无法删除用餐记录，请重试。")
+            issue = AppLanguage.current.text("无法删除用餐记录，请重试。")
         }
     }
 
@@ -821,7 +871,7 @@ private struct JournalHomeTable: View {
         .overlay {
             if meals.count > 1, let first = meals.first, let fullness = first.fullness {
                 GeometryReader { geometry in
-                    JournalFullnessHandle(label: String(localized: "修改饱腹感，共桌，\(fullness.title)"), identifier: "cat-\(first.id)",
+                    JournalFullnessHandle(label: AppLanguage.current.text("修改饱腹感，共桌，\(fullness.title)"), identifier: "cat-\(first.id)",
                                           meals: meals, enabled: !isRevealed, onAction: onFullness) {
                         CatArt(fullness: fullness)
                             .frame(width: min(94, geometry.size.width * 0.24), height: 92)
@@ -883,8 +933,8 @@ private struct JournalFullnessHandle<Artwork: View>: View {
             .accessibilityActions {
                 ForEach(meals) { meal in
                     ForEach(Fullness.allCases) { fullness in
-                        let action = String(localized: "设为\(fullness.title)")
-                        Button(meals.count == 1 ? action : String(localized: "\(meal.kind.title) · \(meal.timeLabel)，\(action)")) {
+                        let action = AppLanguage.current.text("设为\(fullness.title)")
+                        Button(meals.count == 1 ? action : AppLanguage.current.text("\(meal.kind.title) · \(meal.timeLabel)，\(action)")) {
                             onAction(.select(meal, fullness))
                         }
                     }
@@ -894,6 +944,7 @@ private struct JournalFullnessHandle<Artwork: View>: View {
 }
 
 private struct JournalMealSwipe: View {
+    @Environment(\.journalHaptics) private var haptics
     let meal: Meal
     let asset: MealPhotoAsset
     let single: Bool
@@ -943,7 +994,7 @@ private struct JournalMealSwipe: View {
                     }
                     .allowsHitTesting(false)
                 }
-                .sensoryFeedback(.impact(weight: .light), trigger: progress.isArmed) { _, armed in armed }
+                .sensoryFeedback(.impact(weight: .light), trigger: progress.isArmed) { _, armed in armed && haptics }
             }
             .aspectRatio(JournalCloth.aspectRatio, contentMode: .fit)
         }
@@ -962,13 +1013,13 @@ private struct JournalMealSwipe: View {
                 .contentShape(Rectangle())
                 .onTapGesture { if restingOffset != 0 { close() } }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(String(localized: "\(meal.kind.title)，\(meal.fullness?.title ?? String(localized: "待补记"))"))
+                .accessibilityLabel(AppLanguage.current.text("\(meal.kind.title)，\(meal.fullness?.title ?? AppLanguage.current.text("待补记"))"))
                 .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
                 .accessibilityAction(named: Text("分享")) { onShare() }
                 .accessibilityAction(named: Text("显示删除")) { expose(-JournalSwipeProgress.revealDistance) }
 
             if single {
-                let label = meal.fullness.map { String(localized: "修改饱腹感，\(meal.kind.title)，\($0.title)") } ?? String(localized: "饭后补记，\(meal.kind.title)")
+                let label = meal.fullness.map { AppLanguage.current.text("修改饱腹感，\(meal.kind.title)，\($0.title)") } ?? AppLanguage.current.text("饭后补记，\(meal.kind.title)")
                 let identifier = meal.fullness == nil ? "paw-\(meal.id)" : "cat-\(meal.id)"
                 JournalFullnessHandle(label: label, identifier: identifier, meals: [meal], onAction: onFullness) {
                     if let fullness = meal.fullness {

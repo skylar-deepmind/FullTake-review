@@ -1,11 +1,25 @@
 import SwiftUI
 
+private struct SatietyArtworkKey: EnvironmentKey {
+    static let defaultValue: [Fullness: UIImage] = [:]
+}
+
+extension EnvironmentValues {
+    var satietyArtwork: [Fullness: UIImage] {
+        get { self[SatietyArtworkKey.self] }
+        set { self[SatietyArtworkKey.self] = newValue }
+    }
+}
+
 struct CatArt: View {
     let fullness: Fullness
+    @Environment(\.satietyArtwork) private var artwork
 
     var body: some View {
-        Image(decorative: asset)
-            .resizable()
+        Group {
+            if let image = artwork[fullness] { Image(uiImage: image).resizable() }
+            else { Image(decorative: asset).resizable() }
+        }
             .scaledToFit()
             .accessibilityHidden(true)
     }

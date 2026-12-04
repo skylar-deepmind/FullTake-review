@@ -8,7 +8,7 @@ struct ShareImage: Identifiable {
 
     @MainActor
     static func prepare(meal: Meal, original: URL, artwork: MealPhotoAsset? = nil,
-                        in directory: URL = cache) throws -> Self {
+                        in directory: URL = cache, satietyArtwork: [Fullness: UIImage] = [:]) throws -> Self {
         let files = FileManager.default
         let folder = directory.appending(path: "FullTake-\(UUID())", directoryHint: .isDirectory)
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -20,7 +20,7 @@ struct ShareImage: Identifiable {
                     throw CocoaError(.fileReadCorruptFile)
                 }
                 let image = try compose(photo: photo, plated: preview?.vessel == nil ? nil : preview,
-                                        meal: meal, fullness: fullness)
+                                        meal: meal, fullness: fullness, satietyArtwork: satietyArtwork)
                 try image.write(to: file, options: .atomic)
             } else if original.pathExtension == MealPhotoFormat.heic.filenameSuffix {
                 guard let photo = MealPhoto.thumbnail(at: original, maxPixels: 2560),
@@ -55,7 +55,8 @@ struct ShareImage: Identifiable {
     }
 
     @MainActor
-    private static func compose(photo: UIImage, plated: MealPhotoArtwork?, meal: Meal, fullness: Fullness) throws -> Data {
+    private static func compose(photo: UIImage, plated: MealPhotoArtwork?, meal: Meal, fullness: Fullness,
+                                satietyArtwork: [Fullness: UIImage]) throws -> Data {
         let date = meal.monthAndDayLabel
         let canvas = ZStack(alignment: .topLeading) {
             JournalCloth(kind: meal.kind, tiled: true)
@@ -82,6 +83,7 @@ struct ShareImage: Identifiable {
         .frame(width: 346, height: 350)
         .background(Color(rgb: 0xFAF6ED))
         .environment(\.colorScheme, .light)
+        .environment(\.satietyArtwork, satietyArtwork)
         .environment(\.dynamicTypeSize, .large)
         let renderer = ImageRenderer(content: canvas)
         renderer.scale = 3

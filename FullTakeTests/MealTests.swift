@@ -1,4 +1,5 @@
 import ImageIO
+import StoreKitTest
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -477,5 +478,119 @@ final class MealTests: XCTestCase {
             }
         }
         return bytes
+    }
+}
+
+extension MealTests {
+    @MainActor
+    func testSatietySheetUsesOneScaleAndKeepsAllThreeStatesInOrder() throws {
+        let png = sheetFixture()
+        let sheet = try SatietySheet.read(png)
+        XCTAssertEqual(sheet.tiles.count, 3)
+        let images = try sheet.tiles.map { tile in try XCTUnwrap(UIImage(data: tile)?.cgImage) }
+        let samples = images.map { centerRGBA($0) }
+        XCTAssertGreaterThan(samples[0][0], 180)
+        XCTAssertGreaterThan(samples[1][1], 180)
+        XCTAssertGreaterThan(samples[2][2], 180)
+        for image in images {
+            XCTAssertEqual(image.width, 384)
+            XCTAssertEqual(image.height, 384)
+            XCTAssertEqual(pixelRGBA(image, x: 0, y: 0)[3], 0)
+        }
+        XCTAssertGreaterThan(pixelRGBA(images[0], x: 110, y: 192)[3], 0)
+        XCTAssertEqual(pixelRGBA(images[2], x: 110, y: 192)[3], 0)
+    }
+
+    @MainActor
+    func testSatietySheetRejectsInvalidFilesAndMissingOrCrossingPanels() throws {
+        let cases: [(Data, SatietySheet.ImportError)] = [
+            (Data([1, 2, 3]), .png),
+            (sheetFixture(size: CGSize(width: 600, height: 200)), .size),
+            (sheetFixture(opaque: true), .opaque),
+            (sheetFixture(omitted: 1), .empty(.justRight)),
+            (sheetFixture(crosses: true), .edges(.stillHungry))
+        ]
+        for (data, expected) in cases {
+            XCTAssertThrowsError(try SatietySheet.read(data)) { error in
+                XCTAssertEqual(error as? SatietySheet.ImportError, expected)
+            }
+        }
+    }
+
+    @MainActor
+    private func sheetFixture(size: CGSize = CGSize(width: 768, height: 256),
+                              opaque: Bool = false, omitted: Int? = nil, crosses: Bool = false) -> Data {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = opaque
+        return UIGraphicsImageRenderer(size: size, format: format).pngData { context in
+            let colors: [UIColor] = [.red, .green, .blue]
+            for (index, color) in colors.enumerated() where index != omitted {
+                color.setFill()
+                let x = crosses && index == 0 ? 239 : CGFloat(index) * 256 + 42
+                context.fill(CGRect(x: x, y: 38 + CGFloat(index) * 16, width: 170 - CGFloat(index) * 56, height: 140))
+            }
+        }
+    }
+
+    private func centerRGBA(_ image: CGImage) -> [UInt8] {
+        pixelRGBA(image, x: image.width / 2, y: image.height / 2)
+    }
+
+    private func pixelRGBA(_ image: CGImage, x: Int, y: Int) -> [UInt8] {
+        guard let pixel = image.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)) else { return [] }
+        var rgba = [UInt8](repeating: 0, count: 4)
+        rgba.withUnsafeMutableBytes { bytes in
+            let context = CGContext(data: bytes.baseAddress, width: 1, height: 1, bitsPerComponent: 8,
+                                    bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            context?.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        return rgba
+    }
+}
+
+
+extension MealTests {
+    @MainActor
+    func testStoreKitPurchasePersistsWholeStyleSetAndResetsIt() async throws {
+        let config = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "Personalization", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: config)
+        session.disableDialogs = true
+        session.clearTransactions()
+        defer { session.clearTransactions() }
+
+        let suite = "FullTake.Settings." + UUID().uuidString
+        let preferences = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let location = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            .appending(path: "Styles.plist")
+        defer {
+            preferences.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: location.deletingLastPathComponent())
+        }
+
+        let app = AppSettings(preferences: preferences, styleURL: location)
+        await app.refreshEntitlement()
+        XCTAssertFalse(app.hasPersonalization)
+        let sheet = try SatietySheet.read(sheetFixture())
+        XCTAssertThrowsError(try app.apply(sheet))
+
+        let result = try await app.buyPersonalization()
+        XCTAssertEqual(result, .completed)
+        try app.apply(sheet)
+        XCTAssertEqual(app.artwork.count, 3)
+        let saved = try Data(contentsOf: location)
+        XCTAssertThrowsError(try app.apply(SatietySheet(tiles: [Data()])))
+        XCTAssertEqual(try Data(contentsOf: location), saved)
+        XCTAssertEqual(app.artwork.count, 3)
+
+        let relaunched = AppSettings(preferences: preferences, styleURL: location)
+        await relaunched.refreshEntitlement()
+        XCTAssertTrue(relaunched.hasPersonalization)
+        XCTAssertEqual(relaunched.artwork.count, 3)
+        try relaunched.resetArtwork()
+        try relaunched.resetArtwork()
+        XCTAssertTrue(relaunched.artwork.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: location.path))
     }
 }

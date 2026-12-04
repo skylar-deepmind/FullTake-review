@@ -3,6 +3,8 @@ import SwiftUI
 @main
 struct FullTakeApp: App {
     @State private var store: MealStore
+    @State private var settings = AppSettings()
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         #if DEBUG
@@ -17,8 +19,19 @@ struct FullTakeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HistoryView(store: store)
+            HistoryView(store: store, settings: settings)
                 .tint(Palette.accent)
+                .preferredColorScheme(settings.appearance.colorScheme)
+                .environment(\.locale, settings.language.locale)
+                .environment(\.satietyArtwork, settings.artwork)
+                .environment(\.journalHaptics, settings.haptics)
+                .task { await settings.observePurchases() }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active {
+                        settings.refreshIcon()
+                        Task { await settings.refreshEntitlement() }
+                    }
+                }
                 .task { await Task.detached(priority: .utility) { ShareImage.discardExpired() }.value }
         }
     }

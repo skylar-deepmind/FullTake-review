@@ -7,9 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A04000000000000000000026 /* Personalization.storekit in Resources */ = {isa = PBXBuildFile; fileRef = A04000000000000000000025 /* Personalization.storekit */; };
+		A0400000000000000000001E /* Support.zh-Hant.md in Resources */ = {isa = PBXBuildFile; fileRef = A04000000000000000000010 /* Support.zh-Hant.md */; };
+		A0400000000000000000001D /* Support.md in Resources */ = {isa = PBXBuildFile; fileRef = A0400000000000000000000F /* Support.md */; };
+		A0400000000000000000001C /* Support.en.md in Resources */ = {isa = PBXBuildFile; fileRef = A0400000000000000000000E /* Support.en.md */; };
+		A04000000000000000000024 /* PersonalizationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A04000000000000000000023 /* PersonalizationView.swift */; };
+		A04000000000000000000007 /* SatietySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A04000000000000000000003 /* SatietySheet.swift */; };
+		A04000000000000000000006 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A04000000000000000000002 /* SettingsView.swift */; };
+		A04000000000000000000005 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A04000000000000000000001 /* AppSettings.swift */; };
 		A03500000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A03500000000000000000004 /* PrivacyInfo.xcprivacy */; };
 		A03500000000000000000002 /* PrivacyPolicy.md in Resources */ = {isa = PBXBuildFile; fileRef = A03500000000000000000005 /* PrivacyPolicy.md */; };
-		A03500000000000000000003 /* PrivacyPolicyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A03500000000000000000006 /* PrivacyPolicyView.swift */; };
 		A02702000000000000000002 /* JournalArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02701000000000000000002 /* JournalArchive.swift */; };
 		A02702000000000000000001 /* JournalArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02701000000000000000001 /* JournalArtwork.swift */; };
 		A02210000000000000000001 /* FoodCoverageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02210000000000000000005 /* FoodCoverageModel.swift */; };
@@ -92,8 +99,15 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A04000000000000000000023 /* PersonalizationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalizationView.swift; sourceTree = "<group>"; };
+		A04000000000000000000025 /* Personalization.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Personalization.storekit; sourceTree = "<group>"; };
+		A04000000000000000000010 /* Support.zh-Hant.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "docs/app-store/Support.zh-Hant.md"; sourceTree = SOURCE_ROOT; };
+		A0400000000000000000000F /* Support.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "docs/app-store/Support.md"; sourceTree = SOURCE_ROOT; };
+		A0400000000000000000000E /* Support.en.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "docs/app-store/Support.en.md"; sourceTree = SOURCE_ROOT; };
+		A04000000000000000000003 /* SatietySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SatietySheet.swift; sourceTree = "<group>"; };
+		A04000000000000000000002 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A04000000000000000000001 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		A03500000000000000000004 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		A03500000000000000000006 /* PrivacyPolicyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicyView.swift; sourceTree = "<group>"; };
 		A02701000000000000000002 /* JournalArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalArchive.swift; sourceTree = "<group>"; };
 		A02701000000000000000001 /* JournalArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalArtwork.swift; sourceTree = "<group>"; };
 		A02210000000000000000005 /* FoodCoverageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodCoverageModel.swift; sourceTree = "<group>"; };
@@ -177,10 +191,17 @@
 				A1251C85F58A79F78CB5D848 /* MealStore.swift */,
 				8780AF4C32E65150F36FA234 /* Palette.swift */,
 				A03500000000000000000004 /* PrivacyInfo.xcprivacy */,
+				A0400000000000000000000E /* Support.en.md */,
+				A0400000000000000000000F /* Support.md */,
+				A04000000000000000000010 /* Support.zh-Hant.md */,
 				A03500000000000000000005 /* PrivacyPolicy.md */,
 				A03600000000000000000011 /* Localizable.strings */,
 				A03600000000000000000012 /* InfoPlist.strings */,
-				A03500000000000000000006 /* PrivacyPolicyView.swift */,
+				A04000000000000000000001 /* AppSettings.swift */,
+				A04000000000000000000002 /* SettingsView.swift */,
+				A04000000000000000000023 /* PersonalizationView.swift */,
+				A04000000000000000000025 /* Personalization.storekit */,
+				A04000000000000000000003 /* SatietySheet.swift */,
 				6688F8562E8058ED60D5F042 /* ShareImage.swift */,
 				9421DAEB918FA197801B5C52 /* TestLaunch.swift */,
 			);
@@ -341,7 +362,10 @@
 		A02200000000000000000006 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A02200000000000000000004 /* meal.jpg in Resources */, );
+			files = (
+				A02200000000000000000004 /* meal.jpg in Resources */,
+				A04000000000000000000026 /* Personalization.storekit in Resources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E671CBC04313D68383D829F0 /* Resources */ = {
@@ -352,6 +376,9 @@
 				A0220000000000000000000C /* U2Netp-Notice.txt in Resources */,
 				A02210000000000000000004 /* FoodCoverage-Notice.txt in Resources */,
 				A03500000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+				A0400000000000000000001C /* Support.en.md in Resources */,
+				A0400000000000000000001D /* Support.md in Resources */,
+				A0400000000000000000001E /* Support.zh-Hant.md in Resources */,
 				A03500000000000000000002 /* PrivacyPolicy.md in Resources */,
 				A03600000000000000000001 /* Localizable.strings in Resources */,
 				A03600000000000000000003 /* InfoPlist.strings in Resources */,
@@ -393,7 +420,10 @@
 				BC5C40CF315643FCD0A16AEF /* MealStore.swift in Sources */,
 				BE7112C5804B70311F5C8E4B /* Palette.swift in Sources */,
 				5E68F0C920FB001C6EE9737E /* ShareImage.swift in Sources */,
-				A03500000000000000000003 /* PrivacyPolicyView.swift in Sources */,
+				A04000000000000000000005 /* AppSettings.swift in Sources */,
+				A04000000000000000000006 /* SettingsView.swift in Sources */,
+				A04000000000000000000024 /* PersonalizationView.swift in Sources */,
+				A04000000000000000000007 /* SatietySheet.swift in Sources */,
 				674CA5BC0B75A52FB2ED1FA3 /* TestLaunch.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -452,6 +482,7 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+
 		A03500000000000000000005 /* PrivacyPolicy.md */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -488,6 +519,7 @@
 		3AD322832DD00D18BE9F4191 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconPrint AppIconCrayon";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
@@ -503,6 +535,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.fulltake.app;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) FULLTAKE_APP";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -528,6 +561,7 @@
 		5B77E47374F3F4226CADD3A4 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconPrint AppIconCrayon";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
@@ -543,6 +577,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.fulltake.app;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) FULLTAKE_APP";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};

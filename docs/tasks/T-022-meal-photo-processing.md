@@ -116,3 +116,9 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 
 - 选用原图后，这餐在首页桌布上显示为保持原比例的小圆角矩形，保留小猫与现有餐别位置。已保存的餐照可在详情更改显示方式。已补记的分享图跟随该餐选择，日期与小猫继续显示。
 - 在浏览器核对三种选择、保存后首页更新及已保存样式回切。320 px 下拍后预览与首页纵向排列。[窄屏效果](../../DerivedData/Verification/T-022/FallbackDesign/320-preview.png)
+
+### 拍后切换完整原型
+
+2026-12-04 按选定的「拍后切换」串联首页、取景、拍后预览和详情。进入拍后预览先显示装盘，点「原图」可查看整张照片，确认后在首页以矩形展示。详情可更改这餐的显示方式。待补记时分享预览为完整餐照，补记后右滑分享使用这餐选定的样式，并显示日期和猫咪。
+
+- 浏览器核对重拍、确认保存、详情回切、两类分享预览和 320 px 窄屏上的右滑操作。[拍后预览](../../DerivedData/Verification/T-022/FallbackFlow/review-original.png) · [首页原图](../../DerivedData/Verification/T-022/FallbackFlow/compact-home.png) · [补记后分享](../../DerivedData/Verification/T-022/FallbackFlow/share-original.png)

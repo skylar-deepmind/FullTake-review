@@ -109,3 +109,10 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 ## 装盘新版真机安装
 
 2026-12-02 iPhone 15 Pro Max 连线后，用提交 `6fa0cb7` 构建签名 Release 1.0（Build 2），沿用原签名团队和应用标识，原位更新。安装前设备显示 Build 1，安装后查询确认是 Build 2。用户将用自己的餐照体验装盘。[签名构建](../../DerivedData/Verification/T-022/PlateVolume/Device/signed-release.log) · [安装回执](../../DerivedData/Verification/T-022/PlateVolume/Device/install.json) · [设备版本核验](../../DerivedData/Verification/T-022/PlateVolume/Device/installed-app.json)
+
+## 拍后原图兜底方案
+
+2026-12-04 用用户提供的两张餐照对照多碗餐食的装盘与原图。会话预览提供三种入口，分别是拍后在同一画面切换、双图并排选择，以及低把握时优先显示原图。建议采用同一画面切换，延续现有拍后确认流程。
+
+- 选用原图后，这餐在首页桌布上显示为保持原比例的小圆角矩形，保留小猫与现有餐别位置。已保存的餐照可在详情更改显示方式。已补记的分享图跟随该餐选择，日期与小猫继续显示。
+- 在浏览器核对三种选择、保存后首页更新及已保存样式回切。320 px 下拍后预览与首页纵向排列。[窄屏效果](../../DerivedData/Verification/T-022/FallbackDesign/320-preview.png)

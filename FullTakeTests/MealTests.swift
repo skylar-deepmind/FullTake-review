@@ -208,6 +208,7 @@ final class MealTests: XCTestCase {
         let photoURL = store.photoURL(for: original)
 
         let pending = try ShareImage.prepare(meal: original, original: photoURL, in: root)
+        XCTAssertEqual(pending.pendingCloth, original.kind)
         XCTAssertEqual(try Data(contentsOf: pending.fileURL), photo)
         pending.discard()
         XCTAssertFalse(FileManager.default.fileExists(atPath: pending.fileURL.path))
@@ -216,6 +217,7 @@ final class MealTests: XCTestCase {
         try store.recordFullness(.tooFull, for: original.id)
         let meal = try XCTUnwrap(MealStore(root: root).meals.first)
         let completed = try ShareImage.prepare(meal: meal, original: photoURL, in: root)
+        XCTAssertNil(completed.pendingCloth)
         XCTAssertEqual(completed.fileURL.lastPathComponent, "FullTake-2024.07.05.jpg")
 
         let output = try XCTUnwrap(UIImage(contentsOfFile: completed.fileURL.path)?.cgImage)
@@ -248,6 +250,20 @@ final class MealTests: XCTestCase {
         XCTAssertNotEqual(pixels(output, in: kindRegion), pixels(changedKind, in: kindRegion))
         XCTAssertEqual(pixels(output, in: kindRegion), pixels(changedFullness, in: kindRegion))
         XCTAssertNotEqual(pixels(output, in: catRegion), pixels(changedFullness, in: catRegion))
+    }
+
+    @MainActor
+    func testShareClothRepeatsFourRowsWithoutDuplicatingTheSeam() throws {
+        for kind in [MealKind.breakfast, .lunch, .dinner] {
+            let renderer = ImageRenderer(content: JournalCloth(kind: kind, tiled: true).frame(width: 382, height: 384))
+            renderer.scale = 2
+            let image = try XCTUnwrap(renderer.uiImage?.cgImage)
+            let repeatArea = CGRect(x: 0, y: 0, width: 764, height: 256)
+            let first = pixels(image, in: repeatArea)
+            XCTAssertTrue(first.contains { $0 != 0 })
+            XCTAssertTrue(first == pixels(image, in: repeatArea.offsetBy(dx: 0, dy: 256)), "\(kind) first seam")
+            XCTAssertTrue(first == pixels(image, in: repeatArea.offsetBy(dx: 0, dy: 512)), "\(kind) second seam")
+        }
     }
 
     @MainActor

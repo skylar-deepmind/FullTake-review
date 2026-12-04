@@ -171,14 +171,22 @@ final class FullTakeUITests: XCTestCase {
         continueAfterFailure = false
         let app = launch(seed: true)
         revealShare(app, row: row(app, "breakfast"))
+        screenshot("分享预览-早餐")
         openShareSheet(app)
         screenshot("04-原照片系统分享")
         app.buttons["header.closeButton"].tap()
 
         revealShare(app, row: row(app, "lunch"))
+        screenshot("分享预览-午餐")
         openShareSheet(app)
         screenshot("05-合成图系统分享")
         app.buttons["header.closeButton"].tap()
+
+        let dinner = row(app, "dinner")
+        if !dinner.isHittable { app.scrollViews["meal-timeline"].swipeUp() }
+        revealShare(app, row: dinner)
+        screenshot("分享预览-晚餐")
+        app.buttons["关闭分享预览"].tap()
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
     }
 

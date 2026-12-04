@@ -4,6 +4,8 @@ import UIKit.UIGestureRecognizerSubclass
 
 struct JournalCloth: View {
     static let aspectRatio: CGFloat = 382.0 / 142
+    // The 764 × 284 assets contain four complete staggered rows, followed by a partial repeat.
+    private static let repeatHeightFraction: CGFloat = 256.0 / 284
 
     let kind: MealKind
     var tiled = false
@@ -11,11 +13,16 @@ struct JournalCloth: View {
     var body: some View {
         GeometryReader { geometry in
             if tiled, geometry.size.width > 0 {
-                let height = geometry.size.width / Self.aspectRatio
-                let count = max(1, Int(ceil(geometry.size.height / height)))
+                let imageHeight = geometry.size.width / Self.aspectRatio
+                let repeatHeight = imageHeight * Self.repeatHeightFraction
+                let count = max(1, Int(ceil(geometry.size.height / repeatHeight)))
                 VStack(spacing: 0) {
                     ForEach(0..<count, id: \.self) { _ in
-                        Image(decorative: asset).resizable().frame(width: geometry.size.width, height: height)
+                        Image(decorative: asset)
+                            .resizable()
+                            .frame(width: geometry.size.width, height: imageHeight)
+                            .frame(height: repeatHeight, alignment: .top)
+                            .clipped()
                     }
                 }
                 .frame(height: geometry.size.height, alignment: .top)

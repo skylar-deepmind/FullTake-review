@@ -736,8 +736,15 @@ struct HistoryView: View {
                     }
                 MealPhotoView(asset: MealPhotoAsset(original: item.fileURL, vessel: nil, framed: false),
                               maxPixels: 1180, originalOnly: true, onCloth: true)
+                    .padding(item.pendingCloth == nil ? 0 : 16)
                     .aspectRatio(1, contentMode: .fit)
-                    .background(Palette.journalWash)
+                    .background {
+                        if let kind = item.pendingCloth {
+                            JournalCloth(kind: kind, tiled: true)
+                        } else {
+                            Palette.journalWash
+                        }
+                    }
                     .clipShape(.rect(cornerRadius: 14))
                 Button {
                     systemShare = item

@@ -3,6 +3,7 @@ import UIKit
 
 struct ShareImage: Identifiable {
     let fileURL: URL
+    let pendingCloth: MealKind?
     var id: URL { fileURL }
     private static let cache = URL.temporaryDirectory.appending(path: "MealShares", directoryHint: .isDirectory)
 
@@ -31,7 +32,7 @@ struct ShareImage: Identifiable {
             } else {
                 try files.copyItem(at: original, to: file)
             }
-            return Self(fileURL: file)
+            return Self(fileURL: file, pendingCloth: meal.fullness == nil ? meal.kind : nil)
         } catch {
             try? files.removeItem(at: folder)
             throw error

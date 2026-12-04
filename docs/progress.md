@@ -334,3 +334,8 @@
 - 状态 **已完成**。首页猫头过渡、付费个性化、三语偏好与四个支持入口已接入。正式内购配置随发布准备。
 - 当轮验证覆盖 17 项单元测试、本地 StoreKit 购买、iOS 18.6 设置和日记回归、iOS 26.3 文件导入明暗预览与应用，以及通用 iPhone Release 构建。[原生设置与验收](tasks/T-040-native-settings.md)
 - 2026-12-04 将独立试用构建 28 装到 iPhone 15 Pro Max 并启动，预先解锁个性化。修复「完成」的辅助功能热区，真机核对猫头往返、印章和蜡笔桌面图标以及透明 PNG 的明暗预览、整组应用和重启保留。[iPhone 试用记录](tasks/T-040-native-settings.md#2026-12-04-iphone-试用)
+
+## T-041 分享弹窗桌布修正
+
+- 状态 **已完成**。以四行花纹的完整周期铺桌布，修正分享图里两处过密的接缝。待补记餐的弹窗也铺对应餐别的桌布，系统分享保留完整餐照。已补记餐的弹窗和系统分享使用同一张合成图。
+- iOS 18.6 模拟器验证三款纹样的两个接缝像素均匀重复、待补记 JPEG 逐字节保留、补记后合成图和系统分享。iPhone 15 Pro Max 核对早餐和晚餐待补记预览、午餐补记预览以及系统分享。在原试用包上安装构建 29 并启动，已导入的饱腹样式文件一致。重录 README 分享 GIF，通用 iPhone Release 无签名构建通过。[三餐真机截图](../DerivedData/Verification/T-041/three-meals.png) · [真机回归](../DerivedData/Verification/T-041/iPhone.xcresult) · [模拟器回归](../DerivedData/Verification/T-041/Simulator.xcresult)

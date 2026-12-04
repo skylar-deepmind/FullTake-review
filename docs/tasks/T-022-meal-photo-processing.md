@@ -122,3 +122,9 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 2026-12-04 按选定的「拍后切换」串联首页、取景、拍后预览和详情。进入拍后预览先显示装盘，点「原图」可查看整张照片，确认后在首页以矩形展示。详情可更改这餐的显示方式。待补记时分享预览为完整餐照，补记后右滑分享使用这餐选定的样式，并显示日期和猫咪。
 
 - 浏览器核对重拍、确认保存、详情回切、两类分享预览和 320 px 窄屏上的右滑操作。[拍后预览](../../DerivedData/Verification/T-022/FallbackFlow/review-original.png) · [首页原图](../../DerivedData/Verification/T-022/FallbackFlow/compact-home.png) · [补记后分享](../../DerivedData/Verification/T-022/FallbackFlow/share-original.png)
+
+### 精简预览和切换方式
+
+2026-12-04 移除拍后重拍、确认保存按钮的可见文字，保留红色回转箭头、绿色对勾和辅助功能名称。用同一张餐照比较点右上角缩略图、点角标、横滑翻页及两张并排点选四种方式。缩略图方案在主图之外预先展示另一种样式。
+
+- 320 px 浏览器复测四种切换、实际横滑与分页点、图标重拍、确认保存和首页原图回写。[四种效果](../../DerivedData/Verification/T-022/CaptureReviewChoices/four-choices.png)

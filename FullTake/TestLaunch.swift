@@ -26,7 +26,8 @@ enum TestLaunch {
     }
 
     static func capture(_ fixture: CameraFixture) -> CapturedPhoto? {
-        guard let jpeg = fixtureImage(index: fixture == .plated ? 0 : 1).jpegData(compressionQuality: 0.94)
+        guard let jpeg = fixtureImage(index: fixture == .plated ? 0 : 1, portrait: fixture == .original)
+            .jpegData(compressionQuality: 0.94)
         else { return nil }
         return CapturedPhoto(jpeg: jpeg, date: .now, timeZone: .current)
     }
@@ -105,11 +106,13 @@ enum TestLaunch {
         }
     }
 
-    private static func fixtureImage(index: Int) -> UIImage {
-        UIGraphicsImageRenderer(size: CGSize(width: 500, height: 360)).image { context in
+    private static func fixtureImage(index: Int, portrait: Bool = false) -> UIImage {
+        let size = portrait ? CGSize(width: 360, height: 500) : CGSize(width: 500, height: 360)
+        return UIGraphicsImageRenderer(size: size).image { context in
             let background: [UInt32] = [0xD1A186, 0xDFBF97, 0xABAE8C]
             UIColor(rgb: background[index]).setFill()
-            context.fill(CGRect(x: 0, y: 0, width: 500, height: 360))
+            context.fill(CGRect(origin: .zero, size: size))
+            context.cgContext.translateBy(x: (size.width - 500) / 2, y: (size.height - 360) / 2)
             let plate = CGRect(x: 107, y: 25, width: 290, height: 294)
             UIColor(rgb: 0xFDF4DE).setFill()
             UIBezierPath(ovalIn: plate).fill()

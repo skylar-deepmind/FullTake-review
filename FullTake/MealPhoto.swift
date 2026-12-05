@@ -38,6 +38,8 @@ struct MealPhotoView: View {
     var originalOnly = false
     var showsAtFullHeight = false
     var onCloth = false
+    var outlinesOriginal = false
+    var clipsPlatedToCircle = false
 
     private struct Load: Equatable {
         let asset: MealPhotoAsset
@@ -73,8 +75,13 @@ struct MealPhotoView: View {
     @ViewBuilder
     private var display: some View {
         if let artwork {
-            if onCloth { artwork.onTablecloth() }
-            else { artwork }
+            if onCloth {
+                if clipsPlatedToCircle, artwork.vessel != nil {
+                    artwork.onTablecloth().clipShape(Circle())
+                } else {
+                    artwork.onTablecloth(outlinesOriginal: outlinesOriginal)
+                }
+            } else { artwork }
         } else {
             Palette.blush.overlay {
                 Image(systemName: "photo").foregroundStyle(Palette.muted)
@@ -133,10 +140,15 @@ struct MealPhotoArtwork: View {
     var overhead = false
 
     @ViewBuilder
-    func onTablecloth() -> some View {
+    func onTablecloth(outlinesOriginal: Bool = false) -> some View {
         if vessel == nil {
             Image(uiImage: image).resizable().scaledToFit()
                 .clipShape(.rect(cornerRadius: 8))
+                .overlay {
+                    if outlinesOriginal {
+                        RoundedRectangle(cornerRadius: 8).strokeBorder(frameColor, lineWidth: 1)
+                    }
+                }
         } else {
             MealPhotoArtwork(image: image, vessel: vessel, framed: framed, foregroundOutline: foregroundOutline,
                              surface: .clear, frameColor: frameColor, overhead: true)

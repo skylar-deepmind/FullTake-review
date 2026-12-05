@@ -37,7 +37,6 @@ struct HistoryView: View {
     @State private var fullnessFeedback = 0
     @State private var sharePreview: ShareImage?
     @State private var systemShare: ShareImage?
-    @State private var archiveDeletion: Meal?
     @State private var undoableDeletion: MealStore.Deletion?
     @State private var issue: String?
 
@@ -144,11 +143,6 @@ struct HistoryView: View {
             }
             .sheet(item: $systemShare) { item in
                 SystemShareSheet(item: item)
-            }
-            .confirmationDialog("删除这餐？", isPresented: Binding(
-                get: { archiveDeletion != nil }, set: { if !$0 { archiveDeletion = nil } }
-            ), titleVisibility: .visible, presenting: archiveDeletion) { meal in
-                Button("删除这餐", role: .destructive) { delete(meal) }
             }
             .alert("操作失败", isPresented: Binding(get: { issue != nil }, set: { if !$0 { issue = nil } })) {
                 Button("好", role: .cancel) {}
@@ -276,8 +270,8 @@ struct HistoryView: View {
                                 mode: mode, journal: journal, store: store,
                                 archiveDate: archiveDate, weekMonth: weekMonth,
                                 onSelectDay: selectDay, onSelectMonth: selectMonth,
-                                onFollowUp: { path.append($0.id) },
-                                onShare: prepareShare, onDelete: { archiveDeletion = $0 },
+                                revealedMeal: $revealedMeal, onFullness: handleFullness,
+                                onShare: prepareShare, onDelete: deleteMeal,
                                 onReturnToMonths: { weekMonth = nil }
                             )
                             .id(weekMonth)
@@ -343,8 +337,8 @@ struct HistoryView: View {
                 if showsEarlier {
                     ForEach(journal.months(containing: journal.precedingDays)) { month in
                         JournalDailySection(month: month, calendar: journal.calendar, store: store,
-                                            onFollowUp: { path.append($0.id) }, onShare: prepareShare,
-                                            onDelete: { archiveDeletion = $0 })
+                                            revealedMeal: $revealedMeal, onFullness: handleFullness,
+                                            onShare: prepareShare, onDelete: deleteMeal)
                             .padding(.bottom, 22)
                     }
                     if let yesterday {
@@ -520,7 +514,7 @@ struct HistoryView: View {
             ForEach(day.tables, id: \.first?.id) { meals in
                 JournalHomeTable(meals: meals, store: store, revealedMeal: $revealedMeal,
                                  onFullness: handleFullness,
-                                 onShare: prepareShare, onDelete: deleteFromHome)
+                                 onShare: prepareShare, onDelete: deleteMeal)
             }
         }
     }
@@ -787,7 +781,7 @@ struct HistoryView: View {
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
-    private func deleteFromHome(_ meal: Meal) -> Bool {
+    private func deleteMeal(_ meal: Meal) -> Bool {
         do {
             let previous = undoableDeletion
             try withAnimation(animation) {
@@ -812,16 +806,6 @@ struct HistoryView: View {
             }
         } catch {
             issue = AppLanguage.current.text("无法撤销删除，请重试。")
-        }
-    }
-
-    private func delete(_ meal: Meal) {
-        do {
-            try withAnimation(orbitSettle) { try store.delete(meal.id) }
-            Task { await MealActivityCoordinator.end(for: meal.id) }
-            if store.meals.isEmpty { returnToToday() }
-        } catch {
-            issue = AppLanguage.current.text("无法删除用餐记录，请重试。")
         }
     }
 
@@ -870,7 +854,7 @@ private struct JournalHomeTable: View {
         VStack(spacing: 0) {
             ForEach(meals) { meal in
                 JournalMealSwipe(
-                    meal: meal, asset: store.photoAsset(for: meal), single: meals.count == 1,
+                    meal: meal, asset: store.photoAsset(for: meal), placement: .home(single: meals.count == 1),
                     revealedMeal: $revealedMeal, onFullness: onFullness,
                     onShare: { onShare(meal) }, onDelete: { onDelete(meal) }
                 )
@@ -897,7 +881,7 @@ private struct JournalHomeTable: View {
     private var isRevealed: Bool { meals.contains { $0.id == revealedMeal } }
 }
 
-private enum JournalFullnessAction {
+enum JournalFullnessAction {
     case begin([Meal], CGRect)
     case move(CGSize)
     case end(CGSize?)
@@ -908,7 +892,7 @@ private enum JournalFullnessHandleSpace {
     static let name = "journal-fullness-overlay"
 }
 
-private struct JournalFullnessHandle<Artwork: View>: View {
+struct JournalFullnessHandle<Artwork: View>: View {
     let label: String
     let identifier: String
     let meals: [Meal]
@@ -952,11 +936,16 @@ private struct JournalFullnessHandle<Artwork: View>: View {
     }
 }
 
-private struct JournalMealSwipe: View {
+struct JournalMealSwipe: View {
+    enum Placement {
+        case home(single: Bool)
+        case archive(mealCount: Int, last: Bool)
+    }
+
     @Environment(\.journalHaptics) private var haptics
     let meal: Meal
     let asset: MealPhotoAsset
-    let single: Bool
+    let placement: Placement
     @Binding var revealedMeal: Meal.ID?
     let onFullness: (JournalFullnessAction) -> Void
     let onShare: () -> Void
@@ -973,6 +962,17 @@ private struct JournalMealSwipe: View {
     private var progress: JournalSwipeProgress { .init(distance: offset) }
     private var isDeleting: Bool { departure != nil }
     private var swipeAnimation: Animation? { reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.87) }
+    private var aspectRatio: CGFloat {
+        switch placement {
+        case .home: JournalCloth.aspectRatio
+        case let .archive(mealCount, _): JournalCloth.aspectRatio / CGFloat(mealCount)
+        }
+    }
+
+    private var roundsCorners: Bool {
+        if case .home(single: true) = placement { return true }
+        return false
+    }
 
     var body: some View {
         JournalMealRowLayout(visibleFraction: collapsed ? 0 : 1) {
@@ -983,7 +983,7 @@ private struct JournalMealSwipe: View {
                     cloth(width: width)
                         .offset(x: departure ?? offset)
                 }
-                .clipShape(.rect(cornerRadius: single ? 5 : 0))
+                .clipShape(.rect(cornerRadius: roundsCorners ? 5 : 0))
                 .contentShape(Rectangle())
                 .overlay {
                     JournalPanRegion { distance in
@@ -1005,7 +1005,7 @@ private struct JournalMealSwipe: View {
                 }
                 .sensoryFeedback(.impact(weight: .light), trigger: progress.isArmed) { _, armed in armed && haptics }
             }
-            .aspectRatio(JournalCloth.aspectRatio, contentMode: .fit)
+            .aspectRatio(aspectRatio, contentMode: .fit)
         }
         .clipped()
         .allowsHitTesting(!isDeleting)
@@ -1015,10 +1015,7 @@ private struct JournalMealSwipe: View {
     private func cloth(width: CGFloat) -> some View {
         ZStack {
             JournalCloth(kind: meal.kind)
-            MealPhotoView(asset: asset, maxPixels: 440, onCloth: true)
-                .frame(width: width * 0.31, height: width * 0.31)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .padding(.leading, width * 0.18)
+            photo(width: width)
                 .contentShape(Rectangle())
                 .onTapGesture { if restingOffset != 0 { close() } }
                 .accessibilityElement(children: .ignore)
@@ -1029,7 +1026,7 @@ private struct JournalMealSwipe: View {
                 .accessibilityAction(named: Text("分享")) { onShare() }
                 .accessibilityAction(named: Text("显示删除")) { expose(-JournalSwipeProgress.revealDistance) }
 
-            if single {
+            if case .home(single: true) = placement {
                 let label = meal.fullness.map { AppLanguage.current.text("修改饱腹感，\(meal.kind.title)，\($0.title)") } ?? AppLanguage.current.text("饭后补记，\(meal.kind.title)")
                 let identifier = meal.fullness == nil ? "paw-\(meal.id)" : "cat-\(meal.id)"
                 JournalFullnessHandle(label: label, identifier: identifier, meals: [meal], onAction: onFullness) {
@@ -1044,7 +1041,26 @@ private struct JournalMealSwipe: View {
                 .padding(.trailing, width * 0.10)
             }
         }
-        .overlay { JournalStitch() }
+        .overlay {
+            if case .home = placement { JournalStitch() }
+        }
+    }
+
+    @ViewBuilder private func photo(width: CGFloat) -> some View {
+        switch placement {
+        case .home:
+            MealPhotoView(asset: asset, maxPixels: 440, onCloth: true, outlinesOriginal: true)
+                .frame(width: width * 0.31, height: width * 0.31)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .padding(.leading, width * 0.18)
+        case let .archive(_, last):
+            GeometryReader { geometry in
+                MealPhotoView(asset: asset, maxPixels: 360, onCloth: true,
+                              outlinesOriginal: true, clipsPlatedToCircle: true)
+                    .frame(width: 68, height: 68)
+                    .position(x: geometry.size.width * (last ? 0.36 : 0.5), y: geometry.size.height / 2)
+            }
+        }
     }
 
     @ViewBuilder private func swipeAction(width: CGFloat) -> some View {

@@ -158,3 +158,10 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 
 - 模拟器 18 项单元测试和 3 项界面测试通过，通用 iPhone Release 构建通过。[模拟器验证](../../DerivedData/Verification/T-022/AvailablePhotoSwitching/Simulator.xcresult)
 - iPhone 15 Pro Max 用两种样本复测了默认装盘、横滑切换、直接保存原图和处理中重拍。试用构建 36 已原位启动，三条原有记录的文件路径、大小和修改时间一致。[真机验证](../../DerivedData/Verification/T-022/AvailablePhotoSwitching/iPhone.xcresult)
+
+### 原图矩形和桌布手势
+
+2026-12-05 用户要求去掉原图外的圆形裁切，按确认时的方向正常显示，移除之前额外加在历史桌布右上角的「⋯」。日记原图按原比例显示为带细边框的矩形。历史日桌布沿用右滑分享和左滑删除，爪贴继续用于补记。
+
+- 在模拟器验证首页横竖原图、首页分享与其他桌布操作、历史日月年切换与捏合。首轮历史用例选中了处于今天与历史交界的昨天，删除后回到今天，原用例在当前画面未找到撤销恢复的行。改用较早日视图的餐照后，模拟器和真机均通过照片点按、长按、右滑分享、左滑删除和撤销验证。[模拟器回归](../../DerivedData/Verification/T-022/OriginalRectAndSwipe/Simulator.xcresult) · [历史日视图复测](../../DerivedData/Verification/T-022/OriginalRectAndSwipe/SimulatorArchive.xcresult)
+- 真机确认横向、纵向原图均为矩形，较早日记的原图保留四角，桌布右上角没有新增控件。通用 iPhone Release 构建通过。试用构建 37 原位启动，原有四条餐记录的文件路径、大小和修改时间一致。README 拍后和历史演示均已重录。[真机画面](../../DerivedData/Verification/T-022/OriginalRectAndSwipe/phone-rectangles.jpg) · [真机手势](../../DerivedData/Verification/T-022/OriginalRectAndSwipe/iPhoneArchive.xcresult)

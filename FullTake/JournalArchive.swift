@@ -137,9 +137,10 @@ struct JournalArchive: View {
     let weekMonth: Date?
     let onSelectDay: (Date) -> Void
     let onSelectMonth: (Date) -> Void
-    let onFollowUp: (Meal) -> Void
+    @Binding var revealedMeal: Meal.ID?
+    let onFullness: (JournalFullnessAction) -> Void
     let onShare: (Meal) -> Void
-    let onDelete: (Meal) -> Void
+    let onDelete: (Meal) -> Bool
     let onReturnToMonths: () -> Void
 
     private var calendar: Calendar { journal.calendar }
@@ -152,7 +153,8 @@ struct JournalArchive: View {
                     journal.days.filter { interval.contains($0.date) && $0.date < interval.end }
                 } ?? journal.precedingDays
                 ForEach(journal.months(containing: days)) { month in
-                    JournalDailySection(month: month, calendar: calendar, store: store, onFollowUp: onFollowUp,
+                    JournalDailySection(month: month, calendar: calendar, store: store,
+                                        revealedMeal: $revealedMeal, onFullness: onFullness,
                                         onShare: onShare, onDelete: onDelete)
                 }
             case .month:
@@ -305,9 +307,10 @@ struct JournalDailySection: View {
     let month: JournalDays.Month
     let calendar: Calendar
     let store: MealStore
-    let onFollowUp: (Meal) -> Void
+    @Binding var revealedMeal: Meal.ID?
+    let onFullness: (JournalFullnessAction) -> Void
     let onShare: (Meal) -> Void
-    let onDelete: (Meal) -> Void
+    let onDelete: (Meal) -> Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 17) {
@@ -340,73 +343,36 @@ struct JournalDailySection: View {
     private func table(meals: [Meal]) -> some View {
         HStack(spacing: 0) {
             ForEach(meals) { meal in
-                GeometryReader { geometry in
-                    let asset = store.photoAsset(for: meal)
-                    JournalThumbnail(asset: asset)
-                        .frame(width: 68, height: 68)
-                        .background(asset.vessel == nil ? Palette.journalWash : .clear, in: Circle())
-                        .clipShape(Circle())
-                        .position(x: geometry.size.width * (meal.id == meals.last?.id ? 0.36 : 0.5),
-                                  y: geometry.size.height / 2)
-                }
-                .background { JournalCloth(kind: meal.kind) }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(AppLanguage.current.text("\(meal.kind.title)，\(meal.fullness?.title ?? AppLanguage.current.text("待补记"))"))
-                .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
+                JournalMealSwipe(meal: meal, asset: store.photoAsset(for: meal),
+                                 placement: .archive(mealCount: meals.count, last: meal.id == meals.last?.id),
+                                 revealedMeal: $revealedMeal, onFullness: onFullness,
+                                 onShare: { onShare(meal) }, onDelete: { onDelete(meal) })
                 .id(meal.id)
             }
         }
-        .aspectRatio(JournalCloth.aspectRatio, contentMode: .fit)
         .overlay(alignment: .trailing) {
-            Group {
-                if let fullness = meals.first?.fullness {
+            let isRevealed = meals.contains { $0.id == revealedMeal }
+            if let meal = meals.first {
+                if let fullness = meal.fullness {
                     CatArt(fullness: fullness).frame(width: 68, height: 66)
+                        .padding(.trailing, 20)
+                        .opacity(isRevealed ? 0 : 1)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 } else {
-                    JournalPaw().frame(width: 42, height: 37)
+                    JournalFullnessHandle(label: AppLanguage.current.text("饭后补记，\(meal.kind.title)"),
+                                          identifier: "paw-\(meal.id)", meals: meals,
+                                          enabled: !isRevealed, onAction: onFullness) {
+                        JournalPaw().frame(width: 42, height: 37)
+                    }
+                    .padding(.trailing, 12)
+                    .opacity(isRevealed ? 0 : 1)
+                    .allowsHitTesting(!isRevealed)
                 }
             }
-            .padding(.trailing, 20)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
         }
         .overlay { JournalStitch() }
-        .overlay(alignment: .topTrailing) { mealActions(meals) }
         .clipShape(.rect(cornerRadius: 5))
-    }
-
-    private func mealActions(_ meals: [Meal]) -> some View {
-        Menu {
-            if meals.count == 1, let meal = meals.first {
-                actions(for: meal)
-            } else {
-                ForEach(meals) { meal in
-                    Section {
-                        actions(for: meal)
-                    } header: {
-                        Text("\(meal.kind.title) · \(meal.timeLabel)")
-                    }
-                }
-            }
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.footnote.weight(.semibold))
-                .frame(width: 23, height: 23)
-                .background(Palette.journalWash, in: Circle())
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("餐食操作")
-        .accessibilityIdentifier("archive-meal-actions")
-    }
-
-    @ViewBuilder
-    private func actions(for meal: Meal) -> some View {
-        if meal.fullness == nil {
-            Button("饭后补记", systemImage: "pawprint") { onFollowUp(meal) }
-        }
-        Button("分享这餐", systemImage: "square.and.arrow.up") { onShare(meal) }
-        Button("删除这餐", systemImage: "trash", role: .destructive) { onDelete(meal) }
     }
 }
 

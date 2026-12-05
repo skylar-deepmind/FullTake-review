@@ -258,7 +258,7 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
-    func testArchiveMealPhotoIsReadOnlyAndActionsAreSeparate() {
+    func testArchiveMealPhotoIsReadOnlyAndClothHasSwipeActions() {
         continueAfterFailure = false
         let app = launch(seed: true, archive: true)
         let timeline = app.scrollViews["meal-timeline"]
@@ -266,22 +266,31 @@ final class FullTakeUITests: XCTestCase {
         pullHistory(timeline, by: 190)
         let orbit = app.buttons["journal-orbit"]
         XCTAssertTrue(orbit.waitForExistence(timeout: 5))
-        let meal = app.descendants(matching: .any)["meal-2026.11.27-lunch"]
+        timeline.swipeDown()
+        let meal = app.descendants(matching: .any)["meal-2026.11.24-lunch"]
         XCTAssertTrue(meal.waitForExistence(timeout: 5))
+        XCTAssertTrue(meal.isHittable)
         let photo = meal.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.5))
         photo.tap()
         XCTAssertFalse(app.navigationBars.firstMatch.exists)
         photo.press(forDuration: 0.7)
         XCTAssertFalse(app.buttons["分享这餐"].exists)
         XCTAssertEqual(orbit.value as? String, "日视图")
-        let actions = app.buttons["archive-meal-actions"].firstMatch
-        actions.tap()
-        let share = app.buttons["分享这餐"].firstMatch
-        XCTAssertTrue(share.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["删除这餐"].exists)
-        share.tap()
-        XCTAssertTrue(app.buttons["share-meal"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["archive-meal-actions"].exists)
+        screenshot("历史日视图矩形原图")
+        revealShare(app, row: meal)
         app.buttons["关闭分享预览"].tap()
+
+        horizontalDrag(meal, from: 0.70, to: 0.50)
+        let delete = app.buttons["delete-meal"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        screenshot("历史左滑显示垃圾桶")
+        delete.tap()
+        let undo = app.buttons["undo-meal-deletion"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertTrue(meal.waitForNonExistence(timeout: 5))
+        undo.tap()
+        XCTAssertTrue(meal.waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -408,7 +417,7 @@ final class FullTakeUITests: XCTestCase {
             XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))
             XCTAssertEqual(pending.count, 1)
             XCTAssertEqual(pending.firstMatch.value as? String, "原图")
-            if fixture == "plated" { screenshot("首页矩形原图") }
+            screenshot("首页矩形原图-\(fixture)")
 
             app.terminate()
             app.launch()
@@ -421,6 +430,8 @@ final class FullTakeUITests: XCTestCase {
             XCTAssertFalse(app.navigationBars.firstMatch.exists)
             XCTAssertFalse(originalPage.exists)
             XCTAssertEqual(pending.firstMatch.value as? String, "原图")
+            revealShare(app, row: pending.firstMatch)
+            app.buttons["关闭分享预览"].tap()
             app.terminate()
         }
     }

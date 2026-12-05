@@ -46,7 +46,6 @@
 "正在处理餐照…" = "Processing meal photo…";
 "确认保存" = "Save meal";
 "无法读取记录" = "Couldn’t Load Journal";
-"删除这餐？" = "Delete this meal?";
 "删除这餐" = "Delete meal";
 "操作失败" = "Something Went Wrong";
 "历史回顾" = "History";
@@ -58,7 +57,6 @@
 "无法保存饱腹感，请重试。" = "Couldn’t save how full you feel. Try again.";
 "无法生成分享图片，请重试。" = "Couldn’t create the share image. Try again.";
 "分享这餐" = "Share this meal";
-"餐食操作" = "Meal actions";
 "关闭分享预览" = "Close share preview";
 "分享" = "Share";
 "撤销" = "Undo";

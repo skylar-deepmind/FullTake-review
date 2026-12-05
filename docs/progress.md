@@ -358,4 +358,4 @@
 
 ## T-043 同步 Figma 定稿并分发内部 TestFlight
 
-- 状态 **待收尾**。已原位同步唯一设计稿，1.1（41）已归档并完成内部测试签名导出。待恢复 Xcode 与 App Store Connect 的登录后上传，并向现有内测群组分发。[设计同步和分发记录](tasks/T-043-figma-testflight.md)
+- 状态 **已完成**。已原位同步唯一设计稿。1.1（41）已上传为内部 TestFlight 构建并分发至「FullTake 内部测试」，群组显示「正在测试」。[设计同步和分发记录](tasks/T-043-figma-testflight.md)

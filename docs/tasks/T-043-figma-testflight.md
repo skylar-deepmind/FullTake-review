@@ -12,4 +12,5 @@
 
 - 签名归档和 TestFlight Internal Only 导出成功。校验主应用 `com.fulltake.app` 和实时活动扩展 `com.fulltake.app.mealactivity` 均为 1.1（41），最低系统为 iOS 17.0。IPA 通过 `codesign --verify --deep --strict`，已核对主应用内的隐私清单。[归档](../../DerivedData/Verification/T-043/FullTake-1.1-41.xcarchive) · [分发包](../../DerivedData/Verification/T-043/Export/FullTake.ipa)
 - iOS 18.6 模拟器回归通过 18 项单元测试和 13 项界面测试，跳过 3 项依赖真机相机或灵动岛的用例。README 的链接及 GIF 体积核对通过。[模拟器回归](../../DerivedData/Verification/T-043/Regression.xcresult)
-- Xcode 首次上传和重试均返回 `Failed to Use Accounts`。需登录有 FullTake 权限的 Apple 账户后重试。浏览器的 App Store Connect 同样要求登录。上传与 Apple 处理完成后，沿用现有「FullTake 内部测试」群组。[上传重试日志](../../DerivedData/Verification/T-043/upload-retry.log)
+- 用户重新登录 Xcode 和 App Store Connect 后，命令行仍返回 `Failed to Use Accounts`。改用 Xcode Organizer 的 TestFlight Internal Only 上传，Apple 在 14:55（北京时间）确认收件。App Store Connect 显示版本 1.1（41）正在处理。上传提示 iOS 26.2 SDK 将从 2027 年 4 月起不再满足提交要求，本次上传成功。[上传回执](../../DerivedData/Verification/T-043/organizer-upload-receipt.log)
+- 2026-12-05，Apple 完成构建处理后，将 1.1（41）添加到现有「FullTake 内部测试」群组。重新打开群组，确认 1 名测试员、2 个构建版本，1.1（41）标记为「内部」及「正在测试」。构建详情 · [群组状态](../../DerivedData/Verification/T-043/testflight-group-41.txt)

@@ -7,7 +7,7 @@ struct HistoryView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.satietyArtwork) private var satietyArtwork
-    @State private var path: [Route] = []
+    @State private var path: [Meal.ID] = []
     @State private var showsCamera = false
     @State private var camera = Camera()
     @State private var settingsOpen = false
@@ -40,11 +40,6 @@ struct HistoryView: View {
     @State private var archiveDeletion: Meal?
     @State private var undoableDeletion: MealStore.Deletion?
     @State private var issue: String?
-
-    private enum Route: Hashable {
-        case followUp(Meal.ID)
-        case detail(Meal.ID)
-    }
 
     private enum DiaryAnchor {
         case latest, archiveTop
@@ -130,16 +125,9 @@ struct HistoryView: View {
             .foregroundStyle(Palette.journalInk)
             .background(canvas.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Route.self) { route in
-                switch route {
-                case let .followUp(id):
-                    if let meal = store.meals.first(where: { $0.id == id }) {
-                        FollowUpView(store: store, meal: meal)
-                    }
-                case let .detail(id):
-                    if let meal = store.meals.first(where: { $0.id == id }) {
-                        MealDetailView(store: store, meal: meal) { path.append(.followUp(meal.id)) }
-                    }
+            .navigationDestination(for: Meal.ID.self) { id in
+                if let meal = store.meals.first(where: { $0.id == id }) {
+                    FollowUpView(store: store, meal: meal)
                 }
             }
             .onOpenURL(perform: openMeal)
@@ -288,7 +276,7 @@ struct HistoryView: View {
                                 mode: mode, journal: journal, store: store,
                                 archiveDate: archiveDate, weekMonth: weekMonth,
                                 onSelectDay: selectDay, onSelectMonth: selectMonth,
-                                onOpenMeal: { path.append(.detail($0.id)) },
+                                onFollowUp: { path.append($0.id) },
                                 onShare: prepareShare, onDelete: { archiveDeletion = $0 },
                                 onReturnToMonths: { weekMonth = nil }
                             )
@@ -355,7 +343,7 @@ struct HistoryView: View {
                 if showsEarlier {
                     ForEach(journal.months(containing: journal.precedingDays)) { month in
                         JournalDailySection(month: month, calendar: journal.calendar, store: store,
-                                            onOpenMeal: { path.append(.detail($0.id)) }, onShare: prepareShare,
+                                            onFollowUp: { path.append($0.id) }, onShare: prepareShare,
                                             onDelete: { archiveDeletion = $0 })
                             .padding(.bottom, 22)
                     }
@@ -532,7 +520,6 @@ struct HistoryView: View {
             ForEach(day.tables, id: \.first?.id) { meals in
                 JournalHomeTable(meals: meals, store: store, revealedMeal: $revealedMeal,
                                  onFullness: handleFullness,
-                                 onOpen: { path.append(.detail($0.id)) },
                                  onShare: prepareShare, onDelete: deleteFromHome)
             }
         }
@@ -842,7 +829,12 @@ struct HistoryView: View {
         guard url.scheme == "fulltake", url.host == "meal",
               let id = UUID(uuidString: url.lastPathComponent),
               let meal = store.meals.first(where: { $0.id == id }) else { return }
-        path = [meal.fullness == nil ? .followUp(meal.id) : .detail(meal.id)]
+        if meal.fullness == nil {
+            path = [meal.id]
+        } else {
+            path = []
+            openDay(containing: meal)
+        }
     }
 }
 
@@ -871,7 +863,6 @@ private struct JournalHomeTable: View {
     let store: MealStore
     @Binding var revealedMeal: Meal.ID?
     let onFullness: (JournalFullnessAction) -> Void
-    let onOpen: (Meal) -> Void
     let onShare: (Meal) -> Void
     let onDelete: (Meal) -> Bool
 
@@ -881,7 +872,6 @@ private struct JournalHomeTable: View {
                 JournalMealSwipe(
                     meal: meal, asset: store.photoAsset(for: meal), single: meals.count == 1,
                     revealedMeal: $revealedMeal, onFullness: onFullness,
-                    onOpen: { onOpen(meal) },
                     onShare: { onShare(meal) }, onDelete: { onDelete(meal) }
                 )
                 .id(meal.id)
@@ -969,7 +959,6 @@ private struct JournalMealSwipe: View {
     let single: Bool
     @Binding var revealedMeal: Meal.ID?
     let onFullness: (JournalFullnessAction) -> Void
-    let onOpen: () -> Void
     let onShare: () -> Void
     let onDelete: () -> Bool
 
@@ -1031,13 +1020,12 @@ private struct JournalMealSwipe: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .padding(.leading, width * 0.18)
                 .contentShape(Rectangle())
-                .onTapGesture(perform: tapPhoto)
+                .onTapGesture { if restingOffset != 0 { close() } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(AppLanguage.current.text("\(meal.kind.title)，\(meal.fullness?.title ?? AppLanguage.current.text("待补记"))"))
                 .accessibilityValue(Text(AppLanguage.current.text(meal.photoStyle.title)))
-                .accessibilityAddTraits(.isButton)
+                .accessibilityRemoveTraits(.isButton)
                 .accessibilityIdentifier("meal-\(meal.shareDateLabel)-\(meal.kind.rawValue)")
-                .accessibilityAction { tapPhoto() }
                 .accessibilityAction(named: Text("分享")) { onShare() }
                 .accessibilityAction(named: Text("显示删除")) { expose(-JournalSwipeProgress.revealDistance) }
 
@@ -1057,11 +1045,6 @@ private struct JournalMealSwipe: View {
             }
         }
         .overlay { JournalStitch() }
-    }
-
-    private func tapPhoto() {
-        if restingOffset != 0 { close() }
-        else { onOpen() }
     }
 
     @ViewBuilder private func swipeAction(width: CGFloat) -> some View {

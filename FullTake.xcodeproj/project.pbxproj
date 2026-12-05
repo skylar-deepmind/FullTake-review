@@ -32,7 +32,6 @@
 		A02200000000000000000002 /* MealPhotoProcessing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02200000000000000000003 /* MealPhotoProcessing.swift */; };
 		1C992D20015CBFF0E4E56D80 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E37462A2C585212EDBB033BF /* Assets.xcassets */; };
 		27306193DA8F6987E8BD2390 /* MealPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9434821C505761C7FB75102D /* MealPhoto.swift */; };
-		3A1C34D7943B8320C5AE8EE5 /* MealDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68BC9A90D79B7D632D11C79D /* MealDetailView.swift */; };
 		5E68F0C920FB001C6EE9737E /* ShareImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6688F8562E8058ED60D5F042 /* ShareImage.swift */; };
 		674CA5BC0B75A52FB2ED1FA3 /* TestLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9421DAEB918FA197801B5C52 /* TestLaunch.swift */; };
 		84ED55D683B04EEE595D2C5D /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B671BEE15DC9EBC22980A8DA /* HistoryView.swift */; };
@@ -124,7 +123,6 @@
 		57681F83D4AB8858CCA4EDCF /* FullTakeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullTakeUITests.swift; sourceTree = "<group>"; };
 		59C0B638CA20583E1AC5C558 /* Meal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meal.swift; sourceTree = "<group>"; };
 		6688F8562E8058ED60D5F042 /* ShareImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareImage.swift; sourceTree = "<group>"; };
-		68BC9A90D79B7D632D11C79D /* MealDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealDetailView.swift; sourceTree = "<group>"; };
 		8780AF4C32E65150F36FA234 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		896D365B01FC02462B526612 /* MealTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealTests.swift; sourceTree = "<group>"; };
 		9421DAEB918FA197801B5C52 /* TestLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestLaunch.swift; sourceTree = "<group>"; };
@@ -179,7 +177,6 @@
 				A02701000000000000000001 /* JournalArtwork.swift */,
 				59C0B638CA20583E1AC5C558 /* Meal.swift */,
 				F01600000000000000000002 /* MealActivity.swift */,
-				68BC9A90D79B7D632D11C79D /* MealDetailView.swift */,
 				9434821C505761C7FB75102D /* MealPhoto.swift */,
 				A02200000000000000000003 /* MealPhotoProcessing.swift */,
 				A02200000000000000000009 /* MealSubjectModel.swift */,
@@ -410,7 +407,6 @@
 				A02702000000000000000001 /* JournalArtwork.swift in Sources */,
 				85F9B72A7238FA0512B1C137 /* Meal.swift in Sources */,
 				F0160000000000000000000B /* MealActivity.swift in Sources */,
-				3A1C34D7943B8320C5AE8EE5 /* MealDetailView.swift in Sources */,
 				27306193DA8F6987E8BD2390 /* MealPhoto.swift in Sources */,
 				A02200000000000000000001 /* MealPhotoProcessing.swift in Sources */,
 				A02200000000000000000007 /* MealSubjectModel.swift in Sources */,

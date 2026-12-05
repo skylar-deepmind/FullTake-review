@@ -192,7 +192,7 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
-    func testArchiveCyclesBothWaysAndDrillsIntoWeekAndMeal() {
+    func testArchiveCyclesBothWaysAndOpensWeekRecords() {
         continueAfterFailure = false
         let app = launch(seed: true, archive: true)
         let orbit = app.buttons["journal-orbit"]
@@ -214,7 +214,7 @@ final class FullTakeUITests: XCTestCase {
         timeline.swipeDown()
         XCTAssertEqual(orbit.value as? String, "日视图")
         let yesterdayMeal = app.descendants(matching: .any)["meal-2026.11.27-lunch"]
-        let earlierMeal = app.buttons["meal-2026.11.24-lunch"]
+        let earlierMeal = app.descendants(matching: .any)["meal-2026.11.24-lunch"]
         XCTAssertTrue(earlierMeal.waitForExistence(timeout: 5))
         XCTAssertEqual(earlierMeal.frame.minX, yesterdayMeal.frame.minX, accuracy: 2)
         XCTAssertEqual(earlierMeal.frame.width, yesterdayMeal.frame.width, accuracy: 2)
@@ -251,16 +251,37 @@ final class FullTakeUITests: XCTestCase {
         screenshot("月内周记录")
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "archive-day-")).firstMatch.tap()
         XCTAssertEqual(orbit.value as? String, "日视图")
-        let meal = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "meal-")).firstMatch
-        meal.tap()
-        XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["share-meal"].exists)
-        assertReadOnlyDetail(app)
-        app.navigationBars.firstMatch.buttons.firstMatch.tap()
         app.buttons["back-to-today"].tap()
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
         XCTAssertFalse(orbit.exists)
         XCTAssertEqual(app.staticTexts["今天"].frame.minY, todayTop, accuracy: 2)
+    }
+
+    @MainActor
+    func testArchiveMealPhotoIsReadOnlyAndActionsAreSeparate() {
+        continueAfterFailure = false
+        let app = launch(seed: true, archive: true)
+        let timeline = app.scrollViews["meal-timeline"]
+        XCTAssertTrue(app.staticTexts["今天"].waitForExistence(timeout: 5))
+        pullHistory(timeline, by: 190)
+        let orbit = app.buttons["journal-orbit"]
+        XCTAssertTrue(orbit.waitForExistence(timeout: 5))
+        let meal = app.descendants(matching: .any)["meal-2026.11.27-lunch"]
+        XCTAssertTrue(meal.waitForExistence(timeout: 5))
+        let photo = meal.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.5))
+        photo.tap()
+        XCTAssertFalse(app.navigationBars.firstMatch.exists)
+        photo.press(forDuration: 0.7)
+        XCTAssertFalse(app.buttons["分享这餐"].exists)
+        XCTAssertEqual(orbit.value as? String, "日视图")
+        let actions = app.buttons["archive-meal-actions"].firstMatch
+        actions.tap()
+        let share = app.buttons["分享这餐"].firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["删除这餐"].exists)
+        share.tap()
+        XCTAssertTrue(app.buttons["share-meal"].waitForExistence(timeout: 5))
+        app.buttons["关闭分享预览"].tap()
     }
 
     @MainActor
@@ -278,14 +299,6 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertEqual(orbit.value as? String, "年视图")
         timeline.pinch(withScale: 1.55, velocity: 1)
         XCTAssertEqual(orbit.value as? String, "月视图")
-    }
-
-    @MainActor
-    private func assertReadOnlyDetail(_ app: XCUIApplication) {
-        let editable = NSPredicate(format: "identifier BEGINSWITH %@ OR identifier BEGINSWITH %@", "kind-", "fullness-")
-        XCTAssertEqual(app.buttons.matching(editable).count, 0)
-        XCTAssertFalse(app.buttons["save-meal"].exists)
-        XCTAssertFalse(app.buttons["delete-meal"].exists)
     }
 
     @MainActor
@@ -405,24 +418,11 @@ final class FullTakeUITests: XCTestCase {
             XCTAssertEqual(pending.count, 1)
             XCTAssertEqual(pending.firstMatch.value as? String, "原图")
             pending.firstMatch.tap()
-            XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 5))
-            if fixture == "plated" {
-                let platedPage = app.buttons["photo-page-plated"]
-                XCTAssertTrue(originalPage.waitForExistence(timeout: 5))
-                XCTAssertTrue(originalPage.isSelected)
-                platedPage.tap()
-                XCTAssertTrue(app.staticTexts["装盘"].waitForExistence(timeout: 5))
-                screenshot("已保存餐照切回装盘")
-                app.navigationBars.buttons.firstMatch.tap()
-                XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))
-                XCTAssertEqual(pending.firstMatch.value as? String, "装盘")
-                app.terminate()
-                app.launch()
-                XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))
-                XCTAssertEqual(pending.firstMatch.value as? String, "装盘")
-            } else {
-                XCTAssertFalse(originalPage.exists)
-            }
+            XCTAssertFalse(app.navigationBars.firstMatch.exists)
+            pending.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.34, dy: 0.5)).press(forDuration: 0.7)
+            XCTAssertFalse(app.navigationBars.firstMatch.exists)
+            XCTAssertFalse(originalPage.exists)
+            XCTAssertEqual(pending.firstMatch.value as? String, "原图")
             app.terminate()
         }
     }

@@ -144,3 +144,10 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 
 - 处理完成后两页始终可达。抠图未通过时先显示原图和分页圆点。「装盘」页显示「这张照片未能装盘」，可以点「查看原图」后保存完整画面。装盘页没有可用结果时，确认按钮禁用。
 - 用同一张多碗餐照走 iPhone 上的实际抠图逻辑，验证默认原图、横滑到装盘提示、点回原图、保存及首页矩形。模拟器同时通过可装盘翻页、原图兜底、处理中重拍和已保存样式回切。通用 iPhone Release 无签名构建通过，README 演示已重录。独立试用构建 34 已原位更新并启动，更新前后的两条记录文件清单一致。[真机照片](../../DerivedData/Verification/T-022/PhotoFallbackFollowup/iphone-fallback.png) · [真机测试](../../DerivedData/Verification/T-022/PhotoFallbackFollowup/iPhone-Verified.xcresult) · [模拟器测试](../../DerivedData/Verification/T-022/PhotoFallbackFollowup/Simulator.xcresult)
+
+### 保存后收起详情入口
+
+2026-12-05 用户确认在拍后预览确定样式。保存后的餐照按该样式显示，首页和历史日视图的餐照均无详情跳转或长按菜单。历史日视图桌布右上角的「⋯」提供分享、删除及待补记时的补记入口。
+
+- 模拟器验证拍后切换和保存、重启读取、餐照点按与长按、饱腹感长按、系统分享以及历史视图和菜单。通用 iPhone Release 构建通过，README 历史演示已重录。[模拟器流程](../../DerivedData/Verification/T-022/SavedPhotoReadOnly/Simulator.xcresult) · [历史视图与菜单](../../DerivedData/Verification/T-022/SavedPhotoReadOnly/SimulatorArchive.xcresult)
+- iPhone 15 Pro Max 的拍后确认和首页餐照操作通过。首次联合运行在进入历史前的短拉断言失败，独立测试通过历史餐照点按、长按和「⋯」分享。FullTake Trial 1.0（构建 35）已原位启动，更新前后试用应用容器内三条餐记录的路径、体积和修改时间一致。[拍后流程](../../DerivedData/Verification/T-022/SavedPhotoReadOnly/iPhone.xcresult) · [历史餐照操作](../../DerivedData/Verification/T-022/SavedPhotoReadOnly/iPhoneActions.xcresult)

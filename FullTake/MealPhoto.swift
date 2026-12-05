@@ -85,7 +85,7 @@ struct MealPhotoView: View {
 
 struct MealPhotoPager<Plated: View, Original: View>: View {
     @Binding var style: MealPhotoStyle
-    var aspectRatio: CGFloat? = nil
+    let aspectRatio: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ViewBuilder let plated: () -> Plated
     @ViewBuilder let original: () -> Original

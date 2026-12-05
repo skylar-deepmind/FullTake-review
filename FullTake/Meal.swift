@@ -82,7 +82,7 @@ struct Meal: Codable, Equatable, Identifiable {
     let photoFormat: MealPhotoFormat?
     let vessel: MealVessel?
     var fullness: Fullness?
-    var prefersOriginalPhoto: Bool?
+    let prefersOriginalPhoto: Bool?
 
     init(id: UUID = UUID(), capturedAt: Date, captureTimeZone: TimeZone,
          photoFormat: MealPhotoFormat? = nil, vessel: MealVessel? = nil, photoStyle: MealPhotoStyle = .plated) {

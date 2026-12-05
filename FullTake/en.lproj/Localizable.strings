@@ -60,6 +60,7 @@
 "无法保存饱腹感，请重试。" = "Couldn’t save how full you feel. Try again.";
 "无法生成分享图片，请重试。" = "Couldn’t create the share image. Try again.";
 "分享这餐" = "Share this meal";
+"餐食操作" = "Meal actions";
 "关闭分享预览" = "Close share preview";
 "分享" = "Share";
 "撤销" = "Undo";

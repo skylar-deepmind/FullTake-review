@@ -97,19 +97,6 @@ final class MealStore {
         try persistFullness(fullness, for: id, onlyIfPending: false)
     }
 
-    func updatePhotoStyle(_ style: MealPhotoStyle, for id: Meal.ID) throws {
-        try requireLoaded()
-        guard let index = meals.firstIndex(where: { $0.id == id }) else {
-            throw CocoaError(.fileNoSuchFile)
-        }
-        var meal = meals[index]
-        guard meal.photoStyle != style else { return }
-        if style == .plated, !hasPlatedPhoto(for: meal) { throw CocoaError(.fileNoSuchFile) }
-        meal.prefersOriginalPhoto = style == .original ? true : nil
-        try write(meal, in: directory(for: meal))
-        meals[index] = meal
-    }
-
     private func persistFullness(_ fullness: Fullness, for id: Meal.ID, onlyIfPending: Bool) throws {
         try requireLoaded()
         guard let index = meals.firstIndex(where: { $0.id == id }) else {
@@ -156,12 +143,8 @@ final class MealStore {
         directory(for: meal).appending(path: (meal.photoFormat ?? .jpeg).filename)
     }
 
-    func hasPlatedPhoto(for meal: Meal) -> Bool {
-        meal.vessel != nil && files.fileExists(atPath: directory(for: meal).appending(path: MealPhotoAsset.maskFilename).path)
-    }
-
-    func photoAsset(for meal: Meal, style: MealPhotoStyle? = nil) -> MealPhotoAsset {
-        let vessel = (style ?? meal.photoStyle) == .plated ? meal.vessel : nil
+    func photoAsset(for meal: Meal) -> MealPhotoAsset {
+        let vessel = meal.photoStyle == .plated ? meal.vessel : nil
         return MealPhotoAsset(original: photoURL(for: meal), vessel: vessel, framed: meal.photoFormat != nil)
     }
 

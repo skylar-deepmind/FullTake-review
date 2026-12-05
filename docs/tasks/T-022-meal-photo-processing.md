@@ -151,3 +151,10 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 
 - 模拟器验证拍后切换和保存、重启读取、餐照点按与长按、饱腹感长按、系统分享以及历史视图和菜单。通用 iPhone Release 构建通过，README 历史演示已重录。[模拟器流程](../../DerivedData/Verification/T-022/SavedPhotoReadOnly/Simulator.xcresult) · [历史视图与菜单](../../DerivedData/Verification/T-022/SavedPhotoReadOnly/SimulatorArchive.xcresult)
 - iPhone 15 Pro Max 的拍后确认和首页餐照操作通过。首次联合运行在进入历史前的短拉断言失败，独立测试通过历史餐照点按、长按和「⋯」分享。FullTake Trial 1.0（构建 35）已原位启动，更新前后试用应用容器内三条餐记录的路径、体积和修改时间一致。[拍后流程](../../DerivedData/Verification/T-022/SavedPhotoReadOnly/iPhone.xcresult) · [历史餐照操作](../../DerivedData/Verification/T-022/SavedPhotoReadOnly/iPhoneActions.xcresult)
+
+### 仅在装盘成功时提供切换
+
+2026-12-05 用户确认仅在有可用装盘结果时显示两页，默认装盘。处理完成但没有可用装盘结果时，直接呈现原图，保留重拍和保存按钮。已重录 [README 演示](../readme/record-meal.gif)。
+
+- 模拟器 18 项单元测试和 3 项界面测试通过，通用 iPhone Release 构建通过。[模拟器验证](../../DerivedData/Verification/T-022/AvailablePhotoSwitching/Simulator.xcresult)
+- iPhone 15 Pro Max 用两种样本复测了默认装盘、横滑切换、直接保存原图和处理中重拍。试用构建 36 已原位启动，三条原有记录的文件路径、大小和修改时间一致。[真机验证](../../DerivedData/Verification/T-022/AvailablePhotoSwitching/iPhone.xcresult)

@@ -759,17 +759,21 @@ private struct CaptureReviewView: View {
     let onRetry: () -> Void
     let onConfirm: (MealPhotoStyle) -> Void
 
-    @State private var selection: MealPhotoStyle?
+    @State private var selection: MealPhotoStyle = .plated
     @AccessibilityFocusState private var headingFocused: Bool
 
     var body: some View {
+        let canSave = result != nil
         VStack(spacing: 12) {
             header
             Group {
-                if result != nil {
-                    MealPhotoPager(style: Binding(get: { displayedStyle }, set: { selection = $0 }),
-                                   aspectRatio: previewAspectRatio) {
-                        platedPreview
+                if let foreground = result?.foreground, let vessel = result?.prepared.cutout?.vessel {
+                    MealPhotoPager(style: $selection, aspectRatio: previewAspectRatio) {
+                        MealPhotoArtwork(image: UIImage(cgImage: foreground.image), vessel: vessel, framed: true,
+                                         foregroundOutline: foreground.outline)
+                            .onTablecloth()
+                            .background { JournalCloth(kind: .suggested(at: source.date, in: source.timeZone)) }
+                            .accessibilityHidden(true)
                     } original: {
                         originalPreview
                     }
@@ -797,11 +801,7 @@ private struct CaptureReviewView: View {
     }
 
     private var displayedStyle: MealPhotoStyle {
-        selection ?? (result?.foreground == nil ? .original : .plated)
-    }
-
-    private var canSave: Bool {
-        result != nil && (displayedStyle == .original || result?.foreground != nil)
+        result?.foreground == nil ? .original : selection
     }
 
     private var previewAspectRatio: CGFloat {
@@ -834,38 +834,6 @@ private struct CaptureReviewView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipShape(.rect(cornerRadius: 14))
             .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private var platedPreview: some View {
-        if let foreground = result?.foreground, let vessel = result?.prepared.cutout?.vessel {
-            MealPhotoArtwork(image: UIImage(cgImage: foreground.image), vessel: vessel, framed: true,
-                             foregroundOutline: foreground.outline)
-                .onTablecloth()
-                .background { JournalCloth(kind: .suggested(at: source.date, in: source.timeZone)) }
-                .accessibilityHidden(true)
-        } else {
-            VStack(spacing: 8) {
-                Text("这张照片未能装盘")
-                    .font(.subheadline.weight(.medium))
-                    .multilineTextAlignment(.center)
-                Button {
-                    selection = .original
-                } label: {
-                    Text("查看原图")
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Palette.settingsAccent)
-                .accessibilityIdentifier("capture-return-original")
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Palette.journalWash)
-        }
     }
 
     private func action(_ title: String, symbol: String, fill: Color, run: @escaping () -> Void) -> some View {

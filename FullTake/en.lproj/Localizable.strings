@@ -40,6 +40,9 @@
 "拍摄" = "Take photo";
 "原图预览" = "Original photo";
 "装盘预览" = "Plated preview";
+"装盘" = "Plated";
+"原图" = "Original";
+"关闭拍后预览" = "Close photo review";
 "正在处理餐照…" = "Processing meal photo…";
 "确认保存" = "Save meal";
 "无法读取记录" = "Couldn’t Load Journal";

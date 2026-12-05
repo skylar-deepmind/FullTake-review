@@ -63,6 +63,17 @@ enum Fullness: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+enum MealPhotoStyle: String, CaseIterable, Hashable {
+    case plated, original
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .plated: "装盘"
+        case .original: "原图"
+        }
+    }
+}
+
 struct Meal: Codable, Equatable, Identifiable {
     let id: UUID
     let capturedAt: Date
@@ -71,15 +82,21 @@ struct Meal: Codable, Equatable, Identifiable {
     let photoFormat: MealPhotoFormat?
     let vessel: MealVessel?
     var fullness: Fullness?
+    var prefersOriginalPhoto: Bool?
 
     init(id: UUID = UUID(), capturedAt: Date, captureTimeZone: TimeZone,
-         photoFormat: MealPhotoFormat? = nil, vessel: MealVessel? = nil) {
+         photoFormat: MealPhotoFormat? = nil, vessel: MealVessel? = nil, photoStyle: MealPhotoStyle = .plated) {
         self.id = id
         self.capturedAt = capturedAt
         self.captureTimeZone = captureTimeZone
         kind = .suggested(at: capturedAt, in: captureTimeZone)
         self.photoFormat = photoFormat
         self.vessel = vessel
+        prefersOriginalPhoto = vessel != nil && photoStyle == .original ? true : nil
+    }
+
+    var photoStyle: MealPhotoStyle {
+        vessel == nil || prefersOriginalPhoto == true ? .original : .plated
     }
 
     var monthAndDayLabel: String {

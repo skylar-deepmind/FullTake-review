@@ -311,6 +311,28 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(Array(try Data(contentsOf: pending.fileURL).prefix(2)), [0xff, 0xd8])
         pending.discard()
 
+        XCTAssertEqual(meal.photoStyle, .plated)
+        XCTAssertNil(meal.prefersOriginalPhoto)
+        try reopened.updatePhotoStyle(.original, for: meal.id)
+        try reopened.recordFullness(.justRight, for: meal.id)
+        let reopenedAgain = MealStore(root: root)
+        let originalStyle = try XCTUnwrap(reopenedAgain.meals.first)
+        XCTAssertEqual(originalStyle.photoStyle, .original)
+        XCTAssertEqual(originalStyle.fullness, .justRight)
+        XCTAssertNil(reopenedAgain.photoAsset(for: originalStyle).vessel)
+        XCTAssertEqual(reopenedAgain.photoAsset(for: originalStyle, style: .plated).vessel, .bowl)
+        XCTAssertEqual(try Data(contentsOf: asset.original), original)
+        XCTAssertEqual(try Data(contentsOf: maskURL), mask)
+        let originalShare = try ShareImage.prepare(meal: originalStyle, original: asset.original,
+                                                   artwork: reopenedAgain.photoAsset(for: originalStyle), in: root)
+        try reopenedAgain.updatePhotoStyle(.plated, for: meal.id)
+        let platedStyle = try XCTUnwrap(MealStore(root: root).meals.first)
+        XCTAssertEqual(platedStyle.photoStyle, .plated)
+        XCTAssertEqual(platedStyle.fullness, .justRight)
+        let platedShare = try ShareImage.prepare(meal: platedStyle, original: asset.original,
+                                                 artwork: reopenedAgain.photoAsset(for: platedStyle), in: root)
+        XCTAssertNotEqual(try Data(contentsOf: originalShare.fileURL), try Data(contentsOf: platedShare.fileURL))
+
         try FileManager.default.removeItem(at: maskURL)
         XCTAssertNil(asset.artwork(maxPixels: 400, originalOnly: false)?.vessel)
         XCTAssertEqual(asset.artwork(maxPixels: 400, originalOnly: false)?.framed, true)

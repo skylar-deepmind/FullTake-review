@@ -128,3 +128,12 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 2026-12-04 移除拍后重拍、确认保存按钮的可见文字，保留红色回转箭头、绿色对勾和辅助功能名称。用同一张餐照比较点右上角缩略图、点角标、横滑翻页及两张并排点选四种方式。缩略图方案在主图之外预先展示另一种样式。
 
 - 320 px 浏览器复测四种切换、实际横滑与分页点、图标重拍、确认保存和首页原图回写。[四种效果](../../DerivedData/Verification/T-022/CaptureReviewChoices/four-choices.png)
+
+### 实装横滑翻页
+
+2026-12-05 采用第三版「横滑翻页」。拍后查看单张预览，可左右翻页或点分页圆点选择装盘与原图。底部为红色重拍图标和绿色保存图标。原图按完整比例显示，首页以矩形照片直接放在桌布上。
+
+- 首页轻点餐照进入详情。有装盘蒙版的旧餐同样可以切换。所选显示方式随餐保存，影响首页、历史缩略图、饭后补记页面和已补记分享图。对待补记餐发出的是完整照片。缺少装盘结果时直接展示原图。
+- 原图和装盘蒙版沿用现有文件。选择原图只写入可选的餐照显示字段，旧记录缺少该字段时沿用原先的装盘或原图结果。单元测试核对切换、重新加载、饱腹感保留和分享成图，原照片和蒙版前后逐字节一致。
+- iOS 18.6 的 18 项单元测试通过，实测拍后翻页、图标重拍、处理中反馈，以及系统分享。iPhone 15 Pro Max 以样本餐照实测保存原图、旧餐切回装盘、重启保留和浅色顶栏。构建 33 已原位更新到 FullTake Trial 并启动，更新前后三条记录的文件清单、大小和元数据一致。通用 iPhone Release 无签名构建通过，README 演示已重录。[真机验收](../../DerivedData/Verification/T-022/NativePhotoChoice/iPhone-Installed.xcresult) · [真机画面](../../DerivedData/Verification/T-022/NativePhotoChoice/iphone-comparison.png) · [模拟器验收](../../DerivedData/Verification/T-022/NativePhotoChoice/Simulator-Final.xcresult)
+- 正式 App 与内部 TestFlight 沿用相同应用标识，独立 Trial 仍使用另一个容器。[换装正式版说明](../run.md#从-testflight-换到-app-store-正式版)

@@ -335,7 +335,7 @@ final class FullTakeUITests: XCTestCase {
     @MainActor
     func testCaptureReviewRetakesAndSavesBothResults() {
         continueAfterFailure = false
-        for (fixture, heading) in [("plated", "装盘预览"), ("original", "原图预览")] {
+        for (fixture, heading) in [("plated", "装盘"), ("original", "原图")] {
             let app = launch(seed: false, cameraFixture: fixture)
             let record = app.buttons["record-meal"]
             let shutter = app.buttons["拍摄"]
@@ -371,16 +371,48 @@ final class FullTakeUITests: XCTestCase {
             XCTAssertTrue(shutter.waitForExistence(timeout: 5))
             shutter.tap()
             XCTAssertTrue(confirm.waitForExistence(timeout: 8))
+            let originalPage = app.buttons["photo-page-original"]
+            if fixture == "plated" {
+                XCTAssertTrue(originalPage.waitForExistence(timeout: 5))
+                let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.77, dy: 0.47))
+                let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.23, dy: 0.47))
+                start.press(forDuration: 0.08, thenDragTo: end)
+                XCTAssertTrue(app.staticTexts["原图"].waitForExistence(timeout: 5))
+                XCTAssertTrue(originalPage.isSelected)
+                screenshot("横滑选原图")
+            } else {
+                XCTAssertFalse(originalPage.exists)
+            }
             confirm.tap()
             XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))
             XCTAssertEqual(pending.count, 1)
+            XCTAssertEqual(pending.firstMatch.value as? String, "原图")
+            if fixture == "plated" { screenshot("首页矩形原图") }
 
             app.terminate()
             app.launch()
             XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))
             XCTAssertEqual(pending.count, 1)
+            XCTAssertEqual(pending.firstMatch.value as? String, "原图")
             pending.firstMatch.tap()
-            XCTAssertFalse(app.navigationBars.firstMatch.exists)
+            XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 5))
+            if fixture == "plated" {
+                let platedPage = app.buttons["photo-page-plated"]
+                XCTAssertTrue(originalPage.waitForExistence(timeout: 5))
+                XCTAssertTrue(originalPage.isSelected)
+                platedPage.tap()
+                XCTAssertTrue(app.staticTexts["装盘"].waitForExistence(timeout: 5))
+                screenshot("已保存餐照切回装盘")
+                app.navigationBars.buttons.firstMatch.tap()
+                XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))
+                XCTAssertEqual(pending.firstMatch.value as? String, "装盘")
+                app.terminate()
+                app.launch()
+                XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))
+                XCTAssertEqual(pending.firstMatch.value as? String, "装盘")
+            } else {
+                XCTAssertFalse(originalPage.exists)
+            }
             app.terminate()
         }
     }
@@ -408,7 +440,7 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertTrue(retake.waitForExistence(timeout: 3))
         XCTAssertFalse(confirm.isEnabled)
         XCTAssertTrue(readyToSave.waitForExistence(timeout: 12))
-        XCTAssertTrue(app.staticTexts["装盘预览"].exists)
+        XCTAssertTrue(app.staticTexts["装盘"].exists)
         readyToSave.tap()
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "饭后补记，")).count, 1)

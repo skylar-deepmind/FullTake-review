@@ -404,7 +404,7 @@ struct CameraScreen: View {
     @State private var didSave = false
 
     let journalColorScheme: ColorScheme
-    let onSave: @MainActor (PreparedMealPhoto, Date, TimeZone) throws -> Void
+    let onSave: @MainActor (PreparedMealPhoto, Date, TimeZone, MealPhotoStyle) throws -> Void
 
     private enum Stage {
         case camera
@@ -425,6 +425,11 @@ struct CameraScreen: View {
     private var capturedPhoto: CapturedPhoto? {
         guard case let .processing(.capture(photo)) = stage else { return nil }
         return photo
+    }
+
+    private var presentationColorScheme: ColorScheme {
+        if case .review = stage { return journalColorScheme }
+        return .dark
     }
 
     var body: some View {
@@ -455,17 +460,18 @@ struct CameraScreen: View {
             case let .review(source, fromLibrary):
                 CaptureReviewView(
                     source: source, result: preparedReview, retryTitle: fromLibrary ? AppLanguage.current.text("重新选择照片") : AppLanguage.current.text("重拍"),
+                    onClose: { dismiss() },
                     onRetry: {
                         preparedReview = nil
                         stage = .camera
                         showsPhotoLibrary = fromLibrary
                     },
-                    onConfirm: {
-                        if let preparedReview { save(preparedReview, source: source) }
+                    onConfirm: { style in
+                        if let preparedReview { save(preparedReview, source: source, style: style) }
                     }
                 )
+                .id(source.id)
                 .task(id: source.id) { await finishReview(source, fromLibrary: fromLibrary) }
-                .environment(\.colorScheme, journalColorScheme)
                 .disabled(didSave)
                 .alert("照片保存失败", isPresented: $saveFailed) {
                     Button("好", role: .cancel) {}
@@ -478,6 +484,7 @@ struct CameraScreen: View {
                 }
             }
         }
+        .preferredColorScheme(presentationColorScheme)
         .photosPicker(isPresented: $showsPhotoLibrary, selection: $selectedPhoto,
                       matching: .images, preferredItemEncoding: .current)
         .onChange(of: selectedPhoto) { _, item in
@@ -696,10 +703,10 @@ struct CameraScreen: View {
         }
     }
 
-    private func save(_ photo: ReviewedMealPhoto, source: PhotoReviewSource) {
+    private func save(_ photo: ReviewedMealPhoto, source: PhotoReviewSource, style: MealPhotoStyle) {
         guard !didSave else { return }
         do {
-            try onSave(photo.prepared, source.date, source.timeZone)
+            try onSave(photo.prepared, source.date, source.timeZone, style)
             didSave = true
             dismiss()
         } catch {
@@ -748,70 +755,84 @@ private struct CaptureReviewView: View {
     let source: PhotoReviewSource
     let result: ReviewedMealPhoto?
     let retryTitle: String
+    let onClose: () -> Void
     let onRetry: () -> Void
-    let onConfirm: () -> Void
+    let onConfirm: (MealPhotoStyle) -> Void
 
+    @State private var style: MealPhotoStyle = .plated
     @AccessibilityFocusState private var headingFocused: Bool
 
     var body: some View {
-        GeometryReader { geometry in
-            let panelHeight = geometry.size.height * 0.63
-            VStack(spacing: 0) {
-                Image(uiImage: UIImage(cgImage: source.original))
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: geometry.size.width, height: geometry.size.height - panelHeight)
-                    .accessibilityHidden(true)
-                panel.frame(height: panelHeight)
-            }
-        }
-        .background(.black)
-    }
-
-    private var panel: some View {
         VStack(spacing: 12) {
-            Text(result.map { $0.foreground == nil ? AppLanguage.current.text("原图预览") : AppLanguage.current.text("装盘预览") } ?? AppLanguage.current.text("正在处理餐照…"))
-                .font(.title3.weight(.semibold))
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused($headingFocused)
-            let foreground = result?.foreground
-            let preview = MealPhotoArtwork(
-                image: UIImage(cgImage: foreground?.image ?? source.original),
-                vessel: result?.prepared.cutout?.vessel, framed: true,
-                foregroundOutline: foreground?.outline ?? [],
-                surface: Palette.journalWash, frameColor: .clear
-            )
+            header
             Group {
-                if foreground == nil {
-                    preview
-                } else {
-                    preview.onTablecloth().background {
-                        JournalCloth(kind: .suggested(at: source.date, in: source.timeZone))
+                if let foreground = result?.foreground, let vessel = result?.prepared.cutout?.vessel {
+                    MealPhotoPager(style: $style, aspectRatio: previewAspectRatio) {
+                        MealPhotoArtwork(image: UIImage(cgImage: foreground.image), vessel: vessel, framed: true,
+                                         foregroundOutline: foreground.outline)
+                            .onTablecloth()
+                            .background { JournalCloth(kind: .suggested(at: source.date, in: source.timeZone)) }
+                            .accessibilityHidden(true)
+                    } original: {
+                        originalPreview
                     }
+                } else {
+                    originalPreview
                 }
             }
-            .clipShape(.rect(cornerRadius: 18))
-            .accessibilityHidden(true)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             HStack(spacing: 37) {
                 action(retryTitle, symbol: "ReviewRetry", fill: Color(rgb: 0xA92935), run: onRetry)
-                action(AppLanguage.current.text("确认保存"), symbol: "ReviewCheck", fill: Color(rgb: 0x216748), run: onConfirm)
-                    .disabled(result == nil)
-                    .opacity(result == nil ? 0.42 : 1)
+                action(AppLanguage.current.text("确认保存"), symbol: "ReviewCheck", fill: Color(rgb: 0x216748)) {
+                    onConfirm(displayedStyle)
+                }
+                .disabled(result == nil)
+                .opacity(result == nil ? 0.42 : 1)
             }
         }
         .padding(.horizontal, 24)
-        .padding(.top, 20)
         .padding(.bottom, 20)
         .foregroundStyle(Palette.journalInk)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            UnevenRoundedRectangle(topLeadingRadius: 25, topTrailingRadius: 25)
-                .fill(Palette.journalCanvas)
-                .shadow(color: .black.opacity(0.18), radius: 14, y: -6)
-                .ignoresSafeArea(edges: .bottom)
-        }
+        .background(Palette.journalCanvas.ignoresSafeArea())
         .task { headingFocused = true }
+    }
+
+    private var displayedStyle: MealPhotoStyle {
+        result?.foreground == nil ? .original : style
+    }
+
+    private var previewAspectRatio: CGFloat {
+        min(1.4, max(0.75, CGFloat(source.original.width) / CGFloat(source.original.height)))
+    }
+
+    private var header: some View {
+        Text(AppLanguage.current.text(result == nil ? "正在处理餐照…" : displayedStyle.title))
+            .font(.title3.weight(.semibold))
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityFocused($headingFocused)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 44)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .overlay(alignment: .leading) {
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("关闭拍后预览")
+            }
+    }
+
+    private var originalPreview: some View {
+        Image(uiImage: UIImage(cgImage: source.original))
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipShape(.rect(cornerRadius: 14))
+            .accessibilityHidden(true)
     }
 
     private func action(_ title: String, symbol: String, fill: Color, run: @escaping () -> Void) -> some View {

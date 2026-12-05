@@ -83,6 +83,46 @@ struct MealPhotoView: View {
     }
 }
 
+struct MealPhotoPager<Plated: View, Original: View>: View {
+    @Binding var style: MealPhotoStyle
+    var aspectRatio: CGFloat? = nil
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ViewBuilder let plated: () -> Plated
+    @ViewBuilder let original: () -> Original
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TabView(selection: $style) {
+                plated().tag(MealPhotoStyle.plated)
+                original().tag(MealPhotoStyle.original)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .aspectRatio(aspectRatio, contentMode: .fit)
+            .clipShape(.rect(cornerRadius: 14))
+            .accessibilityIdentifier("meal-photo-pager")
+
+            HStack(spacing: 0) {
+                ForEach(MealPhotoStyle.allCases, id: \.self) { option in
+                    let selected = style == option
+                    Button {
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { style = option }
+                    } label: {
+                        Capsule()
+                            .fill(Palette.journalInk.opacity(selected ? 1 : 0.30))
+                            .frame(width: selected ? 16 : 7, height: 7)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(AppLanguage.current.text(option.title))
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("photo-page-\(option.rawValue)")
+                }
+            }
+        }
+    }
+}
+
 struct MealPhotoArtwork: View {
     let image: UIImage
     let vessel: MealVessel?

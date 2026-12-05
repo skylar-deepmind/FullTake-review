@@ -673,20 +673,32 @@ struct HistoryView: View {
             if scrub.fullness != previous { fullnessFeedback += 1 }
         case let .end(translation):
             guard var scrub = fullnessScrub else { return }
-            withAnimation(orbitSettle) { fullnessScrub = nil }
-            guard let translation else { return }
+            guard let translation else {
+                finishFullnessSelection(nil)
+                return
+            }
             let previous = scrub.fullness
             scrub.move(translation)
             if scrub.fullness != previous { fullnessFeedback += 1 }
-            if scrub.hasSelected { updateFullness(scrub.meal, scrub.fullness) }
+            finishFullnessSelection(scrub.hasSelected ? (scrub.meal, scrub.fullness) : nil)
         case let .select(meal, fullness):
-            updateFullness(meal, fullness)
+            finishFullnessSelection((meal, fullness))
+        }
+    }
+
+    private func finishFullnessSelection(_ selection: (meal: Meal, fullness: Fullness)?) {
+        // Replacing the picker and regrouping the meals in one frame avoids drawing the old cats over the new table.
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            fullnessScrub = nil
+            if let selection { updateFullness(selection.meal, selection.fullness) }
         }
     }
 
     private func updateFullness(_ meal: Meal, _ fullness: Fullness) {
         do {
-            try withAnimation(orbitSettle) { try store.updateFullness(fullness, for: meal.id) }
+            try store.updateFullness(fullness, for: meal.id)
             Task { await MealActivityCoordinator.end(for: meal.id) }
         } catch {
             issue = AppLanguage.current.text("无法保存饱腹感，请重试。")

@@ -45,35 +45,63 @@ struct MealPhotoView: View {
         let asset: MealPhotoAsset
         let maxPixels: Int
         let originalOnly: Bool
+
+        var cacheKey: NSString {
+            let vessel = asset.vessel?.rawValue ?? "none"
+            return "\(maxPixels):\(originalOnly):\(asset.framed):\(vessel):\(asset.original.absoluteString)" as NSString
+        }
     }
 
-    @State private var artwork: MealPhotoArtwork?
+    private final class CachedArtwork {
+        let value: MealPhotoArtwork
+
+        init(_ value: MealPhotoArtwork) { self.value = value }
+    }
+
+    // Regrouping tablecloths can re-create views for meal photos already on screen.
+    @MainActor private static let cache: NSCache<NSString, CachedArtwork> = {
+        let cache = NSCache<NSString, CachedArtwork>()
+        cache.totalCostLimit = 32 * 1_024 * 1_024
+        cache.countLimit = 64
+        return cache
+    }()
+
+    @State private var loaded: (load: Load, artwork: MealPhotoArtwork)?
 
     var body: some View {
         let load = Load(asset: asset, maxPixels: maxPixels, originalOnly: originalOnly)
+        let key = load.cacheKey
+        let artwork = loaded?.load == load ? loaded?.artwork : Self.cache.object(forKey: key)?.value
         Group {
             if showsAtFullHeight {
-                display.aspectRatio(detailAspectRatio, contentMode: .fit)
+                display(artwork).aspectRatio(detailAspectRatio(for: artwork), contentMode: .fit)
             } else {
-                display
+                display(artwork)
             }
         }
         .accessibilityHidden(true)
         .task(id: load) {
+            if let cached = Self.cache.object(forKey: key) {
+                loaded = (load, cached.value)
+                return
+            }
             let result = await Task.detached(priority: .userInitiated) {
                 load.asset.artwork(maxPixels: load.maxPixels, originalOnly: load.originalOnly)
             }.value
-            if !Task.isCancelled { artwork = result }
+            guard let result, !Task.isCancelled else { return }
+            let cost = result.image.cgImage.map { $0.bytesPerRow * $0.height } ?? 0
+            Self.cache.setObject(CachedArtwork(result), forKey: key, cost: cost)
+            loaded = (load, result)
         }
     }
 
-    private var detailAspectRatio: CGFloat {
+    private func detailAspectRatio(for artwork: MealPhotoArtwork?) -> CGFloat {
         guard let artwork, artwork.vessel == nil, artwork.image.size.height > 0 else { return 1.35 }
         return max(0.78, min(1.60, artwork.image.size.width / artwork.image.size.height))
     }
 
     @ViewBuilder
-    private var display: some View {
+    private func display(_ artwork: MealPhotoArtwork?) -> some View {
         if let artwork {
             if onCloth {
                 if clipsPlatedToCircle, artwork.vessel != nil {

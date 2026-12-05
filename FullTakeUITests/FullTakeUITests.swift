@@ -372,8 +372,8 @@ final class FullTakeUITests: XCTestCase {
             shutter.tap()
             XCTAssertTrue(confirm.waitForExistence(timeout: 8))
             let originalPage = app.buttons["photo-page-original"]
+            XCTAssertTrue(originalPage.waitForExistence(timeout: 5))
             if fixture == "plated" {
-                XCTAssertTrue(originalPage.waitForExistence(timeout: 5))
                 let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.77, dy: 0.47))
                 let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.23, dy: 0.47))
                 start.press(forDuration: 0.08, thenDragTo: end)
@@ -381,7 +381,17 @@ final class FullTakeUITests: XCTestCase {
                 XCTAssertTrue(originalPage.isSelected)
                 screenshot("横滑选原图")
             } else {
-                XCTAssertFalse(originalPage.exists)
+                XCTAssertTrue(originalPage.isSelected)
+                app.buttons["photo-page-plated"].tap()
+                let returnToOriginal = app.buttons["capture-return-original"]
+                XCTAssertTrue(returnToOriginal.waitForExistence(timeout: 5))
+                XCTAssertTrue(app.staticTexts["这张照片未能装盘"].exists)
+                XCTAssertFalse(app.buttons["确认保存"].isEnabled)
+                screenshot("装盘不可用仍可选原图")
+                returnToOriginal.tap()
+                XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+                XCTAssertTrue(originalPage.isSelected)
+                screenshot("兜底返回原图")
             }
             confirm.tap()
             XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 5))

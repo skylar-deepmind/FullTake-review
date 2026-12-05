@@ -137,3 +137,10 @@ FULLTAKE_PHOTO_MODEL=DerivedData/T-022-model/MealSubject.mlmodelc \
 - 原图和装盘蒙版沿用现有文件。选择原图只写入可选的餐照显示字段，旧记录缺少该字段时沿用原先的装盘或原图结果。单元测试核对切换、重新加载、饱腹感保留和分享成图，原照片和蒙版前后逐字节一致。
 - iOS 18.6 的 18 项单元测试通过，实测拍后翻页、图标重拍、处理中反馈，以及系统分享。iPhone 15 Pro Max 以样本餐照实测保存原图、旧餐切回装盘、重启保留和浅色顶栏。构建 33 已原位更新到 FullTake Trial 并启动，更新前后三条记录的文件清单、大小和元数据一致。通用 iPhone Release 无签名构建通过，README 演示已重录。[真机验收](../../DerivedData/Verification/T-022/NativePhotoChoice/iPhone-Installed.xcresult) · [真机画面](../../DerivedData/Verification/T-022/NativePhotoChoice/iphone-comparison.png) · [模拟器验收](../../DerivedData/Verification/T-022/NativePhotoChoice/Simulator-Final.xcresult)
 - 正式 App 与内部 TestFlight 沿用相同应用标识，独立 Trial 仍使用另一个容器。[换装正式版说明](../run.md#从-testflight-换到-app-store-正式版)
+
+### 装盘不可用时保留翻页
+
+2026-12-05 构建 33 在抠图未通过时直接展示原图，并隐藏了两页的圆点。用用户提供的多碗餐照复现，原处理流程产出完整 JPEG，蒙版为空。
+
+- 处理完成后两页始终可达。抠图未通过时先显示原图和分页圆点。「装盘」页显示「这张照片未能装盘」，可以点「查看原图」后保存完整画面。装盘页没有可用结果时，确认按钮禁用。
+- 用同一张多碗餐照走 iPhone 上的实际抠图逻辑，验证默认原图、横滑到装盘提示、点回原图、保存及首页矩形。模拟器同时通过可装盘翻页、原图兜底、处理中重拍和已保存样式回切。通用 iPhone Release 无签名构建通过，README 演示已重录。独立试用构建 34 已原位更新并启动，更新前后的两条记录文件清单一致。[真机照片](../../DerivedData/Verification/T-022/PhotoFallbackFollowup/iphone-fallback.png) · [真机测试](../../DerivedData/Verification/T-022/PhotoFallbackFollowup/iPhone-Verified.xcresult) · [模拟器测试](../../DerivedData/Verification/T-022/PhotoFallbackFollowup/Simulator.xcresult)

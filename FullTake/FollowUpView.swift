@@ -107,11 +107,16 @@ struct HomeFullnessPicker: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let width = min(176, geometry.size.width - 24)
-            let height: CGFloat = scrub.meals.count > 1 ? 128 : 102
+            let width = min(272, geometry.size.width - 24)
+            let trackWidth = max(1, width - 20)
+            let trackHeight = trackWidth / 3 * 1.05
+            let trackDrag = scrub.drag / HomeFullnessScrub.pitch * (trackWidth / 3)
+            let height = trackHeight + (scrub.meals.count > 1 ? 58 : 38)
             let x = min(geometry.size.width - width / 2 - 12, max(width / 2 + 12, scrub.anchor.midX))
-            let above = scrub.anchor.minY - height / 2 - 7
-            let y = above >= height / 2 + 6 ? above : scrub.anchor.maxY + height / 2 + 7
+            let halfHeight = height / 2
+            let above = scrub.anchor.minY - halfHeight - 7
+            let below = scrub.anchor.maxY + halfHeight + 7
+            let y = above >= halfHeight + 6 ? above : min(below, geometry.size.height - halfHeight - 6)
             VStack(spacing: 3) {
                 if scrub.meals.count > 1 {
                     Label("\(scrub.meal.kind.title) · \(scrub.meal.timeLabel)", systemImage: "chevron.up.chevron.down")
@@ -119,8 +124,8 @@ struct HomeFullnessPicker: View {
                         .foregroundStyle(Palette.journalMuted)
                         .padding(.bottom, 3)
                 }
-                FullnessTrack(position: scrub.position, style: .journalPicker, drag: reduceMotion ? 0 : scrub.drag)
-                    .frame(width: HomeFullnessScrub.pitch * 3, height: 61)
+                FullnessTrack(position: scrub.position, style: .journalPicker, drag: reduceMotion ? 0 : trackDrag)
+                    .frame(width: trackWidth, height: trackHeight)
                 Text(scrub.fullness.title)
                     .font(.subheadline.weight(.semibold))
                     .contentTransition(reduceMotion ? .identity : .opacity)

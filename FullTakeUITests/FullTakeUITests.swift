@@ -111,6 +111,38 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
+    func testAllThreeSavedCatsShareOneTableclothPosition() {
+        continueAfterFailure = false
+        let app = launch(seed: true)
+        let breakfast = row(app, "breakfast")
+        let lunch = row(app, "lunch")
+        XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
+
+        scrubFullness(app.buttons["修改饱腹感，午餐，刚刚好"], by: -48)
+        XCTAssertTrue(lunch.label.contains("很撑"))
+
+        scrubFullness(paw(app, kind: "早餐"), by: -48)
+        let justRight = app.buttons["修改饱腹感，早餐，刚刚好"]
+        XCTAssertTrue(justRight.waitForExistence(timeout: 5))
+        let catFrame = justRight.frame
+        screenshot("桌布-刚刚好")
+
+        scrubFullness(justRight, by: 48)
+        let hungry = app.buttons["修改饱腹感，早餐，还饿"]
+        XCTAssertTrue(hungry.waitForExistence(timeout: 5))
+        XCTAssertEqual(hungry.frame, catFrame)
+        screenshot("桌布-还饿")
+
+        scrubFullness(app.buttons["修改饱腹感，午餐，很撑"], by: 48)
+        XCTAssertTrue(lunch.label.contains("刚刚好"))
+        scrubFullness(hungry, by: 48)
+        let tooFull = app.buttons["修改饱腹感，早餐，很撑"]
+        XCTAssertTrue(tooFull.waitForExistence(timeout: 5))
+        XCTAssertEqual(tooFull.frame, catFrame)
+        screenshot("桌布-很撑")
+    }
+
+    @MainActor
     func testHomeLongPressEditsOneMealAndSurvivesRelaunch() {
         continueAfterFailure = false
         let app = launch(seed: true)

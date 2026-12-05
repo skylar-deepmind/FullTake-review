@@ -843,6 +843,9 @@ private struct JournalInitialScrollAnchor: ViewModifier {
 }
 
 private struct JournalHomeTable: View {
+    static let catWidthRatio: CGFloat = 0.32
+    static let catCenterRatio: CGFloat = 0.79
+
     let meals: [Meal]
     let store: MealStore
     @Binding var revealedMeal: Meal.ID?
@@ -866,12 +869,11 @@ private struct JournalHomeTable: View {
                 GeometryReader { geometry in
                     JournalFullnessHandle(label: AppLanguage.current.text("修改饱腹感，共桌，\(fullness.title)"), identifier: "cat-\(first.id)",
                                           meals: meals, enabled: !isRevealed, onAction: onFullness) {
-                        CatArt(fullness: fullness)
-                            .frame(width: min(94, geometry.size.width * 0.24), height: 92)
+                        JournalCatArt(fullness: fullness, width: geometry.size.width * Self.catWidthRatio)
                     }
                     .opacity(isRevealed ? 0 : 1)
                     .allowsHitTesting(!isRevealed)
-                    .position(x: geometry.size.width * 0.79, y: geometry.size.height / 2)
+                    .position(x: geometry.size.width * Self.catCenterRatio, y: geometry.size.height / 2)
                 }
             }
         }
@@ -1027,18 +1029,19 @@ struct JournalMealSwipe: View {
                 .accessibilityAction(named: Text("显示删除")) { expose(-JournalSwipeProgress.revealDistance) }
 
             if case .home(single: true) = placement {
+                let catWidth = width * JournalHomeTable.catWidthRatio
                 let label = meal.fullness.map { AppLanguage.current.text("修改饱腹感，\(meal.kind.title)，\($0.title)") } ?? AppLanguage.current.text("饭后补记，\(meal.kind.title)")
                 let identifier = meal.fullness == nil ? "paw-\(meal.id)" : "cat-\(meal.id)"
                 JournalFullnessHandle(label: label, identifier: identifier, meals: [meal], onAction: onFullness) {
                     if let fullness = meal.fullness {
-                        CatArt(fullness: fullness)
-                            .frame(width: width * 0.23, height: width * 0.25)
+                        JournalCatArt(fullness: fullness, width: catWidth)
                     } else {
                         JournalPaw().frame(width: 59, height: 53)
                     }
                 }
+                .frame(width: catWidth)
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.trailing, width * 0.10)
+                .padding(.trailing, width * (1 - JournalHomeTable.catCenterRatio) - catWidth / 2)
             }
         }
         .overlay {

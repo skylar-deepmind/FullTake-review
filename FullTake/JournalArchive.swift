@@ -354,7 +354,7 @@ struct JournalDailySection: View {
             let isRevealed = meals.contains { $0.id == revealedMeal }
             if let meal = meals.first {
                 if let fullness = meal.fullness {
-                    CatArt(fullness: fullness).frame(width: 68, height: 66)
+                    JournalCatArt(fullness: fullness, width: 74)
                         .padding(.trailing, 20)
                         .opacity(isRevealed ? 0 : 1)
                         .allowsHitTesting(false)

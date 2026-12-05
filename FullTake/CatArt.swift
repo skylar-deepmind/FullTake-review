@@ -33,6 +33,20 @@ struct CatArt: View {
     }
 }
 
+struct JournalCatArt: View {
+    let fullness: Fullness
+    let width: CGFloat
+    @Environment(\.satietyArtwork) private var artwork
+
+    var body: some View {
+        // The reclining cat needs more width to match the visible area of the upright poses.
+        let isUprightDefault = artwork[fullness] == nil && fullness != .tooFull
+        CatArt(fullness: fullness)
+            .frame(width: width * (isUprightDefault ? 0.60 : 1), height: width * 0.90)
+            .frame(width: width)
+    }
+}
+
 enum ExpandedIslandCats {
     static let horizontalOffset: CGFloat = 18
     static let verticalOffset: CGFloat = -6
@@ -93,15 +107,23 @@ struct FullnessTrack: View, Animatable {
                     let relative = CGFloat(ordinal) - center
                     let focus = max(0, 1 - abs(relative))
                     let fullness = Fullness.atCarouselPosition(ordinal)
-                    let size = artworkSize(for: fullness, focus: focus)
-                    let baseline = baseline(in: bounds.size.height, focus: focus)
+                    let x = centerX + relative * pitch
                     let isOutsideIsland = style == .expandedIsland && abs(relative) >= 2
 
-                    CatArt(fullness: fullness)
-                        .frame(width: size.width, height: size.height)
-                        .position(x: centerX + relative * pitch, y: baseline - size.height / 2)
-                        .opacity(isOutsideIsland ? 0 : opacity(focus: focus))
-                        .transition(.identity)
+                    Group {
+                        if style == .journalPicker {
+                            JournalCatArt(fullness: fullness, width: pitch * (0.88 + 0.28 * focus))
+                                .position(x: x, y: bounds.size.height / 2)
+                        } else {
+                            let size = artworkSize(for: fullness, focus: focus)
+                            let baseline = baseline(in: bounds.size.height, focus: focus)
+                            CatArt(fullness: fullness)
+                                .frame(width: size.width, height: size.height)
+                                .position(x: x, y: baseline - size.height / 2)
+                        }
+                    }
+                    .opacity(isOutsideIsland ? 0 : opacity(focus: focus))
+                    .transition(.identity)
                 }
             }
         }
@@ -121,8 +143,7 @@ struct FullnessTrack: View, Animatable {
     private func baseline(in height: CGFloat, focus: CGFloat) -> CGFloat {
         switch style {
         case .screen: height - 4 - (1 - focus) * 6
-        case .journalPicker: height - 1 - (1 - focus) * 4
-        case .liveActivity: height - 6
+        case .journalPicker, .liveActivity: height - 6
         case .expandedIsland: height / 2 + ExpandedIslandCats.baselineOffset
         }
     }

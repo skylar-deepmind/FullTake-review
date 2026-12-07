@@ -294,6 +294,11 @@ final class FullTakeUITests: XCTestCase {
         screenshot("月内周记录")
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "archive-day-")).firstMatch.tap()
         XCTAssertEqual(orbit.value as? String, "日视图")
+        let archivedMeal = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "meal-2026.")
+        ).firstMatch
+        XCTAssertTrue(archivedMeal.waitForExistence(timeout: 3))
+        XCTAssertFalse(month.exists)
         app.buttons["back-to-today"].tap()
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
         XCTAssertFalse(orbit.exists)
@@ -330,6 +335,36 @@ final class FullTakeUITests: XCTestCase {
             XCTAssertEqual(today.frame.minY, todayTop, accuracy: 2)
             XCTAssertFalse(yesterday.isHittable)
             if attempt == 3 { screenshot("点回到今天后的起始位置") }
+        }
+    }
+
+    @MainActor
+    func testReturningToEarthRestoresPulledHistoryTimeline() {
+        continueAfterFailure = false
+        let app = launch(seed: true, archive: true)
+        let timeline = app.scrollViews["meal-timeline"]
+        let orbit = app.buttons["journal-orbit"]
+        let yesterday = app.staticTexts["昨天"]
+        let today = app.staticTexts["今天"]
+        let monthCard = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "archive-month-")).firstMatch
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        pullHistory(timeline, by: 190)
+        XCTAssertTrue(yesterday.waitForExistence(timeout: 3))
+        XCTAssertEqual(yesterday.frame.minY, timeline.frame.minY, accuracy: 2)
+        let originalDayTop = yesterday.frame.minY
+        screenshot("01-下拉打开日时间线")
+
+        for useTap in [true, false] {
+            for title in ["月视图", "年视图", "日视图"] {
+                if useTap { orbit.tap() } else { orbit.swipeLeft() }
+                XCTAssertEqual(orbit.value as? String, title)
+                if title == "月视图" { XCTAssertTrue(monthCard.waitForExistence(timeout: 3)) }
+            }
+            XCTAssertTrue(yesterday.waitForExistence(timeout: 3))
+            XCTAssertTrue(today.exists)
+            XCTAssertEqual(yesterday.frame.minY, originalDayTop, accuracy: 2)
+            XCTAssertFalse(monthCard.exists)
+            screenshot(useTap ? "02-点按切回日时间线" : "03-横滑切回日时间线")
         }
     }
 

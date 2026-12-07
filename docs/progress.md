@@ -399,3 +399,8 @@
 
 - 状态 **已完成**。2026-12-07 用 `48c1436` 签名构建 Release 1.1（42），将 iPhone 15 Pro Max 上的 FullTake 1.1（41）原位更新并启动。主应用和灵动岛扩展的版本与签名标识已核对。[签名构建](../DerivedData/Verification/T-049/signed-build.log) · [安装](../DerivedData/Verification/T-049/install.json) · [启动](../DerivedData/Verification/T-049/launch.json)
 - 构建包含 T-044 原位收放、T-046 餐照分享与删除权限、T-048 回到今天后再次下拉。核对 8 条原有餐记录均保留，23 个餐照和记录文件的路径、大小与修改时间一致。本轮真机核对安装和启动，交互沿用各任务已完成的模拟器回归。构建 42 为本地直装。[安装核验](../DerivedData/Verification/T-049/install-verification.txt)
+
+## T-050 切回地球时恢复日记时间线
+
+- 状态 **进行中**。已统一下拉进入与天体循环切回日档的入口，正在验证滚动位置、历史下钻和真机安装。
+- 构建 42 在点按或横滑日、月、年一轮后会显示地球和日视图状态，内容区仍保留月卡片。「回到今天」后重新下拉会恢复昨天和今天的时间线。[复现与验收](tasks/T-050-history-day-timeline.md)

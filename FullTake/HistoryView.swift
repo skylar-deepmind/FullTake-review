@@ -59,6 +59,12 @@ struct HistoryView: View {
         let returnCount: Int
     }
 
+    private struct ArchiveContentIdentity: Hashable {
+        let mode: JournalArchiveMode
+        let day: Date?
+        let weekMonth: Date?
+    }
+
     private var journal: JournalDays {
         JournalDays(meals: store.meals, now: journalTime(journalDate))
     }
@@ -298,7 +304,7 @@ struct HistoryView: View {
                                 onShare: prepareShare, onDelete: deleteMeal,
                                 onReturnToMonths: { weekMonth = nil }
                             )
-                            .id(weekMonth)
+                            .id(ArchiveContentIdentity(mode: mode, day: archiveDate, weekMonth: weekMonth))
                             Spacer(minLength: 1)
                         }
                     }
@@ -326,7 +332,7 @@ struct HistoryView: View {
                     recordedMealID = nil
                 }
                 .onChange(of: mode) { _, _ in
-                    if let focusedDate {
+                    if !atTimeline, let focusedDate {
                         proxy.scrollTo(mode == .day ? focusedDate : journal.month(of: focusedDate), anchor: .top)
                     }
                 }
@@ -632,13 +638,21 @@ struct HistoryView: View {
     }
 
     private func enterArchives() {
-        let days = journal
         historyPull = .init(distance: 0)
-        guard let latest = days.days.last(where: { $0.date < days.today }) else { return }
-        if latest.date == days.yesterday || days.precedingDays.contains(where: { $0.date == latest.date }) {
-            showTimelineHistory(at: .day(latest.date))
+        displayLatestHistoryDay()
+    }
+
+    private func displayLatestHistoryDay(fallback: Date? = nil) {
+        let days = journal
+        guard let date = days.days.last(where: { $0.date < days.today })?.date ?? fallback else { return }
+        mode = .day
+        focusedDate = date
+        weekMonth = nil
+        if date == days.yesterday || days.precedingDays.contains(where: { $0.date == date }) {
+            archiveDate = nil
+            showTimelineHistory(at: .day(date))
         } else {
-            selectDay(latest.date)
+            archiveDate = date
         }
     }
 
@@ -649,7 +663,8 @@ struct HistoryView: View {
             else if mode != .year { switchMode(by: 1) }
         } else if scale > 1.14 {
             if let weekMonth { selectDay(nearestMealDay(to: focusedDate ?? weekMonth)) }
-            else if mode != .day { switchMode(by: -1) }
+            else if mode == .month { selectDay(nearestMealDay(to: archiveFocus)) }
+            else if mode == .year { switchMode(by: -1) }
         }
     }
 
@@ -702,14 +717,20 @@ struct HistoryView: View {
     }
 
     private func displayMode(_ next: JournalArchiveMode) {
-        let anchor = focusedDate ?? journal.precedingDays.last?.date ?? journal.days.last?.date ?? journal.today
-        let date = next == .day ? nearestMealDay(to: anchor) : anchor
         withAnimation(orbitSettle) {
-            focusedDate = date
-            weekMonth = nil
-            archiveDate = next == .day ? date : nil
-            mode = next
+            if next == .day {
+                displayLatestHistoryDay(fallback: nearestMealDay(to: archiveFocus))
+            } else {
+                focusedDate = archiveFocus
+                weekMonth = nil
+                archiveDate = nil
+                mode = next
+            }
         }
+    }
+
+    private var archiveFocus: Date {
+        focusedDate ?? journal.precedingDays.last?.date ?? journal.days.last?.date ?? journal.today
     }
 
     private func nearestDate(to point: CGPoint) -> Date? {

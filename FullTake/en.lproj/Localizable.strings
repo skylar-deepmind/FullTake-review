@@ -110,6 +110,7 @@
 "打开帮助网站" = "Open Help Website";
 "暂时无法读取文档。" = "Unable to read this document.";
 "1.0 · 首个版本" = "1.0 · First Release";
+"1.1 · 设置与日记改进" = "1.1 · Settings and Journal Improvements";
 "应用图标" = "App Icon";
 "经典橘猫" = "Classic Tabby";
 "印章" = "Print";
@@ -142,6 +143,7 @@
 "图片过大，请导出小于 30 MB 的 PNG。" = "Export a PNG smaller than 30 MB.";
 "读取图片失败，请重新导出 PNG。" = "Couldn’t read the image. Export the PNG again.";
 "release.1.0.summary" = "• Take or import meal photos and keep a diary by date and meal.\n• Record how full you feel with three cats.\n• Browse by day, month, or year and share meal photos or tablecloths.";
+"release.1.1.summary" = "• Tap the cat to open Settings and change appearance, language, or haptics. Personalization unlocks extra app icons and custom fullness cats.\n• Before saving a meal photo, swipe between the plated photo and the original when both are available.\n• Swipe the orbit to switch history views. Returning to the day view restores the timeline, and reopening history from Today keeps it in place.\n• Share today's meals after recording fullness, and swipe left to delete a meal from today.";
 "settings.generation.prompt" = "Design a FullTake fullness style set. Deliver exactly one landscape PNG sheet for automatic slicing. I choose the theme, using one subject across the three states or different subjects within a shared theme.\n\nConfirm the theme, references, visual style, and how the three states should differ. If details are missing, ask one or two questions at a time and wait for my answers. Use details already provided. Before generating, summarize the planned artwork for Still hungry, Just right, and Too full in three lines and wait for approval.\n\nExport specification: recommended 1536 × 512 pixels. Divide one landscape canvas into three equal-width columns in this fixed left-to-right order: Still hungry, Just right, Too full. Place one complete subject centered in each column, with about 10% transparent padding on every side. Keep subjects, shadows, and decoration inside their own columns. Leave clear transparent space between columns and around the canvas.\n\nExport a genuine alpha-transparent PNG. Keep text, numbers, divider lines, frames, white backgrounds, and checkerboards out of the artwork. Keep visual weight and style consistent, using silhouettes, poses, or shapes to distinguish the states at roughly 56 pixels. Check the order, transparent padding, and clipping before delivering. If your tool cannot export transparent PNGs, say so and provide the final prompt for a tool that can.";
 "需要原始透明 PNG" = "Original PNG Required";
 "照片未提供原始 PNG。" = "Photos didn’t provide the original PNG.";

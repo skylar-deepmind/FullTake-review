@@ -59,7 +59,11 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertEqual(appearance.value as? String, "Dark")
 
         app.buttons["settings-release-notes"].tap()
-        XCTAssertTrue(app.staticTexts["1.0 · First Release"].exists)
+        let currentRelease = app.staticTexts["1.1 · Settings and Journal Improvements"]
+        let firstRelease = app.staticTexts["1.0 · First Release"]
+        XCTAssertTrue(currentRelease.exists)
+        XCTAssertTrue(firstRelease.exists)
+        XCTAssertLessThan(currentRelease.frame.minY, firstRelease.frame.minY)
         screenshot("Settings-ReleaseNotes")
         app.buttons["settings-back"].tap()
         app.buttons["settings-help"].tap()
@@ -79,6 +83,7 @@ final class FullTakeUITests: XCTestCase {
         app.buttons["settings-language-zh-Hant"].tap()
         XCTAssertEqual(app.staticTexts["settings-title"].label, "設定")
         app.buttons["settings-release-notes"].tap()
+        XCTAssertTrue(app.staticTexts["1.1 · 設定與日記改進"].exists)
         XCTAssertTrue(app.staticTexts["1.0 · 首個版本"].exists)
     }
 

@@ -1,0 +1,32 @@
+{
+  "version": "1.1",
+  "localizations": {
+    "zh-Hans": {
+      "sections": [
+        ["设置与个性化", "点击首页的小猫打开设置，调整外观、语言和触感反馈。支持里可以阅读隐私政策、帮助与更新日志。一次解锁个性化后，可以换一款预置图标，或导入透明三联 PNG 更换三档饱腹感小猫。"],
+        ["保存装盘图或原图", "拍摄或导入照片后，能装盘时可以左右滑动切换装盘图和原图。点绿色对勾保存当前样式。选择原图时，日记会完整显示原图的方向和比例。"],
+        ["从历史回顾回到日记", "从「今天」往下拉，进入最近的历史日。连续横滑天体可循环查看日、月、年，切回地球时恢复日记时间线。修复了从「今天」再次下拉时画面跳回的问题，英文月、年视图的图例也增加了间距。"],
+        ["分享或删除今天的餐", "补记饱腹感后，向右滑动今天的餐可以打开分享预览。向左滑动可删除今天的餐，并在提示消失前撤销。昨天和更早的餐仍可查看和补记。"]
+      ],
+      "demos": ["从今天进入历史，切换月、年视图并回到日记", "点击首页猫咪进入设置并打开 1.1 更新日志"]
+    },
+    "zh-Hant": {
+      "sections": [
+        ["設定與個人化", "點一下首頁的貓咪即可開啟設定，調整外觀、語言和觸覺回饋。支援區提供隱私權政策、說明和更新日誌。一次解鎖個人化功能後，可以更換預設 App 圖示，或匯入透明三聯 PNG 一次替換三種飽足感貓咪。"],
+        ["儲存擺盤照或原始照片", "拍攝或匯入照片後，如果能擺盤，可左右滑動切換擺盤照和原始照片。點綠色勾號儲存目前樣式。選擇原始照片時，日記會維持照片的方向和比例。"],
+        ["從歷史回顧回到日記", "從「今天」向下拉可查看最近的歷史日期。連續橫滑天體可循環查看日、月、年，切回地球時會恢復日記時間軸。修正了從「今天」再次下拉時畫面跳回的問題，英文月、年檢視的圖例也增加了間距。"],
+        ["分享或刪除今天的餐點", "補記飽足感後，向右滑動今天的餐點即可開啟分享預覽。向左滑動可刪除今天的餐點，並在提示消失前復原。昨天和更早的餐點仍可查看和補記。"]
+      ],
+      "demos": ["從今天進入歷史，切換月、年檢視並回到日記", "點一下首頁貓咪進入設定並開啟 1.1 更新日誌"]
+    },
+    "en": {
+      "sections": [
+        ["Settings and personalization", "Tap the cat on Today to change appearance, language, and haptics. Under Support, you can read the privacy policy, help, and release notes. A one-time purchase unlocks alternate app icons and lets you import a transparent PNG with all three fullness cats."],
+        ["Save the plated photo or the original", "After taking or importing a meal photo, swipe between the plated version and the original when plating is available. Tap the green checkmark to keep the version on screen. If you save the original, the journal preserves its orientation and proportions."],
+        ["Return to your journal from history", "Pull down from Today to see your most recent past day. Keep swiping the orbit to cycle through day, month, and year. When Earth returns, the daily timeline comes back. Reopening history from Today keeps the timeline in place, and the English month and year legends have more room."],
+        ["Share or delete a meal from today", "Once you record fullness, swipe right on today's meal to preview sharing. Swipe left to delete it, with time to undo. You can still browse earlier meals and update their fullness ratings."]
+      ],
+      "demos": ["Open history from Today, cycle through month and year, and return to the daily journal", "Tap the cat on Today to open Settings and read the 1.1 release notes"]
+    }
+  }
+}

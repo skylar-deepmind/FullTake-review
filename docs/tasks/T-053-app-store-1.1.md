@@ -1,0 +1,21 @@
+# T-053 FullTake 1.1 正式发版准备
+
+2026-12-07，用户选定当天修好的构建作为正式版基础，并要求准备更新日志、商店宣传图和官网更新。美国 App Store 公开记录当前为 1.0。正式候选沿用装机 1.1（44）的应用源码 `cd98e68`，加入三语更新日志，使用 1.1（45）。测试构建 1.1（41）对应较早的应用源码 `1f61388`。
+
+## 正式构建
+
+- Xcode 26.3 通用 iPhone Release 签名归档成功，从归档导出 App Store 分发 IPA。已核对主应用 `com.fulltake.app` 与实时活动扩展 `com.fulltake.app.mealactivity` 都是 1.1（45），最低 iOS 17.0，分发包通过深度签名验证并含隐私清单。导出为 App Store Connect 分发，未限定内部测试。[归档](../../DerivedData/Verification/T-053/FullTake-1.1-45.xcarchive) · [IPA](../../DerivedData/Verification/T-053/AppStoreExport/FullTake.ipa) · [包体核验](../../DerivedData/Verification/T-053/bundle-verification.txt)
+- 本轮验收选定设置及更新日志，完整回归同时覆盖新版本涉及的餐照预览、餐照权限、历史导航和个性化。涉及交互的真机数据保留和历史实装定稿沿用构建 44 的记录。[真机与定稿](T-051-english-legend-spacing.md)
+- 与正式候选对应的应用和测试源码在 iPhone 16 Pro 模拟器（iOS 18.6）完成共享 scheme 回归，38 项通过，0 项失败，按设备条件跳过 2 项真机相机用例和 1 项灵动岛用例。iPhone 17 Pro 模拟器（iOS 26.3.1）补跑灵动岛确认保存和切回日视图，2 项通过。本轮未在 iPhone 上安装构建 45 或补跑实拍。[完整回归](../../DerivedData/Verification/T-053/Regression-iOS18.xcresult) · [iOS 26 专项](../../DerivedData/Verification/T-053/Focused-iOS26.xcresult)
+
+## 发布资料
+
+- 应用内三语更新日志有 1.1 和 1.0 两个条目，倒序展示。商店「此版本的新内容」、更新版审核步骤与截图顺序准备在[商店更新资料](../app-store/Release-1.1.md)。官网三语详版保存在[更新页内容](../app-store/Updates-1.1.json)。
+- 使用 1.1（45）的界面源码和首发演示餐照，在隔离的 Debug 采集包中获取三语原生截图。采集用例在 iPhone 17 Pro Max 模拟器通过。已检查 15 个画面，输出 1320 × 2868 和 1206 × 2622 两组无透明通道 PNG，另留 3 张内购审核图。[商店截图总览](../../DerivedData/Verification/T-053/AppStoreScreenshots/ContactSheet.jpg) · [商店截图包](../../DerivedData/Verification/T-053/FullTake-1.1-StoreScreenshots.zip) · [内购审核图](../../DerivedData/Verification/T-053/InAppPurchaseReview/) · [采集结果](../../DerivedData/Verification/T-053/StorePhotos.xcresult)
+- 用 iPhone 17 Pro 模拟器录制历史、设置和分享演示，重录对应三个 README GIF。简体中文商店预览长 24.1 秒，为 886 × 1920、30 fps、H.264 和双声道 AAC，逐段核对历史切换、更新日志及分享预览。[录制结果](../../DerivedData/Verification/T-053/ReleaseDemoPhotos.xcresult) · [商店预览](../../DerivedData/Verification/T-053/Demos/FullTake-1.1-AppPreview-zh-Hans.mp4) · [Apple 预览规格](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/)
+- 官网本地发布包新增「更新日志」导航及三语 1.1 详版，配两段简体中文原生 GIF 和三语说明。核对支持、隐私、更新页共 12 条 HTTP 路径，确认站内链接和演示可访问。Cloudflare 生产部署待正式版发布。[官网包](../../DerivedData/Verification/T-053/fulltake-support-1.1.zip) · [验证报告](../../DerivedData/Verification/T-053/website-verification.json)
+
+## 发版待办
+
+- App Store Connect 当前要求重新登录。正式送审前核对 `com.fulltake.app.personalization` 的商品、正式价格和付费协议状态。项目只确认过一次性购买方式，Xcode 的 0.99 为测试价格。首个非消耗型内购需与版本一起送审。[Apple 内购送审说明](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase)
+- 审核通过后按手动发布流程协调正式版和官网更新。当前未上传 45，未提交审核，也未部署官网生产版本。

@@ -503,6 +503,7 @@ private struct ReleaseNote: Identifiable {
     let summary: LocalizedStringResource
 
     static let entries: [Self] = [
+        Self(id: "1.1", heading: "1.1 · 设置与日记改进", summary: "release.1.1.summary"),
         Self(id: "1.0", heading: "1.0 · 首个版本", summary: "release.1.0.summary")
     ].sorted { $0.id.compare($1.id, options: .numeric) == .orderedDescending }
 }

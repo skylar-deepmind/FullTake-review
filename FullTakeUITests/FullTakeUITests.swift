@@ -235,6 +235,45 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
+    func testEnglishHistoryLegendHasSevenPointsOfExtraSpacing() {
+        continueAfterFailure = false
+        let languages = [
+            ("en", "Yesterday", "Still hungry", "Stuffed", 7.0),
+            ("zh-Hans", "昨天", "还饿", "很撑", 0.0),
+            ("zh-Hant", "昨天", "還餓", "很撐", 0.0),
+        ]
+        for (language, yesterdayLabel, hungryLabel, fullLabel, offset) in languages {
+            let app = launch(seed: true, archive: true, language: language)
+            let timeline = app.scrollViews["meal-timeline"]
+            let orbit = app.buttons["journal-orbit"]
+            let legend = app.staticTexts.containing(NSPredicate(
+                format: "label CONTAINS %@ AND label CONTAINS %@", hungryLabel, fullLabel
+            )).firstMatch
+            XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
+            pullHistory(timeline, by: 190)
+            XCTAssertTrue(app.staticTexts[yesterdayLabel].waitForExistence(timeout: 3))
+            let orbitTop = orbit.frame.minY
+            let dayContentTop = timeline.frame.minY
+            XCTAssertFalse(legend.exists)
+
+            for stage in ["Month", "Year"] {
+                orbit.tap()
+                XCTAssertTrue(legend.waitForExistence(timeout: 3))
+                screenshot("Legend-\(language)-\(stage)")
+                XCTAssertEqual(orbit.frame.minY, orbitTop, accuracy: 0.5)
+                XCTAssertEqual(legend.frame.minY - orbitTop, 44 + offset, accuracy: 0.5)
+                XCTAssertEqual(timeline.frame.minY - dayContentTop, offset == 0 ? 0 : 6, accuracy: 0.5)
+            }
+
+            orbit.tap()
+            XCTAssertTrue(app.staticTexts[yesterdayLabel].waitForExistence(timeout: 3))
+            XCTAssertEqual(timeline.frame.minY, dayContentTop, accuracy: 0.5)
+            XCTAssertFalse(legend.exists)
+            app.terminate()
+        }
+    }
+
+    @MainActor
     func testArchiveCyclesBothWaysAndOpensWeekRecords() {
         continueAfterFailure = false
         let app = launch(seed: true, archive: true)

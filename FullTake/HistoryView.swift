@@ -198,14 +198,18 @@ struct HistoryView: View {
     }
 
     private var header: some View {
-        ZStack(alignment: .topLeading) {
+        let spacesEnglishLegend = mode != .day && settings.language == .english
+        return ZStack(alignment: .topLeading) {
             if archivesVisible {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("历史回顾")
                         .font(.title2.bold())
                         .accessibilityAddTraits(.isHeader)
                         .frame(height: 44, alignment: .center)
-                    if mode != .day { JournalLegend() }
+                    if mode != .day {
+                        JournalLegend()
+                            .padding(.top, spacesEnglishLegend ? 7 : 0)
+                    }
                 }
                 JournalOrbit(mode: mode, motion: reduceMotion ? nil : orbitMotion) { switchMode(by: 1) }
                     .modifier(archiveSwipe)
@@ -214,7 +218,7 @@ struct HistoryView: View {
                 settingsEntry
             }
         }
-        .frame(height: 68, alignment: .top)
+        .frame(height: spacesEnglishLegend ? 74 : 68, alignment: .top)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 24)
         .animation(animation, value: archivesVisible)

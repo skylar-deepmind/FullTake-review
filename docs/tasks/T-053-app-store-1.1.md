@@ -15,6 +15,11 @@
 - 用 iPhone 17 Pro 模拟器录制历史、设置和分享演示，重录对应三个 README GIF。简体中文商店预览长 24.1 秒，为 886 × 1920、30 fps、H.264 和双声道 AAC，逐段核对历史切换、更新日志及分享预览。[录制结果](../../DerivedData/Verification/T-053/ReleaseDemoPhotos.xcresult) · [商店预览](../../DerivedData/Verification/T-053/Demos/FullTake-1.1-AppPreview-zh-Hans.mp4) · [Apple 预览规格](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/)
 - 官网本地发布包新增「更新日志」导航及三语 1.1 详版，配两段简体中文原生 GIF 和三语说明。核对支持、隐私、更新页共 12 条 HTTP 路径，确认站内链接和演示可访问。Cloudflare 生产部署待正式版发布。[官网包](../../DerivedData/Verification/T-053/fulltake-support-1.1.zip) · [验证报告](../../DerivedData/Verification/T-053/website-verification.json)
 
+## 商店宣传图改版
+
+- 2026-12-07 按用户指定参考 ChatGPT 当前 App Store 截图。用 1.1（45）的五个应用场景制作居中渐变、暖白左对齐、标题下置三版。三版各有简中、繁中、英语及两种尺寸，完整保留主要界面内容。[版式对照](../../DerivedData/Verification/T-053/StorePromotions/Compare-zh-Hans.jpg) · [官方风格参考](https://apps.apple.com/us/app/chatgpt/id6448311069) · [Apple 截图指引](https://developer.apple.com/help/app-review/guideline-reference/2-3-3-screenshots/)
+- 已检查三版文字、画面和视觉顺序，90 张 PNG 均为不含透明通道的 RGB，尺寸为 1320 × 2868 或 1206 × 2622。浏览器核对桌面和 390 px 视口、三语切换及原图链接。准备以 A 版录入 App Store Connect。[本地对照](http://127.0.0.1:8177/) · [生成源](../../DerivedData/Verification/T-053/StorePromotions/render.swift) · [规格报告](../../DerivedData/Verification/T-053/StorePromotions/image-validation.json)
+
 ## 发版待办
 
 - App Store Connect 当前要求重新登录。正式送审前核对 `com.fulltake.app.personalization` 的商品、正式价格和付费协议状态。项目只确认过一次性购买方式，Xcode 的 0.99 为测试价格。首个非消耗型内购需与版本一起送审。[Apple 内购送审说明](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase)

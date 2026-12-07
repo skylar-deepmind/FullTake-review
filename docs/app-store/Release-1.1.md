@@ -32,3 +32,5 @@ To check the updated history flow on a fresh install, import a meal photo taken 
 ## 商店素材顺序
 
 今天、餐照预览、历史月视图、分享预览、设置。简体中文、繁体中文和英语（美国）各一套，提供大屏和中屏尺寸。个性化锁定页单独用于内购审核。另有简体中文竖屏应用预览，展示历史切换、设置更新日志和分享预览。[截图总览](../../DerivedData/Verification/T-053/AppStoreScreenshots/ContactSheet.jpg) · [截图包](../../DerivedData/Verification/T-053/FullTake-1.1-StoreScreenshots.zip) · [应用预览](../../DerivedData/Verification/T-053/Demos/FullTake-1.1-AppPreview-zh-Hans.mp4)
+
+商店宣传图使用上述五张 1.1（45）原生画面，配简中、繁中和英语短标题。当前送审用稿为 A 版，参考 ChatGPT 商店图的居中标题、柔和渐变和浮起的浅色边框。B 版使用暖白底和左对齐标题。C 版先展示界面，短标题排在下方。每版都有三语和两种尺寸。[三版对照](../../DerivedData/Verification/T-053/StorePromotions/Compare-zh-Hans.jpg) · [A 版](../../DerivedData/Verification/T-053/StorePromotions/FullTake-1.1-A-Soft-Gradient.zip) · [B 版](../../DerivedData/Verification/T-053/StorePromotions/FullTake-1.1-B-Warm-Editorial.zip) · [C 版](../../DerivedData/Verification/T-053/StorePromotions/FullTake-1.1-C-Image-First.zip) · [ChatGPT 商店页](https://apps.apple.com/us/app/chatgpt/id6448311069)

@@ -199,25 +199,36 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
-    func testPendingAndCompletedMealsOpenTheSystemShareSheet() {
+    func testOnlyCompletedMealsFromTodayOpenTheSystemShareSheet() {
         continueAfterFailure = false
         let app = launch(seed: true)
-        revealShare(app, row: row(app, "breakfast"))
-        screenshot("分享预览-早餐")
+        let lunch = row(app, "lunch")
+        XCTAssertTrue(lunch.waitForExistence(timeout: 5))
+        revealShare(app, row: lunch)
+        screenshot("今天已补记-合成图预览")
         openShareSheet(app)
-        screenshot("04-原照片系统分享")
+        screenshot("今天已补记-系统分享")
         app.buttons["header.closeButton"].tap()
 
-        revealShare(app, row: row(app, "lunch"))
-        screenshot("分享预览-午餐")
-        openShareSheet(app)
-        screenshot("05-合成图系统分享")
-        app.buttons["header.closeButton"].tap()
+        let breakfast = row(app, "breakfast")
+        horizontalDrag(breakfast, from: 0.21, to: 0.71)
+        XCTAssertFalse(app.buttons["preview-share"].exists)
+        XCTAssertFalse(app.buttons["share-meal"].exists)
+        horizontalDrag(breakfast, from: 0.74, to: 0.54)
+        let delete = app.buttons["delete-meal"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        screenshot("今天待补记-仅显示删除")
+        delete.tap()
+        let undo = app.buttons["undo-meal-deletion"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertTrue(breakfast.waitForNonExistence(timeout: 5))
+        undo.tap()
+        XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
+        XCTAssertTrue(breakfast.label.contains("待补记"))
 
-        let dinner = row(app, "dinner")
-        if !dinner.isHittable { app.scrollViews["meal-timeline"].swipeUp() }
-        revealShare(app, row: dinner)
-        screenshot("分享预览-晚餐")
+        scrubFullness(paw(app, kind: "早餐"), by: -48)
+        XCTAssertTrue(breakfast.label.contains("刚刚好"))
+        revealShare(app, row: breakfast)
         openShareSheet(app)
         app.buttons["header.closeButton"].tap()
         XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
@@ -324,7 +335,7 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
-    func testArchiveMealPhotoIsReadOnlyAndClothHasSwipeActions() {
+    func testYesterdayAndEarlierMealsHaveNoShareOrDeleteActions() {
         continueAfterFailure = false
         let app = launch(seed: true, archive: true)
         let timeline = app.scrollViews["meal-timeline"]
@@ -332,6 +343,8 @@ final class FullTakeUITests: XCTestCase {
         pullHistory(timeline, by: 190)
         let orbit = app.buttons["journal-orbit"]
         XCTAssertTrue(orbit.waitForExistence(timeout: 5))
+        assertMealHasNoSwipeActions(app, meal: app.descendants(matching: .any)["meal-2026.11.27-lunch"])
+        screenshot("昨天-无分享或删除")
         timeline.swipeDown()
         let meal = app.descendants(matching: .any)["meal-2026.11.24-lunch"]
         XCTAssertTrue(meal.waitForExistence(timeout: 5))
@@ -343,20 +356,22 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["分享这餐"].exists)
         XCTAssertEqual(orbit.value as? String, "日视图")
         XCTAssertFalse(app.buttons["archive-meal-actions"].exists)
-        screenshot("历史日视图矩形原图")
-        revealShare(app, row: meal)
-        app.buttons["关闭分享预览"].tap()
+        assertMealHasNoSwipeActions(app, meal: meal)
+        screenshot("更早日期-无分享或删除")
 
-        horizontalDrag(meal, from: 0.70, to: 0.50)
-        let delete = app.buttons["delete-meal"]
-        XCTAssertTrue(delete.waitForExistence(timeout: 5))
-        screenshot("历史左滑显示垃圾桶")
-        delete.tap()
-        let undo = app.buttons["undo-meal-deletion"]
-        XCTAssertTrue(undo.waitForExistence(timeout: 5))
-        XCTAssertTrue(meal.waitForNonExistence(timeout: 5))
-        undo.tap()
-        XCTAssertTrue(meal.waitForExistence(timeout: 5))
+        orbit.swipeLeft()
+        let months = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "archive-month-"))
+        XCTAssertTrue(months.firstMatch.waitForExistence(timeout: 5))
+        months.element(boundBy: months.count - 1).tap()
+        let days = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "archive-day-"))
+        XCTAssertTrue(days.firstMatch.waitForExistence(timeout: 5))
+        days.element(boundBy: days.count - 1).tap()
+        let todayLunch = row(app, "lunch")
+        XCTAssertTrue(todayLunch.waitForExistence(timeout: 5))
+        if todayLunch.frame.midY > timeline.frame.maxY - 12 { timeline.swipeUp() }
+        XCTAssertTrue(todayLunch.isHittable)
+        revealShare(app, row: todayLunch)
+        app.buttons["关闭分享预览"].tap()
     }
 
     @MainActor
@@ -496,8 +511,11 @@ final class FullTakeUITests: XCTestCase {
             XCTAssertFalse(app.navigationBars.firstMatch.exists)
             XCTAssertFalse(originalPage.exists)
             XCTAssertEqual(pending.firstMatch.value as? String, "原图")
-            revealShare(app, row: pending.firstMatch)
-            app.buttons["关闭分享预览"].tap()
+            horizontalDrag(pending.firstMatch, from: 0.22, to: 0.69)
+            XCTAssertFalse(app.buttons["preview-share"].exists)
+            XCTAssertFalse(app.buttons["share-meal"].exists)
+            horizontalDrag(pending.firstMatch, from: 0.74, to: 0.54)
+            XCTAssertTrue(app.buttons["delete-meal"].waitForExistence(timeout: 5))
             app.terminate()
         }
     }
@@ -934,6 +952,19 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["preview-share"].waitForExistence(timeout: 5))
         app.buttons["preview-share"].tap()
         XCTAssertTrue(app.staticTexts["分享这餐"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func assertMealHasNoSwipeActions(_ app: XCUIApplication, meal: XCUIElement) {
+        XCTAssertTrue(meal.waitForExistence(timeout: 5))
+        XCTAssertTrue(meal.isHittable)
+        horizontalDrag(meal, from: 0.20, to: 0.72)
+        XCTAssertFalse(app.buttons["preview-share"].exists)
+        XCTAssertFalse(app.buttons["share-meal"].exists)
+        horizontalDrag(meal, from: 0.77, to: 0.23)
+        XCTAssertFalse(app.buttons["delete-meal"].exists)
+        XCTAssertFalse(app.buttons["undo-meal-deletion"].exists)
+        XCTAssertTrue(meal.isHittable)
     }
 
     @MainActor

@@ -263,7 +263,7 @@ final class MealTests: XCTestCase {
     }
 
     @MainActor
-    func testShareUsesOriginalBytesUntilFullnessIsSavedThenRendersCaptureDay() throws {
+    func testShareRequiresFullnessAndRendersCaptureDay() throws {
         let root = temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
         let store = MealStore(root: root)
@@ -273,17 +273,15 @@ final class MealTests: XCTestCase {
         ))
         let photoURL = store.photoURL(for: original)
 
-        let pending = try ShareImage.prepare(meal: original, original: photoURL, in: root)
-        XCTAssertEqual(pending.pendingCloth, original.kind)
-        XCTAssertEqual(try Data(contentsOf: pending.fileURL), photo)
-        pending.discard()
-        XCTAssertFalse(FileManager.default.fileExists(atPath: pending.fileURL.path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: photoURL.path))
+        let beforeShare = try Set(FileManager.default.contentsOfDirectory(atPath: root.path))
+        XCTAssertThrowsError(try ShareImage.prepare(meal: original, original: photoURL, in: root))
+        XCTAssertEqual(try Set(FileManager.default.contentsOfDirectory(atPath: root.path)), beforeShare)
+        XCTAssertEqual(try Data(contentsOf: photoURL), photo)
 
         try store.recordFullness(.tooFull, for: original.id)
         let meal = try XCTUnwrap(MealStore(root: root).meals.first)
         let completed = try ShareImage.prepare(meal: meal, original: photoURL, in: root)
-        XCTAssertNil(completed.pendingCloth)
+        XCTAssertEqual(completed.mealID, meal.id)
         XCTAssertEqual(completed.fileURL.lastPathComponent, "FullTake-2024.07.05.jpg")
 
         let output = try XCTUnwrap(UIImage(contentsOfFile: completed.fileURL.path)?.cgImage)
@@ -316,6 +314,41 @@ final class MealTests: XCTestCase {
         XCTAssertNotEqual(pixels(output, in: kindRegion), pixels(changedKind, in: kindRegion))
         XCTAssertEqual(pixels(output, in: kindRegion), pixels(changedFullness, in: kindRegion))
         XCTAssertNotEqual(pixels(output, in: catRegion), pixels(changedFullness, in: catRegion))
+    }
+
+    func testJournalActionsFollowTheDisplayedCaptureDayAndExpireAtMidnight() throws {
+        let now = try date("2026-11-28T04:00:00Z")
+        let pending = Meal(capturedAt: try date("2026-11-27T23:35:00Z"), captureTimeZone: timeZone)
+        var completed = pending
+        completed.fullness = .justRight
+        var yesterday = Meal(capturedAt: try date("2026-11-28T03:00:00Z"),
+                             captureTimeZone: try XCTUnwrap(TimeZone(identifier: "America/Los_Angeles")))
+        yesterday.fullness = .justRight
+        let future = Meal(capturedAt: try date("2026-11-29T04:00:00Z"), captureTimeZone: timeZone)
+        let journal = JournalDays(meals: [pending, yesterday, future], now: now, timeZone: timeZone)
+        XCTAssertEqual(journal.recent.first { $0.date == journal.today }?.meals, [pending])
+        XCTAssertEqual(journal.recent.first { $0.date == journal.yesterday }?.meals, [yesterday])
+
+        let pendingActions = journal.actions(for: pending, now: now)
+        XCTAssertTrue(pendingActions.canDelete)
+        XCTAssertFalse(pendingActions.canShare)
+        XCTAssertEqual(pendingActions.clampedOffset(160), 0)
+        XCTAssertEqual(pendingActions.clampedOffset(-160), -152)
+
+        let completedActions = journal.actions(for: completed, now: now)
+        XCTAssertTrue(completedActions.canDelete)
+        XCTAssertTrue(completedActions.canShare)
+        XCTAssertEqual(completedActions.clampedOffset(160), 152)
+
+        let nextMidnight = try date("2026-11-28T16:00:00Z")
+        XCTAssertTrue(journal.actions(for: completed, now: nextMidnight - 1).canShare)
+        for actions in [journal.actions(for: yesterday, now: now), journal.actions(for: future, now: now),
+                        journal.actions(for: completed, now: nextMidnight)] {
+            XCTAssertFalse(actions.canDelete)
+            XCTAssertFalse(actions.canShare)
+            XCTAssertEqual(actions.clampedOffset(-160), 0)
+            XCTAssertEqual(actions.clampedOffset(160), 0)
+        }
     }
 
     @MainActor
@@ -373,9 +406,7 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(whole.image.cgImage?.width, 400)
         XCTAssertNil(whole.vessel)
 
-        let pending = try ShareImage.prepare(meal: meal, original: asset.original, in: root)
-        XCTAssertEqual(Array(try Data(contentsOf: pending.fileURL).prefix(2)), [0xff, 0xd8])
-        pending.discard()
+        XCTAssertThrowsError(try ShareImage.prepare(meal: meal, original: asset.original, in: root))
 
         XCTAssertEqual(meal.photoStyle, .plated)
         XCTAssertNil(meal.prefersOriginalPhoto)

@@ -106,13 +106,20 @@ struct JournalDays {
         self.calendar = calendar
         today = calendar.startOfDay(for: now)
 
-        let grouped = Dictionary(grouping: meals) { meal in
-            var captureCalendar = calendar
-            captureCalendar.timeZone = meal.captureTimeZone
-            let dateParts = captureCalendar.dateComponents([.year, .month, .day], from: meal.capturedAt)
-            return calendar.date(from: dateParts) ?? calendar.startOfDay(for: meal.capturedAt)
-        }
+        let grouped = Dictionary(grouping: meals) { Self.day(of: $0, in: calendar) }
         days = grouped.keys.sorted().map { Day(date: $0, meals: grouped[$0, default: []]) }
+    }
+
+    func actions(for meal: Meal, now: Date) -> JournalMealActions {
+        let isToday = Self.day(of: meal, in: calendar) == calendar.startOfDay(for: now)
+        return JournalMealActions(meal: meal, isToday: isToday)
+    }
+
+    private static func day(of meal: Meal, in calendar: Calendar) -> Date {
+        var captureCalendar = calendar
+        captureCalendar.timeZone = meal.captureTimeZone
+        let dateParts = captureCalendar.dateComponents([.year, .month, .day], from: meal.capturedAt)
+        return calendar.date(from: dateParts) ?? calendar.startOfDay(for: meal.capturedAt)
     }
 
     var yesterday: Date { calendar.date(byAdding: .day, value: -1, to: today) ?? today }
@@ -138,6 +145,20 @@ struct JournalDays {
 
     func week(of date: Date) -> DateInterval? {
         calendar.dateInterval(of: .weekOfYear, for: date)
+    }
+}
+
+struct JournalMealActions: Equatable {
+    let canDelete: Bool
+    let canShare: Bool
+
+    init(meal: Meal, isToday: Bool) {
+        canDelete = isToday
+        canShare = isToday && meal.fullness != nil
+    }
+
+    func clampedOffset(_ distance: CGFloat) -> CGFloat {
+        min(canShare ? 152 : 0, max(canDelete ? -152 : 0, distance))
     }
 }
 

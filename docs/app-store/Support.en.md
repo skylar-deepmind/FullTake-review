@@ -8,7 +8,7 @@ In your journal, touch and hold the paw or cat next to the meal. Slide left or r
 
 **How do I share or delete a meal?**
 
-Swipe right on a meal to open the share preview. Swipe left to delete it. You can restore the meal while Undo is still visible.
+Swipe right on a meal from today after logging fullness to open the share preview. Swipe left on a meal from today to delete it, and tap Undo to restore it. You can still view earlier meals and record how full you felt.
 
 **Contact support**
 

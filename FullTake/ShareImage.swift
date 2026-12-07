@@ -3,36 +3,28 @@ import UIKit
 
 struct ShareImage: Identifiable {
     let fileURL: URL
-    let pendingCloth: MealKind?
+    let mealID: Meal.ID
     var id: URL { fileURL }
     private static let cache = URL.temporaryDirectory.appending(path: "MealShares", directoryHint: .isDirectory)
+    private enum PreparationError: Error { case fullnessRequired }
 
     @MainActor
     static func prepare(meal: Meal, original: URL, artwork: MealPhotoAsset? = nil,
                         in directory: URL = cache, satietyArtwork: [Fullness: UIImage] = [:]) throws -> Self {
+        guard let fullness = meal.fullness else { throw PreparationError.fullnessRequired }
         let files = FileManager.default
         let folder = directory.appending(path: "FullTake-\(UUID())", directoryHint: .isDirectory)
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
         let file = folder.appending(path: "FullTake-\(meal.shareDateLabel).jpg")
         do {
-            if let fullness = meal.fullness {
-                let preview = artwork?.artwork(maxPixels: 1280, originalOnly: false)
-                guard let photo = preview?.image ?? MealPhoto.thumbnail(at: original, maxPixels: 1280) else {
-                    throw CocoaError(.fileReadCorruptFile)
-                }
-                let image = try compose(photo: photo, plated: preview?.vessel == nil ? nil : preview,
-                                        meal: meal, fullness: fullness, satietyArtwork: satietyArtwork)
-                try image.write(to: file, options: .atomic)
-            } else if original.pathExtension == MealPhotoFormat.heic.filenameSuffix {
-                guard let photo = MealPhoto.thumbnail(at: original, maxPixels: 2560),
-                      let data = photo.jpegData(compressionQuality: 0.96) else {
-                    throw CocoaError(.fileReadCorruptFile)
-                }
-                try data.write(to: file, options: .atomic)
-            } else {
-                try files.copyItem(at: original, to: file)
+            let preview = artwork?.artwork(maxPixels: 1280, originalOnly: false)
+            guard let photo = preview?.image ?? MealPhoto.thumbnail(at: original, maxPixels: 1280) else {
+                throw CocoaError(.fileReadCorruptFile)
             }
-            return Self(fileURL: file, pendingCloth: meal.fullness == nil ? meal.kind : nil)
+            let image = try compose(photo: photo, plated: preview?.vessel == nil ? nil : preview,
+                                    meal: meal, fullness: fullness, satietyArtwork: satietyArtwork)
+            try image.write(to: file, options: .atomic)
+            return Self(fileURL: file, mealID: meal.id)
         } catch {
             try? files.removeItem(at: folder)
             throw error

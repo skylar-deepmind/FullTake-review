@@ -71,7 +71,7 @@ struct JournalArchive: View {
                     journal.days.filter { interval.contains($0.date) && $0.date < interval.end }
                 } ?? journal.precedingDays
                 ForEach(journal.months(containing: days)) { month in
-                    JournalDailySection(month: month, calendar: calendar, store: store,
+                    JournalDailySection(month: month, calendar: calendar, today: journal.today, store: store,
                                         revealedMeal: $revealedMeal, onFullness: onFullness,
                                         onShare: onShare, onDelete: onDelete)
                 }
@@ -224,6 +224,7 @@ struct JournalArchive: View {
 struct JournalDailySection: View {
     let month: JournalDays.Month
     let calendar: Calendar
+    let today: Date
     let store: MealStore
     @Binding var revealedMeal: Meal.ID?
     let onFullness: (JournalFullnessAction) -> Void
@@ -248,7 +249,7 @@ struct JournalDailySection: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                     ForEach(day.tables, id: \.first?.id) { meals in
-                        table(meals: meals)
+                        table(meals: meals, isToday: day.date == today)
                     }
                 }
                 .journalArchiveAnchor(day.date)
@@ -258,11 +259,12 @@ struct JournalDailySection: View {
         .id(month.date)
     }
 
-    private func table(meals: [Meal]) -> some View {
+    private func table(meals: [Meal], isToday: Bool) -> some View {
         HStack(spacing: 0) {
             ForEach(meals) { meal in
                 JournalMealSwipe(meal: meal, asset: store.photoAsset(for: meal),
                                  placement: .archive(mealCount: meals.count, last: meal.id == meals.last?.id),
+                                 actions: JournalMealActions(meal: meal, isToday: isToday),
                                  revealedMeal: $revealedMeal, onFullness: onFullness,
                                  onShare: { onShare(meal) }, onDelete: { onDelete(meal) })
                 .id(meal.id)

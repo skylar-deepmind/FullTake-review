@@ -4,7 +4,7 @@ FullTake 是一款以餐食照片和小猫饱腹状态为核心的轻量用餐�
 
 ## 设计参照
 
-应用界面和交互的唯一设计参照是 [Figma · FullTake 应用设计定稿](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791)。可编辑画板与当前原型连线都在该页。早期手势预览、旧 Figma 页面、本地设计和会话原型保留作历史记录。
+查看「最新版本」时，统一打开 [Figma · FullTake 应用设计定稿](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791)。这是当前已验收构建的唯一设计参照，可编辑画板与当前原型连线都在该页。工作稿和历史方案只在评审或回查时打开。定稿与构建的同步和验收按[设计定稿与构建对齐](docs/task-workflow.md#设计定稿与构建对齐)执行。
 
 ## 项目文档
 

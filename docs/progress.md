@@ -359,3 +359,9 @@
 ## T-043 同步 Figma 定稿并分发内部 TestFlight
 
 - 状态 **已完成**。已原位同步唯一设计稿。1.1（41）已上传为内部 TestFlight 构建并分发至「FullTake 内部测试」，群组显示「正在测试」。[设计同步和分发记录](tasks/T-043-figma-testflight.md)
+
+## T-044 历史回顾太阳入场方向
+
+- 状态 **待收尾**，三版交互预览已交付，待选定动效后实装和验收。
+- 现有太阳横坐标从月档的 59 或日档的 99 插值到年档的 77，太阳的入场方向因此由前一档决定。沿用三档静态构图，交付太阳跟手、整组横移、弧线接力三版。
+- 浏览器逐帧核对三版左右进年时的太阳位移和最终落点，并核对短拖回弹、反向循环、单指触摸、减少动态效果和 320 px 深色画面。[浏览器验证](../DerivedData/Verification/T-044/browser-verification.json) · [年档画面](../DerivedData/Verification/T-044/year-dark-settled-320.png)

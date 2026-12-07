@@ -420,5 +420,6 @@
 
 ## T-053 FullTake 1.1 正式发版准备
 
-- 状态 **待收尾**。基于当天装机 1.1（44）的源码签名导出正式候选 1.1（45）。已备齐三语应用内及商店更新文案、两种尺寸的商店截图、简中商店预览、官网更新包和 README 演示。完整回归 38 项通过，iOS 26 专项 2 项通过。待登录 App Store Connect 核对正式内购配置并送审，官网随正式版上线。[商店更新资料](app-store/Release-1.1.md) · [发布准备与验证](tasks/T-053-app-store-1.1.md)
-- 用户确定 A 版送审只用三张，依次展示用餐日记、五个月的历史和装盘餐照分享。预览和送审包均已恢复为三张，三语、大中屏共 18 张已核对，待录入 App Store Connect。[宣传图定稿](../DerivedData/Verification/T-053/StorePromotions/A-Final/Overview.jpg) · [送审素材](app-store/Release-1.1.md#商店素材顺序)
+- 状态 **待收尾**。基于当天装机 1.1（44）的源码签名导出正式候选 1.1（45），已上传 App Store Connect，等待 Apple 完成处理。完整回归 38 项通过，iOS 26 专项 2 项通过。官网更新包和 README 演示已备齐，官网随正式版上线。[发布准备与验证](tasks/T-053-app-store-1.1.md)
+- 1.1 草稿已录入三语更新文案、简中预览及三语大中屏共 18 张定稿。每组依次展示用餐日记、五个月的历史和装盘餐照分享。1.1 草稿 · [宣传图定稿](../DerivedData/Verification/T-053/StorePromotions/A-Final/Overview.jpg)
+- 已创建「个性化」一次性内购草稿，保存美国区 US$0.99 及三语资料。等待账户持有人更新法律实体信息并使付费 App 协议生效，再与 1.1 一起送审。内购草稿

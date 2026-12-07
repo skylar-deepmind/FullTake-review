@@ -24,7 +24,13 @@
 - 按用户要求补充小猫饱腹感和餐照自动装盘，A 版一度增至五张。使用 1.1（45）对应源码和此前生成的实际装盘结果，三语验证松饼默认打开装盘页、能切换原图并保存，以及饭碗记录通过真实补记入口选中「刚刚好」并写回。两张新增宣传图沿用 A 版边框和单行标题。[历史备选图](../../DerivedData/Verification/T-053/StorePromotions/Features/Assembled/New-Features.jpg) · [松饼装盘采集](../../DerivedData/Verification/T-053/StorePromotions/Features/FeatureScreenshots.xcresult) · [小猫补记采集](../../DerivedData/Verification/T-053/StorePromotions/Features/CatScreenshots.xcresult)
 - 用户最终选定三张，回到用餐日记、五个月的历史回顾、装盘后的分享。已恢复本地预览和送审压缩包，核对三语、大中屏共 18 张与上一轮确认的三张版逐字节一致。[送审压缩包](../../DerivedData/Verification/T-053/StorePromotions/FullTake-1.1-A-Final.zip)
 
+## App Store Connect 草稿
+
+- 2026-12-07 19:12（北京时间），通过 Xcode 26.3 Organizer 将已核对的正式归档 1.1（45）上传至 App Store Connect。上传保留构建号，未启用仅供 TestFlight 内部测试。Organizer 报告上传成功，提示自 2027 年 4 月起需使用 iOS 27 SDK。后台已列出 45，最新状态为「正在处理」，尚未关联 1.1 草稿。[上传结果](../../DerivedData/Verification/T-053/asc-upload-45-receipt.txt)
+- iOS 1.1 草稿为「准备提交」。已录入简体中文、繁体中文和美国英语的新版本文案及英文审核备注。两个 iPhone 尺寸均已上传三语三张定稿，简中另有一段商店预览，保留审核通过后手动发布。1.1 草稿
+- 已建立一次性非消耗型内购 `com.fulltake.app.personalization`。用户确认美国为基础地区，已保存并在价格表核对美国售价 US$0.99。已录入三语名称和描述、英文审核截图及操作说明，供应范围排除中国大陆。内购草稿
+
 ## 发版待办
 
-- App Store Connect 当前要求重新登录。正式送审前核对 `com.fulltake.app.personalization` 的商品、正式价格和付费协议状态。项目只确认过一次性购买方式，Xcode 的 0.99 为测试价格。首个非消耗型内购需与版本一起送审。[Apple 内购送审说明](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase)
-- 审核通过后按手动发布流程协调正式版和官网更新。当前未上传 45，未提交审核，也未部署官网生产版本。
+- App Store Connect 的付费 App 协议状态为「新」，商务页要求账户持有人先更新法律实体信息。等待账户持有人更新信息、签署协议并按后台提示完成所需资料，核对协议生效。商务页 · [Apple 协议说明](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements)
+- 构建处理完成后关联 1.1（45）。待付费 App 协议生效，将首次内购和 1.1 一起提交审核，通过后按手动发布流程协调正式版和官网生产更新。[Apple 内购送审说明](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase)

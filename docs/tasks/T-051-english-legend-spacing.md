@@ -9,4 +9,6 @@
 
 Figma 历史回顾定稿已加入英文月、年两个可编辑页头。复核图例纵坐标为页头内 `51 pt`，天体纵坐标为 `0 pt`，对应本地构建 `1.0（1）` 和源码 `cd98e68`。英文样张使用 Inter 近似原生系统字体，实装坐标以模拟器量测为准。[Figma 英文页头](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=489-2158)
 
-最新定稿页头已通过 Figma 渲染核对。浏览器已尝试定稿页、英文页头直达链接及上一命名版本，编辑器工具栏均未完成载入。命名版本待保存。本轮验收使用本地构建和模拟器。
+2026-12-07 签名 Release `1.1（44）` 已从 `1.1（43）` 原位更新至 iPhone 15 Pro Max 并启动。签名构建检出 `373127c`，应用源码对应 `cd98e68`。安装前后 8 条餐记录和 23 个餐照及记录文件匹配，核对了路径、大小和修改时间。英文间距以两台模拟器量测验收，本轮真机核对安装、启动与记录保留。[签名构建](../../DerivedData/Verification/T-051/Device/signed-build.log) · [安装与记录核对](../../DerivedData/Verification/T-051/Device/install-verification.txt)
+
+Figma 编辑器恢复后，定稿页首与英文月、年页头已标记 `1.1（44）`，已打开对应命名版本确认保存。[Figma 命名版本](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=489-2158&version-id=2430152978366284628)

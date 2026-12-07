@@ -26,11 +26,13 @@
 
 ## App Store Connect 草稿
 
-- 2026-12-07 19:12（北京时间），通过 Xcode 26.3 Organizer 将已核对的正式归档 1.1（45）上传至 App Store Connect。上传保留构建号，未启用仅供 TestFlight 内部测试。Organizer 报告上传成功，提示自 2027 年 4 月起需使用 iOS 27 SDK。后台已列出 45，最新状态为「正在处理」，尚未关联 1.1 草稿。[上传结果](../../DerivedData/Verification/T-053/asc-upload-45-receipt.txt)
-- iOS 1.1 草稿为「准备提交」。已录入简体中文、繁体中文和美国英语的新版本文案及英文审核备注。两个 iPhone 尺寸均已上传三语三张定稿，简中另有一段商店预览，保留审核通过后手动发布。1.1 草稿
+- 2026-12-07 19:12（北京时间），通过 Xcode 26.3 Organizer 将已核对的正式归档 1.1（45）上传至 App Store Connect。上传保留构建号，未启用仅供 TestFlight 内部测试。Organizer 报告上传成功，提示自 2027 年 4 月起需使用 iOS 27 SDK。Apple 已完成构建处理，已将 45 关联到 iOS 1.1 草稿并保存。[上传结果](../../DerivedData/Verification/T-053/asc-upload-45-receipt.txt)
+- iOS 1.1 草稿已录入简体中文、繁体中文和美国英语的新版本文案及英文审核备注。两个 iPhone 尺寸均已上传三语三张定稿，简中另有一段商店预览，保留审核通过后手动发布。1.1 草稿
 - 已建立一次性非消耗型内购 `com.fulltake.app.personalization`。用户确认美国为基础地区，已保存并在价格表核对美国售价 US$0.99。已录入三语名称和描述、英文审核截图及操作说明，供应范围排除中国大陆。内购草稿
+- 2026-12-07 20:19（北京时间）将 iOS 1.1（45）与 FullTake Personalization 加入同一个 iOS 审核草稿。已在 App 审核重新查看，草稿状态「可供审核」，共两项。发布方式为审核通过后手动发布。联合送审草稿
+- 核对构建对应源码。用户点「解锁个性化」后，应用从 StoreKit 查询同一商品 ID 并发起购买，由 iOS 显示带价格的确认面板。应用验证交易后解锁备用图标和自定义小猫，设置的支持区提供「恢复购买」。已核对既有回归中的个性化锁定和解锁界面、StoreKit 本地测试交易与样式持久化两项均通过。本轮未在 Apple 沙盒中走实际商品购买。[完整回归](../../DerivedData/Verification/T-053/Regression-iOS18.xcresult) · [Apple StoreKit 购买说明](https://developer.apple.com/documentation/storekit/product/purchase%28options%3A%29)
 
 ## 发版待办
 
-- App Store Connect 的付费 App 协议状态为「新」，商务页要求账户持有人先更新法律实体信息。等待账户持有人更新信息、签署协议并按后台提示完成所需资料，核对协议生效。商务页 · [Apple 协议说明](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements)
-- 构建处理完成后关联 1.1（45）。待付费 App 协议生效，将首次内购和 1.1 一起提交审核，通过后按手动发布流程协调正式版和官网生产更新。[Apple 内购送审说明](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase)
+- 提交前等待 App Store Connect 完成前置审核。
+- 付费 App 协议生效后提交含首次内购和 1.1（45）的审核草稿。审核通过后按手动发布流程协调正式版和官网生产更新。[Apple 内购送审说明](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase)

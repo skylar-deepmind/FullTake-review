@@ -394,3 +394,8 @@
 - 修正点「回到今天」后旧滚动定位覆盖下一次历史定位的情况。再次下拉时，等最近的历史日稳定对齐后再接管手动滚动。
 - iOS 18.6 和 26.3.1 都复现原版第二次下拉失败。修复后各连续往返四次，覆盖从日视图和月视图返回。完整回归 36 项通过，3 项受设备条件限制跳过。通用 iPhone Release 构建通过。[复现与验收](tasks/T-048-history-reopening.md)
 - 定稿已补原生验收关键帧，对应 `1.0（1）` 本地构建和源码提交 `d4df2d8`。[Figma 命名版本](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=481-2145&version-id=2430096568260388213)
+
+## T-049 安装三项修复到 iPhone
+
+- 状态 **已完成**。2026-12-07 用 `48c1436` 签名构建 Release 1.1（42），将 iPhone 15 Pro Max 上的 FullTake 1.1（41）原位更新并启动。主应用和灵动岛扩展的版本与签名标识已核对。[签名构建](../DerivedData/Verification/T-049/signed-build.log) · [安装](../DerivedData/Verification/T-049/install.json) · [启动](../DerivedData/Verification/T-049/launch.json)
+- 构建包含 T-044 原位收放、T-046 餐照分享与删除权限、T-048 回到今天后再次下拉。核对 8 条原有餐记录均保留，23 个餐照和记录文件的路径、大小与修改时间一致。本轮真机核对安装和启动，交互沿用各任务已完成的模拟器回归。构建 42 为本地直装。[安装核验](../DerivedData/Verification/T-049/install-verification.txt)

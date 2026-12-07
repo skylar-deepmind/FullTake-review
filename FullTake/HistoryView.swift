@@ -18,8 +18,7 @@ struct HistoryView: View {
     @State private var returningToToday = 0
     @State private var isWaitingForToday = false
     @State private var fixedTodayTop: CGFloat?
-    @State private var historyScrollTarget: HistoryScrollTarget?
-    @State private var placingHistoryEntry = false
+    @State private var historyEntry: HistoryEntry?
     @State private var historyPull = JournalHistoryPull(distance: 0)
     @State private var hasSeenEarlier = false
     @State private var recordedMealID: Meal.ID?
@@ -48,6 +47,16 @@ struct HistoryView: View {
 
     private enum HistoryScrollTarget: Equatable {
         case day(Date), meal(Meal.ID)
+    }
+
+    private struct HistoryEntry: Equatable {
+        let id = UUID()
+        let target: HistoryScrollTarget
+    }
+
+    private struct JournalScrollIdentity: Hashable {
+        let atTimeline: Bool
+        let returnCount: Int
     }
 
     private var journal: JournalDays {
@@ -296,25 +305,21 @@ struct HistoryView: View {
                     .frame(minHeight: geometry.size.height, alignment: .top)
                 }
                 .scrollIndicators(.hidden)
-                .modifier(JournalInitialScrollAnchor(atLatest: atTimeline))
-                .id(atTimeline)
+                .modifier(JournalInitialScrollAnchor(atLatest: atTimeline && returningToToday == 0))
+                .id(JournalScrollIdentity(atTimeline: atTimeline, returnCount: returningToToday))
                 .coordinateSpace(name: "journal-scroll")
                 .highPriorityGesture(MagnifyGesture(minimumScaleDelta: 0.07).onEnded { value in
                     let point = CGPoint(x: value.startAnchor.x * geometry.size.width,
                                         y: value.startAnchor.y * geometry.size.height)
                     zoomArchives(value.magnification, at: point)
                 }, including: archivesVisible ? .all : .none)
-                .onChange(of: returningToToday) {
-                    withAnimation(animation) { proxy.scrollTo(DiaryAnchor.latest, anchor: .bottom) }
-                }
                 .onChange(of: recordedMealID, initial: true) { _, target in
                     guard let target else { return }
                     let today = journal.recent.first { $0.date == journal.today }
                     if today?.meals.contains(where: { $0.id == target }) == true {
                         proxy.scrollTo(DiaryAnchor.latest, anchor: .bottom)
                     } else if atTimeline, !showsEarlier {
-                        showsEarlier = true
-                        historyScrollTarget = .meal(target)
+                        showTimelineHistory(at: .meal(target))
                     } else {
                         withAnimation(animation) { proxy.scrollTo(target, anchor: .bottom) }
                     }
@@ -334,7 +339,12 @@ struct HistoryView: View {
                 .onPreferenceChange(JournalTodayOffset.self, perform: updateDayBoundary)
                 .onPreferenceChange(JournalArchiveFrames.self) { frames in
                     datedFrames = frames
-                    scrollToHistoryEntry(using: proxy)
+                }
+                .onChange(of: atTimeline) { _, isTimeline in
+                    if !isTimeline { historyEntry = nil }
+                }
+                .task(id: atTimeline ? historyEntry : nil) {
+                    if atTimeline, let historyEntry { await placeHistoryEntry(historyEntry, using: proxy) }
                 }
                 .sensoryFeedback(.impact(weight: .medium, intensity: 0.85), trigger: dayBoundaryFeedback) { _, _ in settings.haptics }
             }
@@ -364,7 +374,7 @@ struct HistoryView: View {
                     }
                 }
             }
-            .opacity(historyScrollTarget == nil ? 1 : 0)
+            .opacity(historyEntry == nil ? 1 : 0)
             VStack(alignment: .leading, spacing: 9) {
                 if let today = journal.recent.first(where: { $0.date == journal.today }) {
                     homeDay(today).journalArchiveAnchor(today.date)
@@ -437,11 +447,12 @@ struct HistoryView: View {
             pastDayBoundary = nil
             return
         }
+        guard historyEntry == nil else { return }
         let wasPast = pastDayBoundary == true
         let isPast = todayTop > (wasPast ? 10 : 14)
         pastDayBoundary = isPast
         hasSeenEarlier = hasSeenEarlier || isPast
-        guard !showsCamera, historyScrollTarget == nil else { return }
+        guard !showsCamera else { return }
         if wasPast, !isPast, scrollActivity.isUserScrolling { dayBoundaryFeedback += 1 }
         if hasSeenEarlier, todayTop <= 6 {
             isWaitingForToday = true
@@ -460,7 +471,7 @@ struct HistoryView: View {
                 try await Task.sleep(for: .milliseconds(16))
             }
             try Task.checkCancellation()
-            guard mode == .day, archiveDate == nil, showsEarlier,
+            guard mode == .day, archiveDate == nil, showsEarlier, historyEntry == nil,
                   let viewport = scrollActivity.viewport, let todayTop = scrollActivity.todayTop,
                   todayTop <= 6 else { return }
 
@@ -475,6 +486,8 @@ struct HistoryView: View {
                 if viewport.contentSize.height <= todayHeight + 2 { break }
                 try await Task.sleep(for: .milliseconds(16))
             }
+            try Task.checkCancellation()
+            guard scrollActivity.viewport === viewport else { return }
             viewport.setContentOffset(CGPoint(x: viewport.contentOffset.x, y: offset), animated: false)
             try await Task.sleep(for: .milliseconds(16))
         } catch {
@@ -482,43 +495,59 @@ struct HistoryView: View {
         }
     }
 
-    private func scrollToHistoryEntry(using proxy: ScrollViewProxy) {
-        guard let target = historyScrollTarget, !placingHistoryEntry else { return }
-        switch target {
-        case .day(let date):
-            guard datedFrames[date] != nil, let viewport = scrollActivity.viewport else { return }
-            placingHistoryEntry = true
-            Task { @MainActor in
-                defer { placingHistoryEntry = false }
-                // SwiftUI can publish a date's frame before UIKit updates the scrollable height.
+    private func placeHistoryEntry(_ entry: HistoryEntry, using proxy: ScrollViewProxy) async {
+        do {
+            switch entry.target {
+            case .day(let date):
+                try await alignHistoryDay(date, entry: entry, using: proxy)
+            case .meal(let id):
                 for _ in 0..<12 {
-                    guard historyScrollTarget == target else { return }
-                    viewport.layoutIfNeeded()
-                    if let frame = datedFrames[date] {
-                        let offset = viewport.contentOffset.y + frame.minY
+                    guard historyEntry == entry else { return }
+                    if journal.recent.contains(where: { day in
+                        datedFrames[day.date] != nil && day.meals.contains(where: { $0.id == id })
+                    }) { break }
+                    try await Task.sleep(for: .milliseconds(16))
+                }
+                try Task.checkCancellation()
+                guard historyEntry == entry else { return }
+                proxy.scrollTo(id, anchor: .bottom)
+                try await Task.sleep(for: .milliseconds(16))
+            }
+            guard historyEntry == entry else { return }
+            withAnimation(animation) { historyEntry = nil }
+            updateDayBoundary(scrollActivity.todayTop)
+        } catch {
+            // A newer navigation request takes over the viewport.
+        }
+    }
+
+    private func alignHistoryDay(_ date: Date, entry: HistoryEntry, using proxy: ScrollViewProxy) async throws {
+        var proposedOffset: CGFloat?
+        for _ in 0..<12 {
+            try Task.checkCancellation()
+            guard historyEntry == entry else { return }
+            if let viewport = scrollActivity.viewport {
+                viewport.layoutIfNeeded()
+                if let frame = datedFrames[date] {
+                    let currentOffset = viewport.contentOffset.y
+                    if let proposedOffset, abs(currentOffset - proposedOffset) <= 1 {
+                        if abs(frame.minY) <= 1 { return }
+                    } else {
+                        let offset = currentOffset + frame.minY
                         let maximum = viewport.contentSize.height - viewport.bounds.height + viewport.adjustedContentInset.bottom
                         if offset <= maximum + 1 {
+                            proposedOffset = offset
                             viewport.setContentOffset(CGPoint(x: viewport.contentOffset.x, y: offset), animated: false)
-                            withAnimation(animation) { historyScrollTarget = nil }
-                            return
                         }
                     }
-                    try? await Task.sleep(for: .milliseconds(16))
                 }
-                guard historyScrollTarget == target else { return }
-                proxy.scrollTo(date, anchor: .top)
-                withAnimation(animation) { historyScrollTarget = nil }
             }
-        case .meal(let id):
-            guard journal.recent.contains(where: { day in
-                datedFrames[day.date] != nil && day.meals.contains(where: { $0.id == id })
-            }) else { return }
-            DispatchQueue.main.async {
-                guard historyScrollTarget == target else { return }
-                proxy.scrollTo(id, anchor: .bottom)
-                withAnimation(animation) { historyScrollTarget = nil }
-            }
+            // SwiftUI may publish frames before laying out the inserted days and adjusting the offset.
+            try await Task.sleep(for: .milliseconds(16))
         }
+        guard historyEntry == entry else { return }
+        proxy.scrollTo(date, anchor: .top)
+        try await Task.sleep(for: .milliseconds(16))
     }
 
     private func homeDay(_ day: JournalDays.Day) -> some View {
@@ -581,11 +610,25 @@ struct HistoryView: View {
         focusedDate = nil
         showsEarlier = false
         orbitMotion = nil
-        historyScrollTarget = nil
+        historyEntry = nil
         historyPull = .init(distance: 0)
         isWaitingForToday = false
         fixedTodayTop = nil
+        resetDayBoundary()
         returningToToday += 1
+    }
+
+    private func resetDayBoundary() {
+        hasSeenEarlier = false
+        pastDayBoundary = nil
+        scrollActivity.todayTop = nil
+        datedFrames = [:]
+    }
+
+    private func showTimelineHistory(at target: HistoryScrollTarget) {
+        resetDayBoundary()
+        historyEntry = HistoryEntry(target: target)
+        showsEarlier = true
     }
 
     private func enterArchives() {
@@ -593,8 +636,7 @@ struct HistoryView: View {
         historyPull = .init(distance: 0)
         guard let latest = days.days.last(where: { $0.date < days.today }) else { return }
         if latest.date == days.yesterday || days.precedingDays.contains(where: { $0.date == latest.date }) {
-            showsEarlier = true
-            historyScrollTarget = .day(latest.date)
+            showTimelineHistory(at: .day(latest.date))
         } else {
             selectDay(latest.date)
         }

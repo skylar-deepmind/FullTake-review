@@ -301,6 +301,39 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
+    func testArchiveReopensAfterTappingBackToToday() {
+        continueAfterFailure = false
+        let app = launch(seed: true, archive: true)
+        let timeline = app.scrollViews["meal-timeline"]
+        let today = app.staticTexts["今天"]
+        let yesterday = app.staticTexts["昨天"]
+        let back = app.buttons["back-to-today"]
+        let record = app.buttons["record-meal"]
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        let todayTop = today.frame.minY
+
+        for attempt in 1...4 {
+            let start = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.36))
+            start.press(forDuration: 0.04, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 190)),
+                        withVelocity: .fast, thenHoldForDuration: 0)
+            XCTAssertTrue(back.waitForExistence(timeout: 3), "Opening attempt \(attempt) closed before showing history")
+            XCTAssertTrue(yesterday.isHittable, "Opening attempt \(attempt) did not bring yesterday into view")
+            XCTAssertEqual(yesterday.frame.minY, timeline.frame.minY, accuracy: 2)
+            if attempt == 2 {
+                screenshot("第二次下拉对齐历史")
+                let orbit = app.buttons["journal-orbit"]
+                orbit.swipeLeft()
+                XCTAssertEqual(orbit.value as? String, "月视图")
+            }
+            back.tap()
+            XCTAssertTrue(record.waitForExistence(timeout: 3))
+            XCTAssertEqual(today.frame.minY, todayTop, accuracy: 2)
+            XCTAssertFalse(yesterday.isHittable)
+            if attempt == 3 { screenshot("点回到今天后的起始位置") }
+        }
+    }
+
+    @MainActor
     func testOrbitHandoffCyclesWithEitherFirstSwipeAndReturnsAfterShortDrag() {
         continueAfterFailure = false
         let app = launch(seed: true, archive: true)

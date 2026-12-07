@@ -28,7 +28,7 @@ struct HistoryView: View {
     @State private var focusedDate: Date?
     @State private var datedFrames: [Date: CGRect] = [:]
     @State private var forwardDirection: Int?
-    @State private var orbitDrag: CGFloat = 0
+    @State private var orbitMotion: JournalOrbitMotion?
     @State private var pastDayBoundary: Bool?
     @State private var dayBoundaryFeedback = 0
     @State private var scrollActivity = JournalScrollActivity()
@@ -152,10 +152,16 @@ struct HistoryView: View {
             .onChange(of: archivesVisible) { _, visible in
                 if !visible {
                     forwardDirection = nil
-                    orbitDrag = 0
+                    orbitMotion = nil
                 }
                 revealedMeal = nil
             }
+        }
+        .task(id: orbitMotion?.settlement) {
+            guard let settlement = orbitMotion?.settlement else { return }
+            do { try await Task.sleep(for: .seconds(settlement.duration)) } catch { return }
+            guard orbitMotion?.settlement == settlement else { return }
+            orbitMotion = nil
         }
         .task(id: undoableDeletion?.meal.id) {
             guard let deletion = undoableDeletion else { return }
@@ -176,8 +182,7 @@ struct HistoryView: View {
                         .frame(height: 44, alignment: .center)
                     if mode != .day { JournalLegend() }
                 }
-                JournalOrbit(mode: mode, destination: mode.advanced(by: orbitStep(for: orbitDrag)),
-                             progress: reduceMotion ? 0 : min(1, abs(orbitDrag) / 100)) { switchMode(by: 1) }
+                JournalOrbit(mode: mode, motion: reduceMotion ? nil : orbitMotion) { switchMode(by: 1) }
                     .modifier(archiveSwipe)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
@@ -565,7 +570,7 @@ struct HistoryView: View {
         weekMonth = nil
         focusedDate = nil
         showsEarlier = false
-        orbitDrag = 0
+        orbitMotion = nil
         historyScrollTarget = nil
         historyPull = .init(distance: 0)
         isWaitingForToday = false
@@ -597,26 +602,54 @@ struct HistoryView: View {
     }
 
     private func moveOrbit(_ distance: CGFloat) {
-        if archivesVisible { orbitDrag = distance }
+        guard archivesVisible, !reduceMotion else { return }
+        orbitMotion = dragMotion(for: distance)
     }
 
-    private func orbitStep(for distance: CGFloat) -> Int {
-        guard distance != 0 else { return 0 }
-        let direction = distance > 0 ? 1 : -1
+    private func orbitStep(for direction: Int) -> Int {
         return direction == (forwardDirection ?? direction) ? 1 : -1
     }
 
+    private func dragMotion(for distance: CGFloat) -> JournalOrbitMotion? {
+        guard distance != 0 else { return nil }
+        let direction = distance > 0 ? 1 : -1
+        let transition = JournalOrbitTransition(from: mode, to: mode.advanced(by: orbitStep(for: direction)),
+                                                direction: CGFloat(direction))
+        return JournalOrbitMotion(transition: transition, initialProgress: min(1, abs(distance) / 100))
+    }
+
     private func finishOrbit(_ distance: CGFloat, cancelled: Bool) {
-        guard archivesVisible, !cancelled, abs(distance) >= 24 else {
-            withAnimation(orbitSettle) { orbitDrag = 0 }
+        guard archivesVisible else { return }
+        let now = Date.now
+        guard !cancelled, abs(distance) >= 24 else {
+            if let motion = orbitMotion, motion.settlement == nil {
+                orbitMotion = motion.settling(at: now, shouldCommit: false)
+            }
             return
         }
+        guard let motion = dragMotion(for: distance) else { return }
         if forwardDirection == nil { forwardDirection = distance > 0 ? 1 : -1 }
-        switchMode(by: orbitStep(for: distance))
+        orbitMotion = reduceMotion ? nil : motion.settling(at: now, shouldCommit: true)
+        displayMode(motion.transition.to)
     }
 
     private func switchMode(by step: Int) {
         let next = mode.advanced(by: step)
+        animateOrbit(to: next, direction: step * (forwardDirection ?? 1))
+        displayMode(next)
+    }
+
+    private func animateOrbit(to next: JournalArchiveMode, direction: Int) {
+        guard archivesVisible, !reduceMotion, next != mode else {
+            orbitMotion = nil
+            return
+        }
+        let transition = JournalOrbitTransition(from: mode, to: next, direction: CGFloat(direction))
+        let motion = JournalOrbitMotion(transition: transition, initialProgress: 0)
+        orbitMotion = motion.settling(at: .now, shouldCommit: true)
+    }
+
+    private func displayMode(_ next: JournalArchiveMode) {
         let anchor = focusedDate ?? journal.precedingDays.last?.date ?? journal.days.last?.date ?? journal.today
         let date = next == .day ? nearestMealDay(to: anchor) : anchor
         withAnimation(orbitSettle) {
@@ -624,7 +657,6 @@ struct HistoryView: View {
             weekMonth = nil
             archiveDate = next == .day ? date : nil
             mode = next
-            orbitDrag = 0
         }
     }
 
@@ -638,6 +670,7 @@ struct HistoryView: View {
     }
 
     private func selectMonth(_ date: Date) {
+        animateOrbit(to: .month, direction: -(forwardDirection ?? 1))
         withAnimation(animation) {
             focusedDate = journal.months.first(where: { $0.date == date })?.days.first?.date ?? date
             mode = .month
@@ -646,6 +679,7 @@ struct HistoryView: View {
     }
 
     private func selectDay(_ date: Date) {
+        animateOrbit(to: .day, direction: -(forwardDirection ?? 1))
         withAnimation(animation) {
             focusedDate = date
             mode = .day

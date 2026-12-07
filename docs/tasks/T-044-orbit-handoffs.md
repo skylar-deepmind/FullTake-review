@@ -9,3 +9,11 @@
 - **轨道先行**的主天体横移 14 点，轨道更早展开，天体随后就位。
 
 在浏览器对每档出入和两个方向抽样。三版各核对 12 条手势路径，每条 21 个位置。旧与新天体的横坐标均沿手势方向单调变化，轨道保持可见并连续改变宽度。另在 320 px 核对实际拖动、短拖回弹、反向回退、单指触摸、减少动态效果及从年档进入月份。[逐帧与交互结果](../../DerivedData/Verification/T-044/InPlace/browser-motion.json) · [月到年中途画面](../../DerivedData/Verification/T-044/InPlace/unfold-month-year-mid-320.png)
+
+## 原生实装与验收
+
+2026-12-07 用户选定「原位收放」。在原有天体按钮内让天体逐个跟手交接，主天体最多横移 20 点，卫星位置的地球最多横移 9 点。轨道在当地插值变形。松手后从当前进度继续，未过 24 点门槛或手势被取消时回到起始档。开启减少动态效果时直接切换档位。
+
+- 单元测试核对六种起止档位及两个方向，共 252 个位置。所有天体横坐标随方向单调变化，地球不叠出第二颗，轨道轮廓在按钮内连续变宽或变窄。松手和取消都从已拖到的位置开始。
+- iOS 18.6 的 iPhone SE 模拟器验证左右两种起手、连续循环、反向回退和短拖回弹。月切年的录屏关键帧显示，松手前太阳分别在静止落点的左侧和右侧约 10 点，松手后顺着对应方向到位。[专项测试](../../DerivedData/Verification/T-044/Native/Compact.xcresult) · [录屏](../../DerivedData/Verification/T-044/Native/continuous-swipes.mp4) · [关键帧](../../DerivedData/Verification/T-044/Native/handoff-frames.png)
+- 通用 iPhone 无签名 Release 构建及 README 五段 GIF 的链接和体积检查通过。历史回顾 GIF 来自本轮模拟器录屏。[Release 日志](../../DerivedData/Verification/T-044/Native/release.log) · [历史回顾示例](../readme/history.gif)

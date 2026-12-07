@@ -18,6 +18,7 @@
 		A03500000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A03500000000000000000004 /* PrivacyInfo.xcprivacy */; };
 		A03500000000000000000002 /* PrivacyPolicy.md in Resources */ = {isa = PBXBuildFile; fileRef = A03500000000000000000005 /* PrivacyPolicy.md */; };
 		A02702000000000000000002 /* JournalArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02701000000000000000002 /* JournalArchive.swift */; };
+		A0270200000000000000000B /* JournalOrbit.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0270100000000000000000B /* JournalOrbit.swift */; };
 		A02702000000000000000001 /* JournalArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02701000000000000000001 /* JournalArtwork.swift */; };
 		A02210000000000000000001 /* FoodCoverageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02210000000000000000005 /* FoodCoverageModel.swift */; };
 		A02210000000000000000002 /* FoodCoverageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02210000000000000000005 /* FoodCoverageModel.swift */; };
@@ -108,6 +109,7 @@
 		A04000000000000000000001 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		A03500000000000000000004 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A02701000000000000000002 /* JournalArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalArchive.swift; sourceTree = "<group>"; };
+		A0270100000000000000000B /* JournalOrbit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalOrbit.swift; sourceTree = "<group>"; };
 		A02701000000000000000001 /* JournalArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalArtwork.swift; sourceTree = "<group>"; };
 		A02210000000000000000005 /* FoodCoverageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodCoverageModel.swift; sourceTree = "<group>"; };
 		A02210000000000000000006 /* FoodCoverage.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; name = FoodCoverage.mlpackage; path = Models/FoodCoverage.mlpackage; sourceTree = "<group>"; };
@@ -174,6 +176,7 @@
 				F01600000000000000000004 /* Info.plist */,
 				B671BEE15DC9EBC22980A8DA /* HistoryView.swift */,
 				A02701000000000000000002 /* JournalArchive.swift */,
+				A0270100000000000000000B /* JournalOrbit.swift */,
 				A02701000000000000000001 /* JournalArtwork.swift */,
 				59C0B638CA20583E1AC5C558 /* Meal.swift */,
 				F01600000000000000000002 /* MealActivity.swift */,
@@ -404,6 +407,7 @@
 				DF0DCCEF6241BFA1DFF83364 /* FullTakeApp.swift in Sources */,
 				84ED55D683B04EEE595D2C5D /* HistoryView.swift in Sources */,
 				A02702000000000000000002 /* JournalArchive.swift in Sources */,
+				A0270200000000000000000B /* JournalOrbit.swift in Sources */,
 				A02702000000000000000001 /* JournalArtwork.swift in Sources */,
 				85F9B72A7238FA0512B1C137 /* Meal.swift in Sources */,
 				F0160000000000000000000B /* MealActivity.swift in Sources */,

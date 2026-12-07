@@ -290,6 +290,40 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
+    func testOrbitHandoffCyclesWithEitherFirstSwipeAndReturnsAfterShortDrag() {
+        continueAfterFailure = false
+        let app = launch(seed: true, archive: true)
+        let timeline = app.scrollViews["meal-timeline"]
+        XCTAssertTrue(app.staticTexts["今天"].waitForExistence(timeout: 5))
+        let orbit = app.buttons["journal-orbit"]
+
+        for direction: CGFloat in [1, -1] {
+            pullHistory(timeline, by: 190)
+            XCTAssertTrue(orbit.waitForExistence(timeout: 5))
+            XCTAssertEqual(orbit.value as? String, "日视图")
+            let start = orbit.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start.press(forDuration: 0.06, thenDragTo: start.withOffset(CGVector(dx: direction * 19, dy: 0)),
+                        withVelocity: .slow, thenHoldForDuration: 0.30)
+            XCTAssertEqual(orbit.value as? String, "日视图")
+
+            for title in ["月视图", "年视图", "日视图"] {
+                start.press(forDuration: 0.06, thenDragTo: start.withOffset(CGVector(dx: direction * 57, dy: 0)),
+                            withVelocity: .slow, thenHoldForDuration: 0.36)
+                XCTAssertEqual(orbit.value as? String, title)
+                screenshot("天体收放-\(direction > 0 ? "右" : "左")滑-\(title)")
+            }
+            for title in ["年视图", "月视图", "日视图"] {
+                start.press(forDuration: 0.06, thenDragTo: start.withOffset(CGVector(dx: -direction * 57, dy: 0)),
+                            withVelocity: .slow, thenHoldForDuration: 0.25)
+                XCTAssertEqual(orbit.value as? String, title)
+            }
+            app.buttons["back-to-today"].tap()
+            XCTAssertTrue(app.buttons["record-meal"].waitForExistence(timeout: 5))
+            XCTAssertFalse(orbit.exists)
+        }
+    }
+
+    @MainActor
     func testArchiveMealPhotoIsReadOnlyAndClothHasSwipeActions() {
         continueAfterFailure = false
         let app = launch(seed: true, archive: true)

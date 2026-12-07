@@ -10,6 +10,72 @@ import XCTest
 final class MealTests: XCTestCase {
     private let timeZone = TimeZone(identifier: "Asia/Shanghai")!
 
+    func testOrbitHandoffsMoveAllBodiesWithTheGestureAndReshapeTheTrackInPlace() throws {
+        let modes = JournalArchiveMode.allCases
+        let viewport = CGRect(x: 0, y: 0, width: 167, height: 56)
+        for from in modes {
+            for to in modes where from != to {
+                let source = JournalOrbitTransition(from: from, to: from, direction: 0)
+                let target = JournalOrbitTransition(from: to, to: to, direction: 0)
+                let sourceWidth = source.track(at: 0).upper.boundingRect.width
+                let targetWidth = target.track(at: 0).upper.boundingRect.width
+                for direction: CGFloat in [-1, 1] {
+                    let transition = JournalOrbitTransition(from: from, to: to, direction: direction)
+                    let first = transition.planets(at: 0)
+                    let last = transition.planets(at: 1)
+                    XCTAssertEqual(Set(first.map(\.id)).count, first.count)
+                    for rest in source.planets(at: 0) + target.planets(at: 0) {
+                        let endpoint = rest.mode == from ? first : last
+                        let body = try XCTUnwrap(endpoint.first { $0.id == rest.id })
+                        XCTAssertEqual(body.center, rest.center)
+                        XCTAssertEqual(body.size, rest.size, accuracy: 0.001)
+                        XCTAssertEqual(body.opacity, 1, accuracy: 0.001)
+                    }
+                    for (start, end) in zip(first, last) {
+                        let travel = (end.center.x - start.center.x) * direction
+                        XCTAssertGreaterThanOrEqual(travel, 9)
+                        XCTAssertLessThanOrEqual(travel, 20)
+                    }
+
+                    var previous = first
+                    for frame in 1...20 {
+                        let progress = CGFloat(frame) / 20
+                        let current = transition.planets(at: progress)
+                        for (old, new) in zip(previous, current) {
+                            XCTAssertGreaterThanOrEqual((new.center.x - old.center.x) * direction, -0.001)
+                        }
+                        let visibleEarths = current.filter { $0.body == .earth && $0.opacity > 0.07 }
+                        XCTAssertLessThanOrEqual(visibleEarths.count, 1)
+                        let track = transition.track(at: progress)
+                        XCTAssertTrue(viewport.contains(track.upper.boundingRect.union(track.lower.boundingRect)))
+                        if frame == 10 {
+                            XCTAssertGreaterThan(abs(track.upper.boundingRect.width - sourceWidth), 3)
+                            XCTAssertGreaterThan(abs(track.upper.boundingRect.width - targetWidth), 3)
+                        }
+                        previous = current
+                    }
+                    XCTAssertEqual(transition.track(at: 0).upper.boundingRect.width, sourceWidth, accuracy: 0.001)
+                    XCTAssertEqual(transition.track(at: 1).upper.boundingRect.width, targetWidth, accuracy: 0.001)
+                }
+            }
+        }
+    }
+
+    func testOrbitReleaseContinuesFromTheScrubbedFrameOrReturnsToTheSource() throws {
+        let transition = JournalOrbitTransition(from: .month, to: .year, direction: -1)
+        let drag = JournalOrbitMotion(transition: transition, initialProgress: 0.43)
+        let releasedAt = Date(timeIntervalSinceReferenceDate: 100)
+        for shouldCommit in [true, false] {
+            let motion = try XCTUnwrap(drag.settling(at: releasedAt, shouldCommit: shouldCommit))
+            let settlement = try XCTUnwrap(motion.settlement)
+            let target: CGFloat = shouldCommit ? 1 : 0
+            XCTAssertEqual(motion.transition, transition)
+            XCTAssertEqual(motion.progress(at: releasedAt), 0.43, accuracy: 0.001)
+            XCTAssertEqual(motion.progress(at: releasedAt + settlement.duration / 2), (0.43 + target) / 2, accuracy: 0.001)
+            XCTAssertEqual(motion.progress(at: releasedAt + settlement.duration + 1), target, accuracy: 0.001)
+        }
+    }
+
     @MainActor
     func testPlatedFoodUsesItsSilhouetteAndStaysInsideTheRim() throws {
         let canvas = CGRect(x: 0, y: 0, width: 270, height: 200)

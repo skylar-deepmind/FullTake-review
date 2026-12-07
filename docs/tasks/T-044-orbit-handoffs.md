@@ -17,3 +17,8 @@
 - 单元测试核对六种起止档位及两个方向，共 252 个位置。所有天体横坐标随方向单调变化，地球不叠出第二颗，轨道轮廓在按钮内连续变宽或变窄。松手和取消都从已拖到的位置开始。
 - iOS 18.6 的 iPhone SE 模拟器验证左右两种起手、连续循环、反向回退和短拖回弹。月切年的录屏关键帧显示，松手前太阳分别在静止落点的左侧和右侧约 10 点，松手后顺着对应方向到位。[专项测试](../../DerivedData/Verification/T-044/Native/Compact.xcresult) · [录屏](../../DerivedData/Verification/T-044/Native/continuous-swipes.mp4) · [关键帧](../../DerivedData/Verification/T-044/Native/handoff-frames.png)
 - 通用 iPhone 无签名 Release 构建及 README 五段 GIF 的链接和体积检查通过。历史回顾 GIF 来自本轮模拟器录屏。[Release 日志](../../DerivedData/Verification/T-044/Native/release.log) · [历史回顾示例](../readme/history.gif)
+- iOS 18.6 的 iPhone 16 Pro 模拟器回归共 37 项，34 项通过，3 项需要真机相机或特定系统环境的用例按预期跳过。[完整回归结果](../../DerivedData/Verification/T-044/Native/Regression.xcresult)
+
+## Figma 定稿同步
+
+本轮验收构建为 iOS 模拟器本地 1.0（1），源码 `de3b941`。在既有定稿原位修订历史回顾手势说明，旧手势预览入口改为原生验收关键帧。已从固定页面回读验收标记、查看左右滑逐帧证据，并核对点按原型的日 → 月 → 年 → 日连线。[定稿入口](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791) · [原生证据](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=470-2540) · [本轮命名版本](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=470-2540&version-id=2430078637299501302)

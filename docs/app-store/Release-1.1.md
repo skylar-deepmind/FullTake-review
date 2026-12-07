@@ -31,6 +31,6 @@ To check the updated history flow on a fresh install, import a meal photo taken 
 
 ## 商店素材顺序
 
-正式送审采用用户选定的 A 版，依次为用餐日记、历史月视图、分享装盘松饼。使用 1.1（45）的原生画面，配居中短标题和柔和渐变。简体中文、繁体中文和英语（美国）各三张，提供大屏和中屏两种尺寸。[定稿预览](../../DerivedData/Verification/T-053/StorePromotions/A-Final/Overview.jpg) · [送审截图包](../../DerivedData/Verification/T-053/StorePromotions/FullTake-1.1-A-Final.zip)
+正式送审采用用户选定的 A 版。三张简体中文图依次使用「拍张照，记一餐」「翻翻以前的餐照」「分享今天这餐」。历史月视图显示 7 月至 11 月的示例记录，分享预览使用装盘成功的松饼。使用 1.1（45）的原生画面，配三语单行短标题。简体中文、繁体中文和英语（美国）各三张，提供大屏和中屏两种尺寸。[定稿预览](../../DerivedData/Verification/T-053/StorePromotions/A-Final/Overview.jpg) · [送审截图包](../../DerivedData/Verification/T-053/StorePromotions/FullTake-1.1-A-Final.zip)
 
 个性化锁定页用于内购审核。简体中文竖屏应用预览展示历史切换、设置更新日志和分享预览。[内购审核图](../../DerivedData/Verification/T-053/InAppPurchaseReview/) · [应用预览](../../DerivedData/Verification/T-053/Demos/FullTake-1.1-AppPreview-zh-Hans.mp4)

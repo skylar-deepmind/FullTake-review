@@ -20,6 +20,7 @@
 - 2026-12-07 按用户指定参考 ChatGPT 当前 App Store 截图。用 1.1（45）的五个应用场景制作居中渐变、暖白左对齐、标题下置三版。三版各有简中、繁中、英语及两种尺寸，完整保留主要界面内容。[版式对照](../../DerivedData/Verification/T-053/StorePromotions/Compare-zh-Hans.jpg) · [官方风格参考](https://apps.apple.com/us/app/chatgpt/id6448311069) · [Apple 截图指引](https://developer.apple.com/help/app-review/guideline-reference/2-3-3-screenshots/)
 - 已检查三版文字、画面和视觉顺序，90 张 PNG 均为不含透明通道的 RGB，尺寸为 1320 × 2868 或 1206 × 2622。浏览器核对桌面和 390 px 视口、三语切换及原图链接。准备以 A 版录入 App Store Connect。[本地对照](http://127.0.0.1:8177/) · [生成源](../../DerivedData/Verification/T-053/StorePromotions/render.swift) · [规格报告](../../DerivedData/Verification/T-053/StorePromotions/image-validation.json)
 - 用户选定 A 版并移除原第 2 张餐照预览和第 5 张设置。定稿顺序为用餐日记、历史月视图、分享装盘松饼。用对应 1.1（45）的处理代码及正式包内模型生成松饼装盘结果，验证输出为圆盘且蒙版有效。隔离模拟器读取这份装盘结果，通过保存状态和圆盘渲染检查后，打开真实分享预览采集三语画面。用餐日记和历史图沿用 A 版，分享图调整为与薄荷绿桌布、暖色松饼相配的渐变。已逐张查看，并核对三语切换及最终压缩包中 18 张 RGB PNG 的尺寸和顺序。[定稿对照](../../DerivedData/Verification/T-053/StorePromotions/A-Final/Overview.jpg) · [定稿压缩包](../../DerivedData/Verification/T-053/StorePromotions/FullTake-1.1-A-Final.zip) · [装盘及规格报告](../../DerivedData/Verification/T-053/StorePromotions/A-Final/validation.json) · [模拟器采集](../../DerivedData/Verification/T-053/StorePromotions/Plating/PlateShare.xcresult)
+- 按反馈重新采集月视图，隔离的 iPhone 17 Pro Max 模拟器在三个语言环境中都显示 7 月到 11 月及每月三张缩略图。三张宣传图改用单行标题，首页与装盘分享沿用原生画面。已逐张查看三语成品，核对对照页和送审压缩包的 18 张 RGB PNG。[月视图采集](../../DerivedData/Verification/T-053/StorePromotions/History/HistoryPromotion.xcresult) · [规格与内容报告](../../DerivedData/Verification/T-053/StorePromotions/A-Final/validation.json)
 
 ## 发版待办
 

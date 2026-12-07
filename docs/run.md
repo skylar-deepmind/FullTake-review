@@ -15,10 +15,14 @@ FullTake 面向 iOS 17.0 及以上的 iPhone，使用 SwiftUI、AVFoundation、A
 
 ```sh
 xcrun simctl list devices available
+mkdir -p DerivedData/Verification/T-xxx
 xcodebuild -project FullTake.xcodeproj -scheme FullTake \
   -destination 'platform=iOS Simulator,name=FullTake-Verification,OS=18.6' \
-  -parallel-testing-enabled NO test
+  -parallel-testing-enabled NO \
+  -resultBundlePath DerivedData/Verification/T-xxx/Simulator.xcresult test
 ```
+
+将 `T-xxx` 换成任务编号，并为每次执行使用新的 `.xcresult` 路径。专项执行时在 `test` 前增加 `-only-testing:FullTakeUITests/FullTakeUITests/testReturningToEarthRestoresPulledHistoryTimeline`，或用[功能验收表](acceptance.md)中的目标和用例名替换。交付前完整回归运行共享 scheme，省略 `-only-testing`。用 `xcrun xcresulttool get test-results summary --path 路径` 读取通过、失败和跳过结果。
 
 以下命令可在没有签名配置时验证 iPhone Release 构建。
 

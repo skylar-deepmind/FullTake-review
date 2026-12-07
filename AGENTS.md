@@ -11,6 +11,7 @@ FullTake 是一款以餐食照片和小猫饱腹状态为核心的轻量用餐�
 - 开始或继续任务、更新记录、提交或合并时，按当前操作查阅[任务工作方式](docs/task-workflow.md)的相关小节。
 - 了解需求、范围和成功标准时，查阅[产品意图](docs/intent.md)。
 - 核对待确认事项和已做决定时，查阅[决策记录](docs/decisions.md)。
+- 修改功能、界面或交付应用构建时，按[自主验收流程](docs/task-workflow.md#自主验收)执行，先从[功能验收表](docs/acceptance.md)选出受影响的场景。
 - 查看任务状态和验证摘要时，查阅[任务进度](docs/progress.md)。
 - 实施首版或核对交付物时，查阅[项目提示词](docs/project-prompt.md)。
 - 构建、测试或真机验收时，查阅[构建与运行](docs/run.md)。

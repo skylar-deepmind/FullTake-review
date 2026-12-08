@@ -33,6 +33,12 @@
 - 核对构建对应源码。用户点「解锁个性化」后，应用从 StoreKit 查询同一商品 ID 并发起购买，由 iOS 显示带价格的确认面板。应用验证交易后解锁备用图标和自定义小猫，设置的支持区提供「恢复购买」。已核对既有回归中的个性化锁定和解锁界面、StoreKit 本地测试交易与样式持久化两项均通过。本轮未在 Apple 沙盒中走实际商品购买。[完整回归](../../DerivedData/Verification/T-053/Regression-iOS18.xcresult) · [Apple StoreKit 购买说明](https://developer.apple.com/documentation/storekit/product/purchase%28options%3A%29)
 - 2026-12-07 21:25（北京时间）提交 iOS 1.1（45）和 FullTake Personalization。App Store Connect 确认已提交 2 个项目，审核详情中两个项目均为「等待审核」。联合送审详情
 
+## 正式分发与商店搜索
+
+- 2026-12-08，用户完成手动发布。审核详情中 1.1（45）与个性化内购均为「已批准」，版本为「可分发」。Apple 美国区公开查询显示 1.1 于北京时间 06:51 分发。联合送审详情 · [美国区商品页](https://apps.apple.com/us/app/fulltake/id6842411948)
+- 后台显示 174 个国家或地区可供应，唯一未供应为中国大陆，符合首发决定。Apple 公开目录按 App ID 查询和按品牌搜索在中国大陆均返回 0 条，在美国、香港、台湾、新加坡和日本均返回 1.1。已核对 Mac App Store 分发选项未开启。商店所属地区取决于用户用于购买的 Apple 账户国家或地区。销售范围 · [首发决定](../decisions.md) · [Apple 销售范围说明](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-for-your-app-on-the-app-store/)
+- 已核对 1.1 的三语关键词。Apple 公开搜索接口中，美国区按 `meal journal`、`food diary` 和 `meal photo journal`，台湾按「餐點日記」「飲食日記」，香港按「飲食日記」，最多请求前 50 项，均未见 FullTake。品牌词各已供应样本区均能返回。此结果来自 Apple 的公开搜索 API，iPhone 客户端排名需以所在商店实测为准。[Apple 搜索接口示例](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/SearchExamples.html) · [Apple 搜索发现说明](https://developer.apple.com/app-store/search/)
+
 ## 发版待办
 
-- 等待 Apple 审核 1.1（45）和首次内购。两项通过后手动发布正式版，同步部署官网生产更新并核对三语更新页及演示链接。
+- 官网生产仍待上传 1.1 更新包。2026-12-08 核对公开更新页及 GIF 路径，均回退到原站 HTML。部署后核对三语更新页和演示文件。[官网包](../../DerivedData/Verification/T-053/fulltake-support-1.1.zip)

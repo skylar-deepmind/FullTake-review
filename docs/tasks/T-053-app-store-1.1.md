@@ -1,6 +1,6 @@
 # T-053 FullTake 1.1 正式发版准备
 
-2026-12-07，用户选定当天修好的构建作为正式版基础，并要求准备更新日志、商店宣传图和官网更新。美国 App Store 公开记录当前为 1.0。正式候选沿用装机 1.1（44）的应用源码 `cd98e68`，加入三语更新日志，使用 1.1（45）。测试构建 1.1（41）对应较早的应用源码 `1f61388`。
+2026-12-07，用户选定当天修好的构建作为正式版基础，并要求准备更新日志、商店宣传图和官网更新。当时美国 App Store 公开版本为 1.0。正式候选沿用装机 1.1（44）的应用源码 `cd98e68`，加入三语更新日志，使用 1.1（45）。测试构建 1.1（41）对应较早的应用源码 `1f61388`。
 
 ## 正式构建
 
@@ -13,7 +13,7 @@
 - 应用内三语更新日志有 1.1 和 1.0 两个条目，倒序展示。商店「此版本的新内容」、更新版审核步骤与截图顺序准备在[商店更新资料](../app-store/Release-1.1.md)。官网三语详版保存在[更新页内容](../app-store/Updates-1.1.json)。
 - 使用 1.1（45）的界面源码和首发演示餐照，在隔离的 Debug 采集包中获取三语原生截图。采集用例在 iPhone 17 Pro Max 模拟器通过。已检查 15 个画面，输出 1320 × 2868 和 1206 × 2622 两组无透明通道 PNG，另留 3 张内购审核图。[商店截图总览](../../DerivedData/Verification/T-053/AppStoreScreenshots/ContactSheet.jpg) · [商店截图包](../../DerivedData/Verification/T-053/FullTake-1.1-StoreScreenshots.zip) · [内购审核图](../../DerivedData/Verification/T-053/InAppPurchaseReview/) · [采集结果](../../DerivedData/Verification/T-053/StorePhotos.xcresult)
 - 用 iPhone 17 Pro 模拟器录制历史、设置和分享演示，重录对应三个 README GIF。简体中文商店预览长 24.1 秒，为 886 × 1920、30 fps、H.264 和双声道 AAC，逐段核对历史切换、更新日志及分享预览。[录制结果](../../DerivedData/Verification/T-053/ReleaseDemoPhotos.xcresult) · [商店预览](../../DerivedData/Verification/T-053/Demos/FullTake-1.1-AppPreview-zh-Hans.mp4) · [Apple 预览规格](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/)
-- 官网本地发布包新增「更新日志」导航及三语 1.1 详版，配两段简体中文原生 GIF 和三语说明。核对支持、隐私、更新页共 12 条 HTTP 路径，确认站内链接和演示可访问。Cloudflare 生产部署待正式版发布。[官网包](../../DerivedData/Verification/T-053/fulltake-support-1.1.zip) · [验证报告](../../DerivedData/Verification/T-053/website-verification.json)
+- 官网本地发布包新增「更新日志」导航及三语 1.1 详版，配两段简体中文原生 GIF 和三语说明。核对支持、隐私、更新页共 12 条 HTTP 路径，确认站内链接和演示可访问。[官网包](../../DerivedData/Verification/T-053/fulltake-support-1.1.zip) · [本地验证报告](../../DerivedData/Verification/T-053/website-verification.json) · [官网生产部署](#官网生产部署)
 
 ## 商店宣传图改版
 
@@ -41,6 +41,7 @@
 - 按用户截图复现美区 iPhone 网页商店。搜索 `FullTake`、`fulltake`、`Full Take` 及英文副标题的已加载结果均未出现 FullTake。同期美区公开搜索 API 按品牌返回 1.1，美区网页商品链接可打开且显示版本 1.1。网页搜索的收录或排序原因仍需 Apple 确认。图示的标题素材和搜索结果素材属于可选视觉内容，推广文本不影响搜索排名。[美区网页搜索](https://apps.apple.com/us/iphone/search?term=FullTake) · [美区商品页](https://apps.apple.com/us/app/fulltake/id6842411948) · [Apple 素材说明](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-your-app-store-assets) · [Apple 搜索说明](https://developer.apple.com/app-store/search/)
 - 核对 App Store Connect 分发方式为「公开」。2026-12-08 通过 Apple 开发者支持的「分发 → App Store 搜索和曝光率 → 电子邮件」打开反馈表单，填入 App ID、美区、复现时间、搜索及产品页链接。明确用户目前仅验证美区网页商店，补充 1.0 于 2026-12-03 首发及同词在美区 iTunes Search API 可检索的证据，请 Apple 核查是否有超出通常首发索引延迟的因素。草稿已留在表单，待用户发送。另采集只包含公开网页内容的复现截图，供后续回邮使用。反馈表单 · [复现截图](../../DerivedData/Verification/T-053/StoreSearchFeedback/us-web-fulltake-search.png)
 
-## 发版待办
+## 官网生产部署
 
-- 官网生产仍待上传 1.1 更新包。2026-12-08 核对公开更新页及 GIF 路径，均回退到原站 HTML。部署后核对三语更新页和演示文件。[官网包](../../DerivedData/Verification/T-053/fulltake-support-1.1.zip)
+- 2026-12-08 经用户授权，将已准备的 `fulltake-support-1.1.zip` 直接上传到现有 Cloudflare Pages 项目 `fulltake-support` 的 Production 环境。控制台确认官网版本已成为当前生产部署。部署记录 · [官网](https://fulltake-support.pages.dev/)
+- 北京时间 21:26，从公网匿名核对 12 个页面和 4 个静态资源。全部返回 HTTP 200，媒体类型正确，响应内容与发布包逐字节一致。历史和设置演示均返回 `image/gif`。[简体中文](https://fulltake-support.pages.dev/zh-hans/updates/) · [繁體中文](https://fulltake-support.pages.dev/zh-hant/updates/) · [English](https://fulltake-support.pages.dev/en/updates/) · [生产验收报告](../../DerivedData/Verification/T-053/website-production-verification.json)

@@ -38,6 +38,7 @@
 - 2026-12-08，用户完成手动发布。审核详情中 1.1（45）与个性化内购均为「已批准」，版本为「可分发」。Apple 美国区公开查询显示 1.1 于北京时间 06:51 分发。联合送审详情 · [美国区商品页](https://apps.apple.com/us/app/fulltake/id6842411948)
 - 后台显示 174 个国家或地区可供应，唯一未供应为中国大陆，符合首发决定。Apple 公开目录按 App ID 查询和按品牌搜索在中国大陆均返回 0 条，在美国、香港、台湾、新加坡和日本均返回 1.1。已核对 Mac App Store 分发选项未开启。商店所属地区取决于用户用于购买的 Apple 账户国家或地区。销售范围 · [首发决定](../decisions.md) · [Apple 销售范围说明](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-for-your-app-on-the-app-store/)
 - 已核对 1.1 的三语关键词。Apple 公开搜索接口中，美国区按 `meal journal`、`food diary` 和 `meal photo journal`，台湾按「餐點日記」「飲食日記」，香港按「飲食日記」，最多请求前 50 项，均未见 FullTake。品牌词各已供应样本区均能返回。此结果来自 Apple 的公开搜索 API，iPhone 客户端排名需以所在商店实测为准。[Apple 搜索接口示例](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/SearchExamples.html) · [Apple 搜索发现说明](https://developer.apple.com/app-store/search/)
+- 按用户截图复现美区 iPhone 网页商店。搜索 `FullTake`、`fulltake`、`Full Take` 及英文副标题的已加载结果均未出现 FullTake。同期美区公开搜索 API 按品牌返回 1.1，美区网页商品链接可打开且显示版本 1.1。网页搜索的收录或排序原因仍需 Apple 确认。图示的标题素材和搜索结果素材属于可选视觉内容，推广文本不影响搜索排名。[美区网页搜索](https://apps.apple.com/us/iphone/search?term=FullTake) · [美区商品页](https://apps.apple.com/us/app/fulltake/id6842411948) · [Apple 素材说明](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-your-app-store-assets) · [Apple 搜索说明](https://developer.apple.com/app-store/search/)
 
 ## 发版待办
 

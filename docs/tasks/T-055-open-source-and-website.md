@@ -1,0 +1,19 @@
+# T-055 开源评审、官网首页和 1.1 视频
+
+2026-12-10，用户提出公开课堂项目的开发过程，供老师和同学点评。用户确认先脱敏历史，自有代码使用 MIT，品牌和第三方素材保留原有权利。
+
+## 公开评审
+
+- README 顶部加入 App Store 和官网链接。课堂项目段落从产品意图、设计决定和开发记录进入，GitHub Issues 用于评审意见。
+- 检查 Git 作者与提交者邮箱、后台管理链接、个人账户流程记录、常见凭证及媒体元数据。脱敏保留产品决定、实施过程、验证结论、提交顺序和分支关系。
+- 保留第三方模型的 Apache 2.0 和 MIT 许可，单列品牌、设计素材和示例餐照的授权范围。
+- 原始检查覆盖 195 个可达提交与 68 个历史图片对象。未匹配常见凭证或选定的敏感图片元数据。脱敏副本用 GitHub noreply 地址重算提交哈希，保留公开支持邮箱、App Store 标识和三条远端分支的历史。原仓库维持私有，发布方式待用户确认。
+
+## 官网与视频
+
+- Hero 参考 LexiCue 的居中标题与真实应用界面，采用 FullTake 原有配色和三语 1.1 截图。方案对比为居中双屏、左文右双屏和左单屏右文。首选居中双屏。支持移至 `/support/`，原来的隐私与更新日志地址保留，根路径仍有直接支持入口。
+- 发布范围是网站与仓库说明。沿用 [1.1（45）验收记录](T-053-app-store-1.1.md#正式构建)。视频从初版概念的拍照、选猫和回顾延伸到 1.1 的装盘与原图切换、灵动岛、历史和分享。
+- 使用 1.1（45）对应的隔离 iPhone 17 Pro 模拟器（iOS 26.3）录制示例餐照。保存与灵动岛专项各通过 1 项。操作演示约 33 秒，宣传片 34 秒、1920 × 1080、30 fps。核对解码、逐镜画面和宣传片配乐。[操作演示](https://fulltake-support.pages.dev/media/demo.mp4) · [宣传片](https://fulltake-support.pages.dev/zh-hans/#demo-zh-hans) · [视频工程](../../DerivedData/Verification/T-055/Film/SPEC.md)
+- 2026-12-10 部署至现有 Cloudflare Pages 生产环境。公网匿名核对 30 个路径与发布包逐字节一致，移动端验证已部署宣传片可播放。站内核对 320 px 和 390 px、简繁英切换及支持、隐私和更新日志。[生产核验](../../DerivedData/Verification/T-055/website-production-verification.json)
+
+生成发布包时用 `python3 tools/render-support-site.py <输出目录> --updates docs/app-store/Updates-1.1.json --media <视频目录>`。视频目录包含 `promo.mp4`、`promo-poster.jpg` 和 `demo.mp4`。

@@ -24,6 +24,9 @@
       root.lang = language;
       const heading = document.querySelector('main [data-language-copy="' + language + '"] h1');
       document.title = heading.textContent + " · FullTake";
+      for (const video of document.querySelectorAll("main video")) {
+        if (video.closest("[data-language-copy]").dataset.languageCopy !== language) video.pause();
+      }
       for (const link of links) {
         if (link.hreflang === language) {
           link.setAttribute("aria-current", "page");
@@ -50,6 +53,8 @@
         const url = new URL(location.href);
         url.pathname = new URL(link.href).pathname;
         url.searchParams.delete("lang");
+        const demo = document.querySelector("#demo-" + language.toLowerCase());
+        if (demo && url.hash.startsWith("#demo-")) url.hash = demo.id;
         history.replaceState(history.state, "", url);
       });
     }

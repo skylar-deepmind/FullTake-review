@@ -4,6 +4,12 @@
 
 ## 当前首页
 
+- 四段首页演示和静态封面随网页语言切换。英文和繁体中文使用 1.1（45）在 iPhone 17 Pro 模拟器上以相应语言重录，覆盖装盘与原图、第三餐选猫、日月年历史和分享卡。[英文界面](../../DerivedData/Verification/T-056/LocalizedDemos/Previews/en-montage.jpg) · [繁中界面](../../DerivedData/Verification/T-056/LocalizedDemos/Previews/zh-hant-montage.jpg) · [原生专项](../../DerivedData/Verification/T-056/LocalizedDemos/Locales.xcresult)
+- 浏览器核对三种语言共 12 段视频及 12 张封面，在分享段切换语言后当前位置保持稳定。开启减少动态效果时核对繁中静态画面。[浏览器验收](../../DerivedData/Verification/T-056/LocalizedDemos/browser-test.log)
+- 生产环境复验地球菜单切换和各语言视频、封面的资源地址，核对 60 个生产文件与发布包一致。[生产浏览器验收](../../DerivedData/Verification/T-056/LocalizedDemos/production-browser.log) · [生产文件核验](../../DerivedData/Verification/T-056/LocalizedDemos/production-http.json)
+
+## 宫保鸡丁俯拍与页脚
+
 - 用户于 2026-12-10 确认用宫保鸡丁俯拍。使用同一份原图模拟取景，并在 1.1（45）的 iPhone 17 Pro 模拟器里录制圆盘装盘、保存和分享。晚餐补记保持一次长按、滑到「刚刚好」并保存。三段更新后的静态画面都使用这次的餐照。[确认的餐照](../../DerivedData/Verification/T-056/OverheadPreview/kung-pao-overhead-review.png) · [装盘处理结果](../../DerivedData/Verification/T-056/OverheadPreview/MacPlating/results.json) · [原生专项](../../DerivedData/Verification/T-056/KungPao/KungPao.xcresult)
 - 移除了分享段和页脚之间的 App Store 按钮及留白。浏览器以 390 × 844 视口核对三个演示、首屏下载徽章、三个页脚入口及分享段与页脚的衔接。[装盘关键帧](../../DerivedData/Verification/T-056/KungPao/Previews/Plating.jpg) · [分享关键帧](../../DerivedData/Verification/T-056/KungPao/Previews/Share.jpg) · [页脚预览](../../DerivedData/Verification/T-056/KungPao/Previews/Browser-footer.png)
 - 生产环境已部署。根路径核对底部下载按钮已移除、首屏徽章可见及三个新版视频的 SHA-256。抽检 44 个生产文件与发布包逐字节一致。[公网浏览器核验](../../DerivedData/Verification/T-056/KungPao/live-browser.log) · [生产文件核验](../../DerivedData/Verification/T-056/KungPao/production-http.json)

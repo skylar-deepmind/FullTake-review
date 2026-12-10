@@ -40,13 +40,17 @@ def title_for(language, page):
     return LANGUAGES[language][PAGE_TITLES[page]]
 
 
+def demo_stem(tag, feature):
+    return feature if tag == "zh-hans" else f"{tag}-{feature}"
+
+
 def screen(tag, name, class_name, description=""):
     if name == "today":
         filename = f"{tag}-today.jpg"
     elif name == "plated":
         filename = f"{tag}-plated.webp"
     else:
-        filename = f"{name}-preview.webp"
+        filename = f"{demo_stem(tag, name)}-preview.webp"
     return (f'<img class="phone {class_name}" src="/media/{filename}" '
             f'width="560" height="1216" loading="lazy" alt="{description}">')
 
@@ -65,7 +69,7 @@ def home_body(language):
             <h2>{title}</h2>
             <p>{summary}</p>
           </div>
-          <figure class="feature-art" data-scroll-feature data-demo-src="/media/{key}-demo.mp4">
+          <figure class="feature-art" data-scroll-feature data-demo-src="/media/{demo_stem(tag, key)}-demo.mp4">
             <div class="feature-phone">
               {screen(tag, key, "feature-poster", description)}
             </div>

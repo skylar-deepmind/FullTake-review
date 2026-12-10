@@ -23,7 +23,8 @@ LANGUAGE_CHOICES = {"zh-Hans": "简", "zh-Hant": "繁", "en": "En"}
 PAGE_PATHS = {"home": "", "support": "support/", "privacy": "privacy/", "updates": "updates/"}
 PAGE_TITLES = {"support": 1, "privacy": 2, "updates": 5}
 DEMO_FILES = ("history.gif", "settings.gif")
-VIDEO_FILES = ("promo.mp4", "promo-poster.jpg", "demo.mp4")
+HOME_DEMO = "/media/history.gif"
+VIDEO_FILES = ("promo.mp4", "demo.mp4")
 
 
 def path_for(language, page):
@@ -36,40 +37,27 @@ def title_for(language, page):
     return LANGUAGES[language][PAGE_TITLES[page]]
 
 
-def home_body(language, updates, videos):
+def home_body(language):
     copy = {key: html.escape(value) for key, value in HOME_COPY[language].items() if key != "headline"}
     first, second = map(html.escape, HOME_COPY[language]["headline"])
     tag = language.lower()
-    watch = f'<a class="home-watch" href="#demo-{tag}">{copy["watch"]}</a>' if videos else ""
-    media = ""
-    if videos:
-        media = f'''<section class="home-media" id="demo-{tag}">
-          <div>
-            <h2>{copy["demo"]}</h2>
-            <p>{copy["demoDescription"]}</p>
-            <p><a href="/media/demo.mp4">{copy["plainDemo"]}</a></p>
-          </div>
-          <div>
-            <video controls playsinline preload="none" width="1920" height="1080"
-                   aria-label="{copy["film"]}" poster="/media/promo-poster.jpg" src="/media/promo.mp4"></video>
-            <p class="home-credit"><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200077">Easy Lemon</a>
-              · Kevin MacLeod · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
-          </div>
-        </section>'''
-    notes = f'<a class="home-watch" href="{path_for(language, "updates")}">{copy["notes"]}</a>' if updates else ""
     return f'''<div class="home-hero">
-      <h1>{first} <span>{second}</span></h1>
-      <p class="home-intro">{copy["intro"]}</p>
-      <div class="home-actions">
+      <div class="home-copy">
+        <h1>{first} <span>{second}</span></h1>
+        <p class="home-intro">{copy["intro"]}</p>
         <a class="home-download" href="{STORE_URL}">{copy["download"]}</a>
-        {watch or notes}
       </div>
-      <figure class="home-stage">
-        <img class="home-today" src="/media/{tag}-today.jpg" width="560" height="1216" alt="{copy["today"]}" loading="lazy">
-        <img class="home-history" src="/media/{tag}-history.jpg" width="560" height="1216" alt="{copy["history"]}" loading="lazy">
+      <figure class="home-feature" data-history-demo="{HOME_DEMO}">
+        <div class="home-phone">
+          <img src="/media/{tag}-today.jpg" width="560" height="1216" alt="{copy["historyAlt"]}" loading="lazy">
+        </div>
+        <figcaption>
+          <h2>{copy["feature"]}</h2>
+          <p>{copy["featureDetail"]}</p>
+          <button class="home-demo-toggle" type="button" data-stop-label="{copy["stopDemo"]}" hidden>{copy["playDemo"]}</button>
+        </figcaption>
       </figure>
-    </div>
-    {media}'''
+    </div>'''
 
 
 def body_for(language, page, updates):
@@ -112,7 +100,7 @@ def navigation_labels(language, index):
     return f'aria-label="{LANGUAGES[language][index]}" {labels}'
 
 
-def render(language, page, language_script, language_style, pages, updates, videos, automatic=False):
+def render(language, page, language_script, language_style, pages, updates, has_films, automatic=False):
     def page_title(option):
         label = title_for(option, page)
         return f'{label} · {updates["version"]}' if page == "updates" else label
@@ -146,13 +134,16 @@ def render(language, page, language_script, language_style, pages, updates, vide
     sections = []
     for option in LANGUAGES:
         if home:
-            body = home_body(option, updates, videos)
+            body = home_body(option)
         else:
             body = f'<h1>{page_title(option)}</h1>\n      {body_for(option, page, updates)}'
         sections.append(f'<section data-language-copy="{option}">\n      {body}\n    </section>')
     content = "\n    ".join(sections)
-    home_assets = '<link rel="stylesheet" href="/home.css">' if home else ""
+    home_assets = ('<link rel="stylesheet" href="/home.css">\n  <script src="/home.js" defer></script>'
+                   if home else "")
     main_class = "home-page" if home else "wrap"
+    legacy_demo = ' data-legacy-demo="/media/promo.mp4"' if home and has_films else ""
+    footer_class = "wrap site-footer home-footer" if home else "wrap site-footer"
     brand_current = ' aria-current="page"' if home else ""
     description = (f'<meta name="description" content="{html.escape(HOME_COPY[language]["intro"])}">'
                    if home else "")
@@ -173,14 +164,16 @@ def render(language, page, language_script, language_style, pages, updates, vide
 <body>
   <header class="{'wrap home-header' if home else 'wrap'}">
     <a class="brand" href="{path_for(language, 'home')}" data-language-destination=""{brand_current}><img src="/cat.png" alt="" width="42" height="42">FullTake</a>
+    <nav class="language-switch" {navigation_labels(language, 4)}>{switch_links}</nav>
+  </header>
+  <main class="{main_class}"{legacy_demo}>
+    {content}
+  </main>
+  <footer class="{footer_class}">
     <nav {navigation_labels(language, 3)}>
       {navigation_links}
     </nav>
-    <nav class="language-switch" {navigation_labels(language, 4)}>{switch_links}</nav>
-  </header>
-  <main class="{main_class}">
-    {content}
-  </main>
+  </footer>
 </body>
 </html>
 """
@@ -190,16 +183,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dist", type=Path, help="Static output directory for Cloudflare Pages")
     parser.add_argument("--updates", type=Path, help="Localized release notes JSON to include in this deployment")
-    parser.add_argument("--media", type=Path, help="Directory containing the finished promo, poster and walkthrough")
+    parser.add_argument("--media", type=Path, help="Directory containing the standalone promo and walkthrough")
     args = parser.parse_args()
     dist = args.dist
     dist.mkdir(parents=True, exist_ok=True)
     (dist / "media").mkdir(exist_ok=True)
     copyfile(SITE / "base.css", dist / "site.css")
     copyfile(SITE / "home.css", dist / "home.css")
+    copyfile(SITE / "home.js", dist / "home.js")
     copyfile(DOCS / "site" / "cat.png", dist / "cat.png")
-    for asset in (DOCS / "site").glob("*.jpg"):
+    for asset in (DOCS / "site").glob("*-today.jpg"):
         copyfile(asset, dist / "media" / asset.name)
+    copyfile(ROOT / "docs/readme/history.gif", dist / HOME_DEMO.lstrip("/"))
     if args.media:
         for filename in VIDEO_FILES:
             source = args.media / filename
@@ -228,11 +223,11 @@ def main():
         for language in LANGUAGES:
             target = dist / path_for(language, page).strip("/")
             target.mkdir(parents=True, exist_ok=True)
-            markup = render(language, page, language_script, language_style, pages, updates, args.media)
+            markup = render(language, page, language_script, language_style, pages, updates, bool(args.media))
             (target / "index.html").write_text(markup, encoding="utf-8")
         target = dist / PAGE_PATHS[page]
         target.mkdir(parents=True, exist_ok=True)
-        markup = render("en", page, language_script, language_style, pages, updates, args.media, automatic=True)
+        markup = render("en", page, language_script, language_style, pages, updates, bool(args.media), automatic=True)
         (target / "index.html").write_text(markup, encoding="utf-8")
 
 

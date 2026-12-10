@@ -4,7 +4,7 @@
 
 [在 App Store 下载](https://apps.apple.com/us/app/fulltake/id6842411948) · [FullTake 官网](https://fulltake-support.pages.dev/)
 
-[观看 1.1 操作演示](https://fulltake-support.pages.dev/media/demo.mp4) · [观看 1.1 宣传片](https://fulltake-support.pages.dev/zh-hans/#demo-zh-hans)
+[观看 1.1 操作演示](https://fulltake-support.pages.dev/media/demo.mp4) · [观看 1.1 宣传片](https://fulltake-support.pages.dev/media/promo.mp4)
 
 FullTake 面向 iOS 17 或更新版本的 iPhone。餐照和记录保存在手机上，打开就能开始记。
 

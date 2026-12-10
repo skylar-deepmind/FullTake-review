@@ -4,41 +4,32 @@
     "headline": ["Take a photo.", "Remember how it felt."],
     "intro": "A photo journal for your meals, with a little cat for how full you feel.",
     "download": "Download on the App Store",
-    "watch": "Watch the demo",
-    "today": "FullTake’s Today journal with meal photos and fullness cats",
-    "history": "FullTake meal history grouped by month",
-    "demo": "From one meal to a journal",
-    "demoDescription": "Save a photo, pick a cat after eating, and look back on past meals.",
-    "film": "FullTake 1.1 · Product film",
-    "plainDemo": "Watch the app walkthrough",
-    "notes": "What’s new in 1.1"
+    "historyAlt": "FullTake meal journal and history views",
+    "feature": "Pull down to look back",
+    "featureDetail": "By day, month, or year.",
+    "playDemo": "Play demo",
+    "stopDemo": "Stop demo"
   },
   "zh-Hans": {
     "home": "首页",
     "headline": ["拍下这一餐，", "记住吃完的感觉。"],
     "intro": "用餐照记下吃了什么，再选一只小猫，记下饭后有多饱。",
     "download": "在 App Store 下载",
-    "watch": "观看演示",
-    "today": "FullTake 今日日记，显示餐照和饱腹小猫",
-    "history": "FullTake 按月浏览的用餐历史",
-    "demo": "从记一餐到翻日记",
-    "demoDescription": "保存餐照、饭后选猫，再从历史里翻回那一餐。",
-    "film": "FullTake 1.1 产品宣传片",
-    "plainDemo": "观看完整操作演示",
-    "notes": "查看 1.1 更新"
+    "historyAlt": "FullTake 用餐日记与历史回顾界面",
+    "feature": "下拉翻日记",
+    "featureDetail": "按日、月、年回看。",
+    "playDemo": "播放演示",
+    "stopDemo": "停止演示"
   },
   "zh-Hant": {
     "home": "首頁",
     "headline": ["拍下這一餐，", "記住吃完的感覺。"],
     "intro": "用餐照記下吃了什麼，再選一隻小貓，記下飯後有多飽。",
     "download": "在 App Store 下載",
-    "watch": "觀看示範",
-    "today": "FullTake 今日日記，顯示餐照和飽腹小貓",
-    "history": "FullTake 按月瀏覽的用餐歷史",
-    "demo": "從記一餐到翻日記",
-    "demoDescription": "儲存餐照、飯後選貓，再從歷史裡翻回那一餐。",
-    "film": "FullTake 1.1 產品宣傳片",
-    "plainDemo": "觀看完整操作示範",
-    "notes": "查看 1.1 更新"
+    "historyAlt": "FullTake 用餐日記與歷史回顧介面",
+    "feature": "下拉翻日記",
+    "featureDetail": "按日、月、年回顧。",
+    "playDemo": "播放示範",
+    "stopDemo": "停止示範"
   }
 }

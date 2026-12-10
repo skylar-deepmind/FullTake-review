@@ -434,3 +434,7 @@
 ## T-055 开源评审、官网首页和 1.1 视频
 
 - 状态 **已完成**。脱敏开发历史已发布到 FullTake-review，原 FullTake 继续私有开发。README 共用商店、官网和公开评审入口。三语官网首页和两支 1.1 视频已上线，生产环境 30 个路径核对通过。[任务详情](tasks/T-055-open-source-and-website.md) · [公开仓库](https://github.com/skylar-deepmind/FullTake-review)
+
+## T-056 官网单屏与滚动 GIF
+
+- 状态 **已完成**。单一 Hero、右下角滚动播放的用餐历史 GIF 和页脚链接已上线。核对桌面及 320、390 px 视口、三语路径、减少动态效果偏好和 28 个生产资源。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/)

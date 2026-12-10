@@ -437,4 +437,4 @@
 
 ## T-056 官网全屏开场与滚动功能展示
 
-- 状态 **待收尾**。宫保鸡丁俯拍已在会话预览，等待确认后替换官网演示餐照。底部 App Store 按钮的移除已在本地核验，待一起发布。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/)
+- 状态 **已完成**。宫保鸡丁俯拍已用于官网的装盘、晚餐补记和分享演示。已移除分享段下方的重复 App Store 按钮，核对首屏徽章和三个页脚入口。原生专项与线上循环播放验证通过，44 个生产文件核对一致。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/)

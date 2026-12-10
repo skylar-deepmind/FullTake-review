@@ -23,8 +23,8 @@ LANGUAGE_CHOICES = {"zh-Hans": "简", "zh-Hant": "繁", "en": "En"}
 PAGE_PATHS = {"home": "", "support": "support/", "privacy": "privacy/", "updates": "updates/"}
 PAGE_TITLES = {"support": 1, "privacy": 2, "updates": 5}
 DEMO_FILES = ("history.gif", "settings.gif")
-HOME_DEMO = "/media/history.gif"
 VIDEO_FILES = ("promo.mp4", "demo.mp4")
+FEATURE_SCREENS = {"record": "plated", "fullness": "today", "history": "history", "share": "share"}
 
 
 def path_for(language, page):
@@ -37,26 +37,56 @@ def title_for(language, page):
     return LANGUAGES[language][PAGE_TITLES[page]]
 
 
+def screen(tag, name, class_name, description=""):
+    extension = "jpg" if name == "today" else "webp"
+    return (f'<img class="phone {class_name}" src="/media/{tag}-{name}.{extension}" '
+            f'width="560" height="1216" loading="lazy" alt="{description}">')
+
+
 def home_body(language):
-    copy = {key: html.escape(value) for key, value in HOME_COPY[language].items() if key != "headline"}
-    first, second = map(html.escape, HOME_COPY[language]["headline"])
+    content = HOME_COPY[language]
+    copy = {key: html.escape(value) for key, value in content.items() if isinstance(value, str)}
+    first, second = map(html.escape, content["headline"])
     tag = language.lower()
-    return f'''<div class="home-hero">
-      <div class="home-copy">
-        <h1>{first} <span>{second}</span></h1>
-        <p class="home-intro">{copy["intro"]}</p>
-        <a class="home-download" href="{STORE_URL}">{copy["download"]}</a>
-      </div>
-      <figure class="home-feature" data-history-demo="{HOME_DEMO}">
-        <div class="home-phone">
-          <img src="/media/{tag}-today.jpg" width="560" height="1216" alt="{copy["historyAlt"]}" loading="lazy">
+    cats = "".join(f'<img src="/media/cat-{name}.webp" alt="" loading="lazy">'
+                   for name in ("hungry", "just-right", "stuffed"))
+    details = {
+        "record": '<img class="feature-detail plated-detail" src="/media/plated-detail.webp" alt="" loading="lazy">',
+        "fullness": f'<div class="feature-detail cat-detail" aria-hidden="true">{cats}</div>',
+        "history": screen(tag, "today", "feature-detail secondary-phone"),
+        "share": "",
+    }
+    features = []
+    for key, name in FEATURE_SCREENS.items():
+        title, summary, description = map(html.escape, content["features"][key])
+        features.append(f'''<article class="feature feature-{key}">
+        <div class="feature-copy">
+          <h2>{title}</h2>
+          <p>{summary}</p>
         </div>
-        <figcaption>
-          <h2>{copy["feature"]}</h2>
-          <p>{copy["featureDetail"]}</p>
-          <button class="home-demo-toggle" type="button" data-stop-label="{copy["stopDemo"]}" hidden>{copy["playDemo"]}</button>
-        </figcaption>
-      </figure>
+        <figure class="feature-art" data-scroll-feature>
+          {screen(tag, name, "feature-phone", description)}
+          {details[key]}
+        </figure>
+      </article>''')
+    return f'''<section class="home-hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1>{first} <span>{second}</span></h1>
+          <p class="home-intro">{copy["intro"]}</p>
+          <a class="home-download" href="{STORE_URL}">{copy["download"]}</a>
+        </div>
+        <figure class="hero-art">
+          {screen(tag, "plated", "hero-back")}
+          {screen(tag, "today", "hero-front", copy["todayAlt"])}
+          <img class="hero-cat" src="/media/cat-just-right.webp" alt="" loading="lazy">
+        </figure>
+        <a class="hero-scroll" href="#features-{tag}">{copy["scroll"]}<span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    <div id="features-{tag}" class="home-features">
+      {"".join(features)}
+      <div class="home-end"><a class="home-download" href="{STORE_URL}">{copy["download"]}</a></div>
     </div>'''
 
 
@@ -161,7 +191,7 @@ def render(language, page, language_script, language_style, pages, updates, has_
   {head_links}
   <script>{language_script}</script>
 </head>
-<body>
+<body{' class="home-site"' if home else ''}>
   <header class="{'wrap home-header' if home else 'wrap'}">
     <a class="brand" href="{path_for(language, 'home')}" data-language-destination=""{brand_current}><img src="/cat.png" alt="" width="42" height="42">FullTake</a>
     <nav class="language-switch" {navigation_labels(language, 4)}>{switch_links}</nav>
@@ -192,9 +222,9 @@ def main():
     copyfile(SITE / "home.css", dist / "home.css")
     copyfile(SITE / "home.js", dist / "home.js")
     copyfile(DOCS / "site" / "cat.png", dist / "cat.png")
-    for asset in (DOCS / "site").glob("*-today.jpg"):
-        copyfile(asset, dist / "media" / asset.name)
-    copyfile(ROOT / "docs/readme/history.gif", dist / HOME_DEMO.lstrip("/"))
+    for asset in (DOCS / "site").iterdir():
+        if asset.suffix in {".jpg", ".webp"}:
+            copyfile(asset, dist / "media" / asset.name)
     if args.media:
         for filename in VIDEO_FILES:
             source = args.media / filename

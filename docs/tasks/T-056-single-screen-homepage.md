@@ -1,18 +1,17 @@
-# T-056 官网单屏与滚动 GIF
+# T-056 官网全屏开场与滚动功能展示
 
-2026-12-10，用户要求将官网收为一个首屏，把支持、隐私政策和更新日志移到页脚，在右下角放一段随下滑展示的功能 GIF。滚动交互参考 LexiCue，配色沿用 FullTake。
+2026-12-10，用户调整首页方向。开场占满浏览器窗口，用自己的品牌标志、餐照和应用画面，随后随下滑展示各项核心功能。支持、隐私政策和更新日志继续从页脚进入。参考[洛克菲勒基金会的全幅开场](https://www.rockefellerfoundation.org/)与 [TickTick 的功能画面展开节奏](https://ticktick.com/home)。
 
-## 实现范围
+## 当前首页
 
-- 首页保留产品介绍、App Store 下载、语言切换及一个用餐历史演示。手机画面随页面滚动移动，进入视口后从静态预览切换为 1.1 的历史 GIF。可以手动开始或停止，开启减少动态效果时由用户主动播放。
-- 支持、隐私和更新日志仍沿用现有三语路径，从页脚进入。官网首页没有嵌入视频，已交付影片通过独立地址访问。README 已同步宣传片直链。
-- 验收范围包含桌面和手机首屏、滚动及 GIF 播放、无动态偏好、三语切换、App Store 入口与页脚跳转。原生应用代码没有改动。
+- 首屏铺满视口，叠放两个 1.1 应用画面，并用原有橘猫插画、App Store 按钮及下滑提示。松饼背景复用[日记首页样例](T-024-diary-home.md)。比较了左文右双屏、居中海报和左右分幅，采用左文右双屏。[三版首屏对照](../../DerivedData/Verification/T-056/FullScreen/Hero-Comparison.jpg)
+- 后续四段依次展示餐照装盘、饭后补记、历史回顾和分享。主界面随视口位置进入，装盘细节、三只猫和第二张历史画面延后展开。开启系统「减少动态效果」时直接显示成形画面。宣传片和操作演示保留独立地址，更新日志继续提供对应版本的演示。
+- 浏览器验证 1440 × 900、390 × 844 和 320 × 568 视口。核对首屏尺寸、四段滚动进度、简繁英切换时的锚点、减少动态效果及三条页脚路径。README 检查通过。发布范围为官网。
+- 2026-12-10 部署到现有 Cloudflare Pages 生产环境，匿名核对 41 个文件与发布包逐字节一致。公网 390 px 视口核对首屏、下滑链接、历史画面展开和页脚。[生产核验](../../DerivedData/Verification/T-056/FullScreen/production-http.json) · [公网移动首屏](../../DerivedData/Verification/T-056/FullScreen/Production-Mobile.png)
 
-## 验收与发布
+## 当日早期单屏方案
 
-- 比较了左文右下角演示、居中标题右下角演示、右侧窄卡三种布局，采用第一种。[左文右下角](../../DerivedData/Verification/T-056/Hero-A.png) · [居中标题](../../DerivedData/Verification/T-056/Hero-B.png) · [右侧窄卡](../../DerivedData/Verification/T-056/Hero-C.png)
-- 桌面及 320、390 px 浏览器视口验证页脚入口、简繁英切换、滚动动效、GIF 互动和减少动态效果偏好。1.1 历史 GIF 经核对为 64 帧、约 8 秒。README 的 5 张 GIF、链接及体积检查通过。
-- 2026-12-10 已部署到现有 Cloudflare Pages 生产环境。公网 28 个地址与发布包逐字节一致。公网移动视口核对滚动动效和 GIF，首页视频元素为零，三个页脚入口可达，旧宣传片锚点转到独立影片。[生产核验](../../DerivedData/Verification/T-056/production-http.json) · [移动端](../../DerivedData/Verification/T-056/Production-mobile.png)
+- 早期版本在右下角随滚动播放用餐历史 GIF，使用 LexiCue 的滚动交互作为参照。该版于同日上线，验证了 28 个生产资源，后由全屏开场与多段滚动展示取代。页脚入口与独立影片地址沿用。[早期版公网核验](../../DerivedData/Verification/T-056/production-http.json) · [早期版移动画面](../../DerivedData/Verification/T-056/Production-mobile.png)
 
 ## 发布包
 

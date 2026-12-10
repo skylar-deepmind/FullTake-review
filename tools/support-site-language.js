@@ -50,6 +50,9 @@
         const url = new URL(location.href);
         url.pathname = new URL(link.href).pathname;
         url.searchParams.delete("lang");
+        if (/^#features-(en|zh-hans|zh-hant)$/.test(url.hash)) {
+          url.hash = "features-" + language.toLowerCase();
+        }
         history.replaceState(history.state, "", url);
       });
     }

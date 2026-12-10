@@ -18,4 +18,4 @@
 - 使用 1.1（45）对应的隔离 iPhone 17 Pro 模拟器（iOS 26.3）录制示例餐照。保存与灵动岛专项各通过 1 项。操作演示约 33 秒，宣传片 34 秒、1920 × 1080、30 fps。核对解码、逐镜画面和宣传片配乐。[操作演示](https://fulltake-support.pages.dev/media/demo.mp4) · [宣传片](https://fulltake-support.pages.dev/zh-hans/#demo-zh-hans) · [视频工程](../../DerivedData/Verification/T-055/Film/SPEC.md)
 - 2026-12-10 部署至现有 Cloudflare Pages 生产环境。公网匿名核对 30 个路径与发布包逐字节一致，移动端验证已部署宣传片可播放。站内核对 320 px 和 390 px、简繁英切换及支持、隐私和更新日志。[生产核验](../../DerivedData/Verification/T-055/website-production-verification.json)
 
-现行首页布局见[单屏与滚动 GIF](T-056-single-screen-homepage.md)。宣传片和操作演示可通过独立视频地址打开。
+现行首页布局见[全屏开场与滚动功能展示](T-056-single-screen-homepage.md)。宣传片和操作演示可通过独立视频地址打开。

@@ -5,53 +5,38 @@
     return;
   }
 
+  const root = document.documentElement;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const demos = new Map();
-  let hasScrolled = window.scrollY > 0;
+  let pendingFrame = null;
+  const clamp = value => Math.min(1, Math.max(0, value));
 
-  function update(demo) {
-    const playing = demo.visible && (demo.requested ?? (hasScrolled && !reducedMotion.matches));
-    if (playing === demo.playing) return;
-    demo.playing = playing;
-    demo.image.src = playing ? demo.animation : demo.poster;
-    demo.button.textContent = playing ? demo.button.dataset.stopLabel : demo.playLabel;
-  }
-
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      const demo = demos.get(entry.target);
-      demo.visible = entry.intersectionRatio >= 0.55;
-      update(demo);
+  function update() {
+    pendingFrame = null;
+    if (reducedMotion.matches) {
+      root.removeAttribute("data-feature-motion");
+      return;
     }
-  }, { threshold: 0.55 });
 
-  for (const figure of document.querySelectorAll("[data-history-demo]")) {
-    const image = figure.querySelector("img");
-    const button = figure.querySelector("button");
-    const demo = {
-      image,
-      button,
-      animation: figure.dataset.historyDemo,
-      poster: image.getAttribute("src"),
-      playLabel: button.textContent,
-      visible: false,
-      playing: false,
-    };
-    demos.set(image, demo);
-    button.hidden = false;
-    button.addEventListener("click", () => {
-      demo.requested = !demo.playing;
-      update(demo);
-    });
-    observer.observe(image);
+    const language = root.lang.toLowerCase();
+    const features = document.getElementById("features-" + language);
+    const height = window.innerHeight;
+    for (const art of features.querySelectorAll("[data-scroll-feature]")) {
+      const top = art.getBoundingClientRect().top;
+      const progress = clamp((height * 0.98 - top) / Math.min(height * 0.63, 540));
+      art.style.setProperty("--arrival", progress.toFixed(3));
+      art.style.setProperty("--detail", clamp((progress - 0.30) / 0.70).toFixed(3));
+    }
+    root.setAttribute("data-feature-motion", "");
   }
 
-  window.addEventListener("scroll", () => {
-    hasScrolled = true;
-    for (const demo of demos.values()) update(demo);
-  }, { once: true, passive: true });
+  function schedule() {
+    if (pendingFrame === null) pendingFrame = requestAnimationFrame(update);
+  }
 
-  reducedMotion.addEventListener("change", () => {
-    for (const demo of demos.values()) update(demo);
-  });
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  window.addEventListener("pageshow", schedule);
+  reducedMotion.addEventListener("change", schedule);
+  new MutationObserver(schedule).observe(root, { attributeFilter: ["lang"] });
+  schedule();
 })();

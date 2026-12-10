@@ -2,34 +2,43 @@
   "en": {
     "home": "Home",
     "headline": ["Take a photo.", "Remember how it felt."],
-    "intro": "A photo journal for your meals, with a little cat for how full you feel.",
+    "intro": "Save what you ate. Pick a little cat for how you felt after.",
     "download": "Download on the App Store",
-    "historyAlt": "FullTake meal journal and history views",
-    "feature": "Pull down to look back",
-    "featureDetail": "By day, month, or year.",
-    "playDemo": "Play demo",
-    "stopDemo": "Stop demo"
+    "todayAlt": "FullTake’s daily meal journal with photos and fullness cats",
+    "scroll": "Explore FullTake",
+    "features": {
+      "record": ["Save what you ate", "Take a photo or choose one from your library. Save the original or switch to the plated version when it’s available.", "Plated photo preview in FullTake"],
+      "fullness": ["Pick a cat after eating", "Touch and hold the paw, slide left or right, then let go to save how full you feel.", "A fullness cat saved alongside a meal in the journal"],
+      "history": ["Look back at your meals", "Pull down from Today to open your history. Swipe the orbit to switch between day, month and year.", "Monthly meal history in FullTake"],
+      "share": ["Share a meal", "Swipe right on a meal you checked in today to share its photo, date and cat.", "FullTake’s preview of a meal ready to share"]
+    }
   },
   "zh-Hans": {
     "home": "首页",
     "headline": ["拍下这一餐，", "记住吃完的感觉。"],
-    "intro": "用餐照记下吃了什么，再选一只小猫，记下饭后有多饱。",
+    "intro": "拍照记一餐，选小猫记下有多饱。",
     "download": "在 App Store 下载",
-    "historyAlt": "FullTake 用餐日记与历史回顾界面",
-    "feature": "下拉翻日记",
-    "featureDetail": "按日、月、年回看。",
-    "playDemo": "播放演示",
-    "stopDemo": "停止演示"
+    "todayAlt": "FullTake 的今日日记，显示餐照和饱腹小猫",
+    "scroll": "向下看看",
+    "features": {
+      "record": ["拍下这一餐", "拍一张，或从相册选一张。能装盘时，左右滑动，在装盘和原图之间选一个保存。", "FullTake 的装盘餐照预览"],
+      "fullness": ["饭后选只小猫", "按住餐照旁的爪贴，左右滑动，松手记下这一餐有多饱。", "日记里的餐照和已保存的饱腹小猫"],
+      "history": ["翻回那一餐", "从今天往下拉打开历史，横滑轨道，按日、月、年回看。", "FullTake 按月浏览的用餐历史"],
+      "share": ["分享这一餐", "今天的餐补记后，右滑就能分享一张带日期和小猫的餐照。", "FullTake 的餐照分享预览"]
+    }
   },
   "zh-Hant": {
     "home": "首頁",
     "headline": ["拍下這一餐，", "記住吃完的感覺。"],
-    "intro": "用餐照記下吃了什麼，再選一隻小貓，記下飯後有多飽。",
+    "intro": "拍照記一餐，選小貓記下有多飽。",
     "download": "在 App Store 下載",
-    "historyAlt": "FullTake 用餐日記與歷史回顧介面",
-    "feature": "下拉翻日記",
-    "featureDetail": "按日、月、年回顧。",
-    "playDemo": "播放示範",
-    "stopDemo": "停止示範"
+    "todayAlt": "FullTake 的今日日記，顯示餐照和飽腹小貓",
+    "scroll": "向下看看",
+    "features": {
+      "record": ["拍下這一餐", "拍一張，或從相簿選一張。能裝盤時，左右滑動，在裝盤和原圖之間選一個儲存。", "FullTake 的裝盤餐照預覽"],
+      "fullness": ["飯後選隻小貓", "按住餐照旁的爪貼，左右滑動，放手記下這一餐有多飽。", "日記裡的餐照和已儲存的飽腹小貓"],
+      "history": ["翻回那一餐", "從今天往下拉開啟歷史，橫滑軌道，按日、月、年回顧。", "FullTake 按月瀏覽的用餐歷史"],
+      "share": ["分享這一餐", "今天的餐補記後，向右滑就能分享一張有日期和小貓的餐照。", "FullTake 的餐照分享預覽"]
+    }
   }
 }

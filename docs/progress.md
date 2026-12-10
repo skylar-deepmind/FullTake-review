@@ -437,4 +437,4 @@
 
 ## T-056 官网全屏开场与滚动功能展示
 
-- 状态 **已完成**。官网四段改为单机演示，补录拍照到选图、单机滑动选猫和日月年历史，分享动图定格在分享卡。移除了彩色底框和暂停按钮。iPhone 直达原生 App Store，桌面和 README 直达商品页。已核对桌面、移动视口、减少动态效果、旧下载路径及 38 个生产文件。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/)
+- 状态 **已完成**。官网四段动图持续循环，每个特点独立占据一屏，桌面手机和说明左右交替，分享循环收起卡片后衔接下一轮。桌面与小屏验收通过，已核对 38 个生产文件。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/)

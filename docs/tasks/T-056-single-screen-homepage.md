@@ -4,6 +4,12 @@
 
 ## 当前首页
 
+- 四个特点分成独立的全宽段落，每段至少占满固定顶栏下的视口。桌面文案与手机逐段换边，小屏把两者上下排列。深色和浅色主题都用交替的段落底色区分，段内保留单台手机、标题和短说明。
+- 进入视口时加载对应 GIF 并持续循环。分享卡片展开后先停留，再收起回到日记，循环接缝延续同一个画面。开启系统「减少动态效果」时只显示静态截图。[桌面图右](../../DerivedData/Verification/T-056/Chapters/record-desktop.png) · [桌面图左](../../DerivedData/Verification/T-056/Chapters/fullness-desktop.png) · [移动历史](../../DerivedData/Verification/T-056/Chapters/history-mobile.png)
+- 核对了 1440 × 900 下图文左右交替、单屏只出现一个特点、分享第二轮仍播放，以及 390 × 844 和 320 × 568 下手机完整可见。生产环境核对 38 个文件与发布包一致，原下载路径仍 302 至 Apple。检查了 README 的链接和素材体积。[浏览器验收](../../DerivedData/Verification/T-056/Chapters/browser-test.log) · [生产核验](../../DerivedData/Verification/T-056/Chapters/production-http.json)
+
+## 单机演示初版
+
 - 功能区每段只保留一台手机和标题、短说明。桌面图左文右，小屏先显示说明。移除了手机外的彩色底框、悬浮素材、历史副屏和暂停按钮。开场、固定地球语言菜单和页脚入口沿用。
 - 拍照段用模拟取景开场，再接 1.1（45）的装盘、原图和保存实录。饱腹段在原生选猫界面展示长按、左右滑动和保存。历史段用 iPhone 17 Pro 模拟器录制日、月、年切换，隔离数据覆盖 2024 至 2026 年，共 146 条示例餐食。[历史专项测试](../../DerivedData/Verification/T-056/SinglePhone/History.xcresult) · [拍照画面](../../DerivedData/Verification/T-056/SinglePhone/record.png) · [历史画面](../../DerivedData/Verification/T-056/SinglePhone/history.png)
 - 分享段用右滑到分享卡的实录。封面与动图首帧一致，分享卡展开后保持结果画面。四段各在进入视口时播放一次，滚回时保留当前画面。每段短于 5 秒，开启「减少动态效果」时只显示静态画面。动图中的应用界面是简体中文。[分享画面](../../DerivedData/Verification/T-056/SinglePhone/share.png)

@@ -57,15 +57,17 @@ def home_body(language):
     for key, name in FEATURE_SCREENS.items():
         title, summary, description = map(html.escape, content["features"][key])
         features.append(f'''<article class="feature feature-{key}">
-        <div class="feature-copy">
-          <h2>{title}</h2>
-          <p>{summary}</p>
-        </div>
-        <figure class="feature-art" data-scroll-feature data-demo-src="/media/{key}-demo.gif">
-          <div class="feature-phone">
-            {screen(tag, name, "feature-poster", description)}
+        <div class="feature-inner">
+          <div class="feature-copy">
+            <h2>{title}</h2>
+            <p>{summary}</p>
           </div>
-        </figure>
+          <figure class="feature-art" data-scroll-feature data-demo-src="/media/{key}-demo.gif">
+            <div class="feature-phone">
+              {screen(tag, name, "feature-poster", description)}
+            </div>
+          </figure>
+        </div>
       </article>''')
     return f'''<section class="home-hero">
       <div class="hero-inner">

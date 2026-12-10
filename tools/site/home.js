@@ -20,13 +20,11 @@
     for (const entry of entries) {
       if (entry.intersectionRatio < 0.55) continue;
       const feature = entry.target;
+      feature.closest(".feature").setAttribute("data-in-view", "");
       const demo = document.createElement("img");
       demo.className = "feature-demo";
       demo.alt = "";
-      demo.addEventListener("load", () => {
-        demo.classList.add("is-ready");
-        feature.setAttribute("data-demo-started", "");
-      }, { once: true });
+      demo.addEventListener("load", () => demo.classList.add("is-ready"), { once: true });
       feature.querySelector(".feature-phone").append(demo);
       demo.src = feature.dataset.demoSrc;
       observer.unobserve(feature);

@@ -8,53 +8,121 @@
     return parts.some(part => ["tw", "hk", "mo"].includes(part)) ? "zh-Hant" : "zh-Hans";
   }
 
+  function browserLanguage() {
+    const preferences = navigator.languages?.length ? navigator.languages : [navigator.language || ""];
+    return preferences.map(supportedLanguage).find(Boolean) || "en";
+  }
+
   const root = document.documentElement;
   const initialURL = new URL(location.href);
   const explicit = supportedLanguage(initialURL.searchParams.get("lang") || "");
-  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language || ""];
-  const preferred = preferences.map(supportedLanguage).find(Boolean);
-  root.lang = explicit || (root.hasAttribute("data-auto-language") ? preferred : root.lang) || "en";
+  const automatic = root.hasAttribute("data-auto-language");
+  let savedLanguage;
+  try {
+    savedLanguage = supportedLanguage(localStorage.getItem("fulltake-language") || "");
+  } catch {}
+  let selection = explicit || (automatic ? savedLanguage : root.lang);
+  root.lang = selection || browserLanguage();
 
   document.addEventListener("DOMContentLoaded", () => {
-    const links = document.querySelectorAll("[data-language-choice]");
+    const picker = document.querySelector("[data-language-picker]");
+    const summary = picker.querySelector("summary");
+    const links = picker.querySelectorAll("[data-language-choice]");
+    const autoButton = picker.querySelector("[data-language-auto]");
+    const hoverPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const destinations = document.querySelectorAll("[data-language-destination]");
     const labels = document.querySelectorAll("[data-label-en]");
+    const pagePath = initialURL.pathname.replace(/^\/(en|zh-hans|zh-hant)(?=\/)/, "");
+    const route = pagePath.endsWith("/") ? pagePath : pagePath + "/";
+    let openedWithHover = false;
 
-    function showLanguage(language) {
+    function showLanguage() {
+      const language = selection || browserLanguage();
       root.lang = language;
+      const tag = language.toLowerCase();
       const heading = document.querySelector('main [data-language-copy="' + language + '"] h1');
-      document.title = heading.textContent + " · FullTake";
+      document.title = heading.textContent.trim() + " · FullTake";
       for (const link of links) {
-        if (link.hreflang === language) {
-          link.setAttribute("aria-current", "page");
+        if (selection && link.hreflang === language) {
+          link.setAttribute("aria-current", "true");
         } else {
           link.removeAttribute("aria-current");
         }
       }
+      autoButton.setAttribute("aria-pressed", String(!selection));
       for (const link of destinations) {
-        link.href = "/" + language.toLowerCase() + "/" + link.dataset.languageDestination;
+        link.href = "/" + (selection ? tag + "/" : "") + link.dataset.languageDestination;
       }
       for (const element of labels) {
-        element.setAttribute("aria-label", element.getAttribute("data-label-" + language.toLowerCase()));
+        element.setAttribute("aria-label", element.getAttribute("data-label-" + tag));
       }
     }
 
-    showLanguage(root.lang);
+    function updateAddress() {
+      const url = new URL(location.href);
+      url.pathname = selection ? "/" + selection.toLowerCase() + route : route;
+      url.searchParams.delete("lang");
+      if (/^#features-(en|zh-hans|zh-hant)$/.test(url.hash)) {
+        url.hash = "features-" + root.lang.toLowerCase();
+      }
+      if (url.href !== location.href) history.replaceState(history.state, "", url);
+    }
+
+    function select(language, keyboard) {
+      selection = language;
+      try {
+        if (selection) localStorage.setItem("fulltake-language", selection);
+        else localStorage.removeItem("fulltake-language");
+      } catch {}
+      showLanguage();
+      updateAddress();
+      picker.open = false;
+      openedWithHover = false;
+      if (keyboard) summary.focus({ preventScroll: true });
+    }
+
+    autoButton.hidden = false;
+    showLanguage();
     for (const link of links) {
       link.addEventListener("click", event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        const language = link.hreflang;
-        if (language === root.lang) return;
-        showLanguage(language);
-        const url = new URL(location.href);
-        url.pathname = new URL(link.href).pathname;
-        url.searchParams.delete("lang");
-        if (/^#features-(en|zh-hans|zh-hant)$/.test(url.hash)) {
-          url.hash = "features-" + language.toLowerCase();
-        }
-        history.replaceState(history.state, "", url);
+        select(link.hreflang, event.detail === 0);
       });
     }
+    autoButton.addEventListener("click", event => select(undefined, event.detail === 0));
+    picker.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse" && hoverPointer.matches && !picker.open) {
+        picker.open = true;
+        openedWithHover = true;
+      }
+    });
+    picker.addEventListener("pointerleave", event => {
+      if (event.pointerType === "mouse" && openedWithHover && !picker.querySelector(":focus-visible")) {
+        picker.open = false;
+        openedWithHover = false;
+      }
+    });
+    summary.addEventListener("click", event => {
+      if (event.detail && openedWithHover && picker.open) event.preventDefault();
+      openedWithHover = false;
+    });
+    picker.addEventListener("focusout", event => {
+      if (!picker.contains(event.relatedTarget)) picker.open = false;
+    });
+    picker.addEventListener("keydown", event => {
+      if (event.key === "Escape" && picker.open) {
+        picker.open = false;
+        summary.focus({ preventScroll: true });
+      }
+    });
+    document.addEventListener("pointerdown", event => {
+      if (!picker.contains(event.target)) picker.open = false;
+    });
+    window.addEventListener("languagechange", () => {
+      if (selection) return;
+      showLanguage();
+      updateAddress();
+    });
   });
 })();

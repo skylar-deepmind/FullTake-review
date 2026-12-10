@@ -13,18 +13,6 @@
   margin-inline: auto;
 }
 
-.home-site .home-header {
-  position: absolute;
-  z-index: 2;
-  inset: 0 0 auto;
-  min-height: 4.75rem;
-  padding-block: .8rem;
-  --line: #fff1db47;
-  --text: #fff7eb;
-  --surface: #2d211bc9;
-  --accent: #ffc49a;
-}
-
 .home-header .brand {
   gap: .62rem;
   font-size: 1.13rem;
@@ -205,6 +193,25 @@ figure.hero-art {
   text-wrap: pretty;
 }
 
+.feature-toggle {
+  min-height: 44px;
+  margin-top: .6rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: .92rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+
+.feature-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 figure.feature-art {
   position: relative;
   isolation: isolate;
@@ -230,11 +237,12 @@ figure.feature-art {
   .feature-share { --stage: #543b34; }
 }
 
-.feature-art .feature-phone {
+.feature-art img.feature-phone {
   position: absolute;
   top: 9%;
   left: 14%;
-  width: min(48%, 15.5rem);
+  width: auto;
+  height: 86%;
   transform: translateY(calc((1 - var(--phone-progress, 1)) * 4.25rem))
              scale(calc(.94 + var(--phone-progress, 1) * .06));
   opacity: calc(.15 + var(--phone-progress, 1) * .85);
@@ -285,10 +293,10 @@ figure.feature-art {
   width: min(38%, 12rem);
 }
 
-.feature-share .feature-phone {
+.feature-share img.feature-phone {
   top: 8%;
   left: 50%;
-  width: min(55%, 19rem);
+  height: 88%;
   transform: translate(-50%, calc((1 - var(--phone-progress, 1)) * 4.25rem))
              scale(calc(.94 + var(--phone-progress, 1) * .06));
 }
@@ -357,9 +365,9 @@ figure.feature-art {
   .feature:nth-child(even) .feature-art { grid-area: auto; }
   .feature-copy { max-width: 30rem; }
   .feature h2 { margin-bottom: .5rem; }
-  figure.feature-art { height: clamp(16rem, 84vw, 29rem); }
-  .feature-art .feature-phone { left: 10%; }
-  .feature-share .feature-phone { left: 50%; }
+  figure.feature-art { height: clamp(16rem, 92vw, 29rem); }
+  .feature-art img.feature-phone { left: 10%; }
+  .feature-share img.feature-phone { left: 50%; }
   .feature-art .cat-detail { right: 5%; padding: .45rem; }
 }
 

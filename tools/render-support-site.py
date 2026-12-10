@@ -11,16 +11,18 @@ from shutil import copyfile
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs/app-store"
 SITE = Path(__file__).with_name("site")
-STORE_URL = "https://apps.apple.com/us/app/fulltake/id6842411948"
+STORE_ID = "6842411948"
 HOME_COPY = json.loads((SITE / "home.json").read_text(encoding="utf-8"))
+DOWNLOAD_COPY = json.loads((SITE / "download.json").read_text(encoding="utf-8"))
 EMAIL = "forlibertyever@163.com"
 LANGUAGES = {
     "en": ("English", "Support", "Privacy Policy", "Site navigation", "Language", "Release Notes"),
     "zh-Hans": ("简体中文", "使用支持", "隐私政策", "页面导航", "语言", "更新日志"),
     "zh-Hant": ("繁體中文", "使用支援", "隱私權政策", "頁面導覽", "語言", "更新日誌"),
 }
-LANGUAGE_CHOICES = {"zh-Hans": "简", "zh-Hant": "繁", "en": "En"}
-PAGE_PATHS = {"home": "", "support": "support/", "privacy": "privacy/", "updates": "updates/"}
+LANGUAGE_AUTO = {"en": "Browser language", "zh-Hans": "跟随浏览器", "zh-Hant": "跟隨瀏覽器"}
+PAGE_PATHS = {"home": "", "support": "support/", "privacy": "privacy/", "updates": "updates/",
+              "download": "download/"}
 PAGE_TITLES = {"support": 1, "privacy": 2, "updates": 5}
 DEMO_FILES = ("history.gif", "settings.gif")
 VIDEO_FILES = ("promo.mp4", "demo.mp4")
@@ -34,6 +36,8 @@ def path_for(language, page):
 def title_for(language, page):
     if page == "home":
         return HOME_COPY[language]["home"]
+    if page == "download":
+        return DOWNLOAD_COPY[language]["title"]
     return LANGUAGES[language][PAGE_TITLES[page]]
 
 
@@ -48,6 +52,8 @@ def home_body(language):
     copy = {key: html.escape(value) for key, value in content.items() if isinstance(value, str)}
     first, second = map(html.escape, content["headline"])
     tag = language.lower()
+    download = (f'<a class="home-download" href="{path_for(language, "download")}" '
+                f'data-language-destination="download/">{copy["download"]}</a>')
     cats = "".join(f'<img src="/media/cat-{name}.webp" alt="" loading="lazy">'
                    for name in ("hungry", "just-right", "stuffed"))
     details = {
@@ -63,8 +69,10 @@ def home_body(language):
         <div class="feature-copy">
           <h2>{title}</h2>
           <p>{summary}</p>
+          <button class="feature-toggle" type="button" data-play-label="{copy["playDemo"]}"
+                  data-pause-label="{copy["pauseDemo"]}" hidden>{copy["playDemo"]}</button>
         </div>
-        <figure class="feature-art" data-scroll-feature>
+        <figure class="feature-art" data-scroll-feature data-demo-src="/media/{key}-demo.gif">
           {screen(tag, name, "feature-phone", description)}
           {details[key]}
         </figure>
@@ -74,7 +82,7 @@ def home_body(language):
         <div class="hero-copy">
           <h1>{first} <span>{second}</span></h1>
           <p class="home-intro">{copy["intro"]}</p>
-          <a class="home-download" href="{STORE_URL}">{copy["download"]}</a>
+          {download}
         </div>
         <figure class="hero-art">
           {screen(tag, "plated", "hero-back")}
@@ -86,11 +94,22 @@ def home_body(language):
     </section>
     <div id="features-{tag}" class="home-features">
       {"".join(features)}
-      <div class="home-end"><a class="home-download" href="{STORE_URL}">{copy["download"]}</a></div>
+      <div class="home-end">{download}</div>
     </div>'''
 
 
 def body_for(language, page, updates):
+    if page == "download":
+        content = DOWNLOAD_COPY[language]
+        stores = "".join(f'<li><a href="https://apps.apple.com/{region}/app/fulltake/id{STORE_ID}" '
+                         f'target="_blank" rel="noopener">{html.escape(label)}</a></li>'
+                         for region, label in content["regions"].items())
+        copy = {key: html.escape(value) for key, value in content.items() if isinstance(value, str)}
+        return f'''<p>{copy["available"]}</p>
+      <p class="store-action"><a href="itms-apps://itunes.apple.com/app/id{STORE_ID}">{copy["open"]}</a></p>
+      <h2>{copy["storefronts"]}</h2>
+      <ul class="storefront-list">{stores}</ul>
+      <p>{copy["redirect"]}</p>'''
     if page == "updates":
         localized = updates["localizations"][language]
         sections = [f"<h2>{html.escape(heading)}</h2><p>{html.escape(body)}</p>"
@@ -141,18 +160,21 @@ def render(language, page, language_script, language_style, pages, updates, has_
         for option in LANGUAGES
     ]
     switches = []
-    for option, short_label in LANGUAGE_CHOICES.items():
+    for option in LANGUAGES:
         current = ' aria-current="page"' if option == language else ""
         name = LANGUAGES[option][0]
         href = path_for(option, page)
-        switches.append(f'<a href="{href}" hreflang="{option}" lang="{option}" aria-label="{name}"'
-                        f' data-language-choice{current}>{short_label}</a>')
+        switches.append(f'<a href="{href}" hreflang="{option}" lang="{option}"'
+                        f' data-language-choice{current}>{name}</a>')
+    auto_labels = "".join(f'<span data-language-copy="{tag}">{label}</span>'
+                          for tag, label in LANGUAGE_AUTO.items())
+    switches.append(f'<button type="button" data-language-auto hidden>{auto_labels}</button>')
     alternate.append(f'<link rel="alternate" hreflang="x-default" href="/{PAGE_PATHS[page]}">')
     head_links = "\n  ".join(alternate)
     automatic_language = " data-auto-language" if automatic else ""
     navigation = []
     for destination in pages:
-        if destination == "home":
+        if destination in {"home", "download"}:
             continue
         current = ' aria-current="page"' if page == destination else ""
         navigation.append(f'<a href="{path_for(language, destination)}" '
@@ -194,7 +216,15 @@ def render(language, page, language_script, language_style, pages, updates, has_
 <body{' class="home-site"' if home else ''}>
   <header class="{'wrap home-header' if home else 'wrap'}">
     <a class="brand" href="{path_for(language, 'home')}" data-language-destination=""{brand_current}><img src="/cat.png" alt="" width="42" height="42">FullTake</a>
-    <nav class="language-switch" {navigation_labels(language, 4)}>{switch_links}</nav>
+    <details class="language-switch" data-language-picker>
+      <summary {navigation_labels(language, 4)}>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+        </svg>
+      </summary>
+      <div class="language-menu">{switch_links}</div>
+    </details>
   </header>
   <main class="{main_class}"{legacy_demo}>
     {content}
@@ -223,8 +253,10 @@ def main():
     copyfile(SITE / "home.js", dist / "home.js")
     copyfile(DOCS / "site" / "cat.png", dist / "cat.png")
     for asset in (DOCS / "site").iterdir():
-        if asset.suffix in {".jpg", ".webp"}:
+        if asset.suffix in {".jpg", ".webp", ".gif"}:
             copyfile(asset, dist / "media" / asset.name)
+    for feature in ("history", "share"):
+        copyfile(ROOT / "docs/readme" / f"{feature}.gif", dist / "media" / f"{feature}-demo.gif")
     if args.media:
         for filename in VIDEO_FILES:
             source = args.media / filename
@@ -234,7 +266,7 @@ def main():
     language_script = Path(__file__).with_name("support-site-language.js").read_text(encoding="utf-8")
     language_style = Path(__file__).with_name("support-site-language.css").read_text(encoding="utf-8")
     updates = None
-    pages = ("home", "support", "privacy")
+    pages = ("home", "support", "privacy", "download")
     if args.updates:
         updates = json.loads(args.updates.read_text(encoding="utf-8"))
         version = updates["version"]

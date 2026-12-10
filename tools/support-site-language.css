@@ -4,33 +4,68 @@ html[lang="zh-Hant"] [data-language-copy]:not([data-language-copy="zh-Hant"]) {
   display: none;
 }
 
-nav.language-switch {
-  gap: 0;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  padding: 2px;
+.language-switch { position: relative; }
+
+.language-switch summary {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
 }
 
-.language-switch a {
-  min-width: 36px;
+.language-switch summary::-webkit-details-marker { display: none; }
+
+.language-switch[open] summary,
+.language-switch summary:hover {
+  background: var(--header-line);
+}
+
+.language-switch summary:focus-visible,
+.language-menu button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.language-menu {
+  position: absolute;
+  inset: 100% 0 auto auto;
+  min-width: 11rem;
+  padding: .35rem;
+  border: 1px solid var(--header-line);
+  border-radius: .85rem;
+  background: var(--header-surface);
+  box-shadow: 0 .8rem 2rem #1c100e3d;
+}
+
+.language-menu a,
+.language-menu button {
+  display: block;
+  width: 100%;
   min-height: 44px;
-  padding-inline: 7px;
-  border-radius: 7px;
+  align-content: center;
+  padding: .48rem .75rem;
+  border: 0;
+  border-radius: .48rem;
+  background: transparent;
   color: var(--text);
-  font-size: 0.875rem;
-  line-height: 1;
-  text-align: center;
+  font: inherit;
+  font-size: .9rem;
+  text-align: start;
   text-decoration: none;
 }
 
-.language-switch a[aria-current="page"] {
-  background: var(--line);
-}
+.language-menu button { cursor: pointer; }
+.language-menu button[hidden] { display: none; }
 
-.language-switch a:focus-visible {
-  outline-offset: -2px;
-}
+.language-menu a:hover,
+.language-menu a[aria-current="true"],
+.language-menu button:hover,
+.language-menu button[aria-pressed="true"] { background: var(--header-line); }
 
 main figure {
   margin: 1.5rem 0;

@@ -437,4 +437,4 @@
 
 ## T-056 官网全屏开场与滚动功能展示
 
-- 状态 **已完成**。全屏开场、固定地球语言菜单和四段实录动图已上线。支持、隐私政策和更新日志从页脚进入。新增下载页提供 iPhone 原生 App Store 入口及五个地区商品链接，README 改用该入口。核对三语自动选择、桌面与手机、减少动态效果偏好及 49 个生产文件。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/) · [下载页](https://fulltake-support.pages.dev/download/)
+- 状态 **已完成**。官网四段改为单机演示，补录拍照到选图、单机滑动选猫和日月年历史，分享动图定格在分享卡。移除了彩色底框和暂停按钮。iPhone 直达原生 App Store，桌面和 README 直达商品页。已核对桌面、移动视口、减少动态效果、旧下载路径及 38 个生产文件。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/)

@@ -4,12 +4,19 @@
 
 ## 当前首页
 
+- 功能区每段只保留一台手机和标题、短说明。桌面图左文右，小屏先显示说明。移除了手机外的彩色底框、悬浮素材、历史副屏和暂停按钮。开场、固定地球语言菜单和页脚入口沿用。
+- 拍照段用模拟取景开场，再接 1.1（45）的装盘、原图和保存实录。饱腹段在原生选猫界面展示长按、左右滑动和保存。历史段用 iPhone 17 Pro 模拟器录制日、月、年切换，隔离数据覆盖 2024 至 2026 年，共 146 条示例餐食。[历史专项测试](../../DerivedData/Verification/T-056/SinglePhone/History.xcresult) · [拍照画面](../../DerivedData/Verification/T-056/SinglePhone/record.png) · [历史画面](../../DerivedData/Verification/T-056/SinglePhone/history.png)
+- 分享段用右滑到分享卡的实录。封面与动图首帧一致，分享卡展开后保持结果画面。四段各在进入视口时播放一次，滚回时保留当前画面。每段短于 5 秒，开启「减少动态效果」时只显示静态画面。动图中的应用界面是简体中文。[分享画面](../../DerivedData/Verification/T-056/SinglePhone/share.png)
+- iPhone 和 iPad 的官网按钮直达原生 App Store，桌面官网和 README 指向 Apple 商品页。旧下载路径以 302 指向商品页。用 iPhone 浏览器模拟核对跳转地址，未登录实体设备核对下载。桌面 1440 × 900、移动 390 × 844 和 320 × 568 验证排版、语言、动图和减少动态效果。匿名核对 38 个生产文件与发布包逐字节一致。[生产核验](../../DerivedData/Verification/T-056/SinglePhone/production-http.json) · [旧路径核验](../../DerivedData/Verification/T-056/SinglePhone/legacy-redirects.txt)
+
+## 全屏开场与多段展示初版
+
 - 首屏铺满视口，叠放两个 1.1 应用画面，并用原有橘猫插画、App Store 按钮及下滑提示。松饼背景复用[日记首页样例](T-024-diary-home.md)。比较了左文右双屏、居中海报和左右分幅，采用左文右双屏。[三版首屏对照](../../DerivedData/Verification/T-056/FullScreen/Hero-Comparison.jpg)
 - 后续四段依次展示餐照装盘、饭后补记、历史回顾和分享。主界面随视口位置进入，装盘细节、三只猫和第二张历史画面延后展开。开启系统「减少动态效果」时直接显示成形画面。宣传片和操作演示保留独立地址，更新日志继续提供对应版本的演示。
 - 浏览器验证 1440 × 900、390 × 844 和 320 × 568 视口。核对首屏尺寸、四段滚动进度、简繁英切换时的锚点、减少动态效果及三条页脚路径。README 检查通过。发布范围为官网。
 - 2026-12-10 部署到现有 Cloudflare Pages 生产环境，匿名核对 41 个文件与发布包逐字节一致。公网 390 px 视口核对首屏、下滑链接、历史画面展开和页脚。[生产核验](../../DerivedData/Verification/T-056/FullScreen/production-http.json) · [公网移动首屏](../../DerivedData/Verification/T-056/FullScreen/Production-Mobile.png)
 
-## 语言、下载和操作动图
+## 语言、下载和操作动图初版
 
 - 固定顶部栏。根路径和通用页面默认读浏览器语言，`zh-CN` 匹配简中，`zh-HK` 和 `zh-TW` 匹配繁中，英语界面同时用于回退。地球图标支持鼠标悬停、触屏点按和键盘。手动选择可记忆并可恢复跟随浏览器。显式带语言的链接保留对应语言。页脚仍提供支持、隐私政策和更新日志。
 - 在当前测试网络复现美、港、台、日和新加坡区网页链接均转到中国大陆区 Today。Apple 公开目录按应用 ID 和品牌词复核，美、港、台、日、新加坡和英国均返回 1.1，中国大陆区无该应用结果。官网和 README 的下载按钮统一指向下载页，提供 iPhone 原生 App Store 跳转和港、台、新加坡、日、美五个商品页。网页入口和地区目录已核对，未使用登录账号实测下载安装。[Apple 地区规则](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-for-your-app-on-the-app-store/) · [下载页](https://fulltake-support.pages.dev/download/) · [目录核对](../../DerivedData/Verification/T-056/Download/apple-catalog.json)

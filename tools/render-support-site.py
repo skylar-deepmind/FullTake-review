@@ -12,8 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs/app-store"
 SITE = Path(__file__).with_name("site")
 STORE_ID = "6842411948"
+STORE_URL = f"https://apps.apple.com/us/app/fulltake/id{STORE_ID}"
+NATIVE_STORE_URL = f"itms-apps://itunes.apple.com/app/id{STORE_ID}"
 HOME_COPY = json.loads((SITE / "home.json").read_text(encoding="utf-8"))
-DOWNLOAD_COPY = json.loads((SITE / "download.json").read_text(encoding="utf-8"))
 EMAIL = "forlibertyever@163.com"
 LANGUAGES = {
     "en": ("English", "Support", "Privacy Policy", "Site navigation", "Language", "Release Notes"),
@@ -21,8 +22,7 @@ LANGUAGES = {
     "zh-Hant": ("繁體中文", "使用支援", "隱私權政策", "頁面導覽", "語言", "更新日誌"),
 }
 LANGUAGE_AUTO = {"en": "Browser language", "zh-Hans": "跟随浏览器", "zh-Hant": "跟隨瀏覽器"}
-PAGE_PATHS = {"home": "", "support": "support/", "privacy": "privacy/", "updates": "updates/",
-              "download": "download/"}
+PAGE_PATHS = {"home": "", "support": "support/", "privacy": "privacy/", "updates": "updates/"}
 PAGE_TITLES = {"support": 1, "privacy": 2, "updates": 5}
 DEMO_FILES = ("history.gif", "settings.gif")
 VIDEO_FILES = ("promo.mp4", "demo.mp4")
@@ -36,14 +36,13 @@ def path_for(language, page):
 def title_for(language, page):
     if page == "home":
         return HOME_COPY[language]["home"]
-    if page == "download":
-        return DOWNLOAD_COPY[language]["title"]
     return LANGUAGES[language][PAGE_TITLES[page]]
 
 
 def screen(tag, name, class_name, description=""):
     extension = "jpg" if name == "today" else "webp"
-    return (f'<img class="phone {class_name}" src="/media/{tag}-{name}.{extension}" '
+    filename = f"{name}-preview.webp" if name in {"history", "share"} else f"{tag}-{name}.{extension}"
+    return (f'<img class="phone {class_name}" src="/media/{filename}" '
             f'width="560" height="1216" loading="lazy" alt="{description}">')
 
 
@@ -52,16 +51,8 @@ def home_body(language):
     copy = {key: html.escape(value) for key, value in content.items() if isinstance(value, str)}
     first, second = map(html.escape, content["headline"])
     tag = language.lower()
-    download = (f'<a class="home-download" href="{path_for(language, "download")}" '
-                f'data-language-destination="download/">{copy["download"]}</a>')
-    cats = "".join(f'<img src="/media/cat-{name}.webp" alt="" loading="lazy">'
-                   for name in ("hungry", "just-right", "stuffed"))
-    details = {
-        "record": '<img class="feature-detail plated-detail" src="/media/plated-detail.webp" alt="" loading="lazy">',
-        "fullness": f'<div class="feature-detail cat-detail" aria-hidden="true">{cats}</div>',
-        "history": screen(tag, "today", "feature-detail secondary-phone"),
-        "share": "",
-    }
+    download = (f'<a class="home-download" href="{STORE_URL}" '
+                f'data-ios-store="{NATIVE_STORE_URL}">{copy["download"]}</a>')
     features = []
     for key, name in FEATURE_SCREENS.items():
         title, summary, description = map(html.escape, content["features"][key])
@@ -69,12 +60,11 @@ def home_body(language):
         <div class="feature-copy">
           <h2>{title}</h2>
           <p>{summary}</p>
-          <button class="feature-toggle" type="button" data-play-label="{copy["playDemo"]}"
-                  data-pause-label="{copy["pauseDemo"]}" hidden>{copy["playDemo"]}</button>
         </div>
         <figure class="feature-art" data-scroll-feature data-demo-src="/media/{key}-demo.gif">
-          {screen(tag, name, "feature-phone", description)}
-          {details[key]}
+          <div class="feature-phone">
+            {screen(tag, name, "feature-poster", description)}
+          </div>
         </figure>
       </article>''')
     return f'''<section class="home-hero">
@@ -99,17 +89,6 @@ def home_body(language):
 
 
 def body_for(language, page, updates):
-    if page == "download":
-        content = DOWNLOAD_COPY[language]
-        stores = "".join(f'<li><a href="https://apps.apple.com/{region}/app/fulltake/id{STORE_ID}" '
-                         f'target="_blank" rel="noopener">{html.escape(label)}</a></li>'
-                         for region, label in content["regions"].items())
-        copy = {key: html.escape(value) for key, value in content.items() if isinstance(value, str)}
-        return f'''<p>{copy["available"]}</p>
-      <p class="store-action"><a href="itms-apps://itunes.apple.com/app/id{STORE_ID}">{copy["open"]}</a></p>
-      <h2>{copy["storefronts"]}</h2>
-      <ul class="storefront-list">{stores}</ul>
-      <p>{copy["redirect"]}</p>'''
     if page == "updates":
         localized = updates["localizations"][language]
         sections = [f"<h2>{html.escape(heading)}</h2><p>{html.escape(body)}</p>"
@@ -174,7 +153,7 @@ def render(language, page, language_script, language_style, pages, updates, has_
     automatic_language = " data-auto-language" if automatic else ""
     navigation = []
     for destination in pages:
-        if destination in {"home", "download"}:
+        if destination == "home":
             continue
         current = ' aria-current="page"' if page == destination else ""
         navigation.append(f'<a href="{path_for(language, destination)}" '
@@ -255,8 +234,11 @@ def main():
     for asset in (DOCS / "site").iterdir():
         if asset.suffix in {".jpg", ".webp", ".gif"}:
             copyfile(asset, dist / "media" / asset.name)
-    for feature in ("history", "share"):
-        copyfile(ROOT / "docs/readme" / f"{feature}.gif", dist / "media" / f"{feature}-demo.gif")
+    old_download_paths = ["/download", "/download/"]
+    for language in LANGUAGES:
+        old_download_paths.extend((f"/{language.lower()}/download", f"/{language.lower()}/download/"))
+    redirects = "\n".join(f"{path} {STORE_URL} 302" for path in old_download_paths)
+    (dist / "_redirects").write_text(redirects + "\n", encoding="utf-8")
     if args.media:
         for filename in VIDEO_FILES:
             source = args.media / filename
@@ -266,7 +248,7 @@ def main():
     language_script = Path(__file__).with_name("support-site-language.js").read_text(encoding="utf-8")
     language_style = Path(__file__).with_name("support-site-language.css").read_text(encoding="utf-8")
     updates = None
-    pages = ("home", "support", "privacy", "download")
+    pages = ("home", "support", "privacy")
     if args.updates:
         updates = json.loads(args.updates.read_text(encoding="utf-8"))
         version = updates["version"]

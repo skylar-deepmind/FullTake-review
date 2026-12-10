@@ -2,18 +2,16 @@
   "en": {
     "home": "Home",
     "headline": ["Take a photo.", "Remember how it felt."],
-    "intro": "Save what you ate. Pick a little cat for how you felt after.",
+    "intro": "Capture a meal. Pick a little cat for how you felt after.",
     "download": "Download on the App Store",
     "todayAlt": "FullTake’s daily meal journal with photos and fullness cats",
     "scroll": "Explore FullTake",
     "features": {
-      "record": ["Save what you ate", "Take a photo or choose one from your library. Save the original or switch to the plated version when it’s available.", "Plated photo preview in FullTake"],
-      "fullness": ["Pick a cat after eating", "Touch and hold the paw, slide left or right, then let go to save how full you feel.", "A fullness cat saved alongside a meal in the journal"],
-      "history": ["Look back at your meals", "Pull down from Today to open your history. Swipe the orbit to switch between day, month and year.", "Monthly meal history in FullTake"],
-      "share": ["Share a meal", "Swipe right on a meal you checked in today to share its photo, date and cat.", "FullTake’s preview of a meal ready to share"]
-    },
-    "playDemo": "Play demo",
-    "pauseDemo": "Pause demo"
+      "record": ["Capture a meal", "Take a photo, then choose the plated version or the original.", "Plated photo preview in FullTake"],
+      "fullness": ["Pick a cat after eating", "Hold the paw, slide to pick a cat, then lift to save.", "A fullness cat saved alongside a meal in the journal"],
+      "history": ["Revisit your meals", "Browse your journal by day, month or year.", "Monthly meal history in FullTake"],
+      "share": ["Share a meal", "Swipe right to share a photo with its date and cat.", "FullTake’s preview of a meal ready to share"]
+    }
   },
   "zh-Hans": {
     "home": "首页",
@@ -23,13 +21,11 @@
     "todayAlt": "FullTake 的今日日记，显示餐照和饱腹小猫",
     "scroll": "向下看看",
     "features": {
-      "record": ["拍下这一餐", "拍一张，或从相册选一张。能装盘时，左右滑动，在装盘和原图之间选一个保存。", "FullTake 的装盘餐照预览"],
-      "fullness": ["饭后选只小猫", "按住餐照旁的爪贴，左右滑动，松手记下这一餐有多饱。", "日记里的餐照和已保存的饱腹小猫"],
-      "history": ["翻回那一餐", "从今天往下拉打开历史，横滑轨道，按日、月、年回看。", "FullTake 按月浏览的用餐历史"],
-      "share": ["分享这一餐", "今天的餐补记后，右滑就能分享一张带日期和小猫的餐照。", "FullTake 的餐照分享预览"]
-    },
-    "playDemo": "播放操作演示",
-    "pauseDemo": "暂停演示"
+      "record": ["拍下这一餐", "拍下餐照，在装盘和原图之间选一张保存。", "FullTake 的装盘餐照预览"],
+      "fullness": ["饭后选只小猫", "按住爪贴，滑动选猫，松手保存。", "日记里的餐照和已保存的饱腹小猫"],
+      "history": ["翻回那一餐", "按日、月、年回看用餐记录。", "FullTake 按月浏览的用餐历史"],
+      "share": ["分享这一餐", "右滑今天已补记的餐，分享带日期和小猫的餐照。", "FullTake 的餐照分享预览"]
+    }
   },
   "zh-Hant": {
     "home": "首頁",
@@ -39,12 +35,10 @@
     "todayAlt": "FullTake 的今日日記，顯示餐照和飽腹小貓",
     "scroll": "向下看看",
     "features": {
-      "record": ["拍下這一餐", "拍一張，或從相簿選一張。能裝盤時，左右滑動，在裝盤和原圖之間選一個儲存。", "FullTake 的裝盤餐照預覽"],
-      "fullness": ["飯後選隻小貓", "按住餐照旁的爪貼，左右滑動，放手記下這一餐有多飽。", "日記裡的餐照和已儲存的飽腹小貓"],
-      "history": ["翻回那一餐", "從今天往下拉開啟歷史，橫滑軌道，按日、月、年回顧。", "FullTake 按月瀏覽的用餐歷史"],
-      "share": ["分享這一餐", "今天的餐補記後，向右滑就能分享一張有日期和小貓的餐照。", "FullTake 的餐照分享預覽"]
-    },
-    "playDemo": "播放操作示範",
-    "pauseDemo": "暫停示範"
+      "record": ["拍下這一餐", "拍下餐照，在裝盤和原圖之間選一張儲存。", "FullTake 的裝盤餐照預覽"],
+      "fullness": ["飯後選隻小貓", "按住爪貼，滑動選貓，放手儲存。", "日記裡的餐照和已儲存的飽腹小貓"],
+      "history": ["翻回那一餐", "按日、月、年回顧用餐記錄。", "FullTake 按月瀏覽的用餐歷史"],
+      "share": ["分享這一餐", "向右滑今天已補記的餐，分享附日期和小貓的餐照。", "FullTake 的餐照分享預覽"]
+    }
   }
 }

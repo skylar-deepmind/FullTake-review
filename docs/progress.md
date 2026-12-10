@@ -437,4 +437,4 @@
 
 ## T-056 官网全屏开场与滚动功能展示
 
-- 状态 **已完成**。官网装盘、饭后补记、历史和分享的手机画面及静态封面均随网页语言切换。英文与繁中原生录制通过，核对了生产环境的 12 段演示和 60 个文件。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/)
+- 状态 **已完成**。简繁首屏文案更新为「拍张餐照，记下感受。」的对应字形，移除下滑提示与箭头。三语拍照演示的关闭按钮现在完整可见，生产环境已核对 60 个文件。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/)

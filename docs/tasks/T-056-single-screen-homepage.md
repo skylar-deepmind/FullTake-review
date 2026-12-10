@@ -4,6 +4,12 @@
 
 ## 当前首页
 
+- 简体中文首屏改为「拍张餐照，记下感受。」，繁体中文改为「拍張餐照，記下感受。」。移除首屏的下滑提示和箭头，更新简繁字体子集补齐「受」字。[简中首屏](../../DerivedData/Verification/T-056/CameraClose/Previews/Home-zh-hans.png) · [繁中首屏](../../DerivedData/Verification/T-056/CameraClose/Previews/Home-zh-hant.png)
+- 三种语言的拍照演示将取景画面上缘移到关闭按钮下方。逐帧核对三段取景开头各 28 帧，关闭按钮的圆形轮廓完整。[三语取景画面](../../DerivedData/Verification/T-056/CameraClose/Previews/Camera-controls.jpg) · [浏览器验收](../../DerivedData/Verification/T-056/CameraClose/browser-test.log)
+- 生产环境已核对三种语言的首屏和拍照演示，60 个生产文件与发布包逐字节一致。[生产浏览器验收](../../DerivedData/Verification/T-056/CameraClose/production-browser.log) · [生产文件核验](../../DerivedData/Verification/T-056/CameraClose/production-http.json)
+
+## 演示三语适配
+
 - 四段首页演示和静态封面随网页语言切换。英文和繁体中文使用 1.1（45）在 iPhone 17 Pro 模拟器上以相应语言重录，覆盖装盘与原图、第三餐选猫、日月年历史和分享卡。[英文界面](../../DerivedData/Verification/T-056/LocalizedDemos/Previews/en-montage.jpg) · [繁中界面](../../DerivedData/Verification/T-056/LocalizedDemos/Previews/zh-hant-montage.jpg) · [原生专项](../../DerivedData/Verification/T-056/LocalizedDemos/Locales.xcresult)
 - 浏览器核对三种语言共 12 段视频及 12 张封面，在分享段切换语言后当前位置保持稳定。开启减少动态效果时核对繁中静态画面。[浏览器验收](../../DerivedData/Verification/T-056/LocalizedDemos/browser-test.log)
 - 生产环境复验地球菜单切换和各语言视频、封面的资源地址，核对 60 个生产文件与发布包一致。[生产浏览器验收](../../DerivedData/Verification/T-056/LocalizedDemos/production-browser.log) · [生产文件核验](../../DerivedData/Verification/T-056/LocalizedDemos/production-http.json)

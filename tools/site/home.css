@@ -77,23 +77,6 @@
 .home-badge img { display: block; width: auto; height: 44px; }
 .home-hero a:focus-visible { outline-color: #ffc49a; }
 
-.hero-scroll {
-  position: absolute;
-  z-index: 1;
-  bottom: clamp(1rem, 3.5vh, 2.5rem);
-  left: 0;
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: .55rem;
-  color: #fff0dd;
-  font-size: .91rem;
-  text-decoration: none;
-}
-
-.hero-scroll-arrow { font-size: 1.35rem; line-height: 1; }
-.hero-scroll:hover { color: #ffc49a; }
-
 figure.hero-art {
   position: relative;
   height: clamp(22rem, 63svh, 40rem);
@@ -262,8 +245,6 @@ figure.feature-art {
   .home-hero h1 { font-size: clamp(2.05rem, 7.8vw, 3.9rem); }
   .home-hero h1:lang(zh) { font-size: clamp(1.95rem, 7.25vw, 3.45rem); }
   .home-badge { margin-top: .9rem; }
-  .hero-scroll { bottom: .5rem; }
-  .hero-scroll-label { display: none; }
 
   figure.hero-art {
     width: min(100%, 28rem);

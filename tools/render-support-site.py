@@ -89,9 +89,6 @@ def home_body(language):
           {screen(tag, "today", "hero-front", copy["todayAlt"])}
           <img class="hero-cat" src="/media/cat-just-right.webp" alt="" loading="lazy">
         </figure>
-        <a class="hero-scroll" href="#features-{tag}" aria-label="{copy["scroll"]}">
-          <span class="hero-scroll-label">{copy["scroll"]}</span><span class="hero-scroll-arrow" aria-hidden="true">↓</span>
-        </a>
       </div>
     </section>
     <div id="features-{tag}" class="home-features">

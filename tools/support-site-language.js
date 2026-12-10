@@ -26,7 +26,8 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const picker = document.querySelector("[data-language-picker]");
-    const summary = picker.querySelector("summary");
+    const toggle = picker.querySelector("[data-language-toggle]");
+    const menu = picker.querySelector(".language-menu");
     const links = picker.querySelectorAll("[data-language-choice]");
     const autoButton = picker.querySelector("[data-language-auto]");
     const hoverPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -35,6 +36,12 @@
     const pagePath = initialURL.pathname.replace(/^\/(en|zh-hans|zh-hant)(?=\/)/, "");
     const route = pagePath.endsWith("/") ? pagePath : pagePath + "/";
     let openedWithHover = false;
+
+    function setMenuOpen(open, withHover = false) {
+      menu.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      openedWithHover = withHover;
+    }
 
     function showLanguage() {
       const language = selection || browserLanguage();
@@ -76,9 +83,8 @@
       } catch {}
       showLanguage();
       updateAddress();
-      picker.open = false;
-      openedWithHover = false;
-      if (keyboard) summary.focus({ preventScroll: true });
+      setMenuOpen(false);
+      if (keyboard) toggle.focus({ preventScroll: true });
     }
 
     autoButton.hidden = false;
@@ -92,32 +98,29 @@
     }
     autoButton.addEventListener("click", event => select(undefined, event.detail === 0));
     picker.addEventListener("pointerenter", event => {
-      if (event.pointerType === "mouse" && hoverPointer.matches && !picker.open) {
-        picker.open = true;
-        openedWithHover = true;
+      if (event.pointerType === "mouse" && hoverPointer.matches && menu.hidden) {
+        setMenuOpen(true, true);
       }
     });
     picker.addEventListener("pointerleave", event => {
       if (event.pointerType === "mouse" && openedWithHover && !picker.querySelector(":focus-visible")) {
-        picker.open = false;
-        openedWithHover = false;
+        setMenuOpen(false);
       }
     });
-    summary.addEventListener("click", event => {
-      if (event.detail && openedWithHover && picker.open) event.preventDefault();
-      openedWithHover = false;
+    toggle.addEventListener("click", event => {
+      setMenuOpen(menu.hidden || (event.detail !== 0 && openedWithHover));
     });
     picker.addEventListener("focusout", event => {
-      if (!picker.contains(event.relatedTarget)) picker.open = false;
+      if (event.relatedTarget && !picker.contains(event.relatedTarget)) setMenuOpen(false);
     });
     picker.addEventListener("keydown", event => {
-      if (event.key === "Escape" && picker.open) {
-        picker.open = false;
-        summary.focus({ preventScroll: true });
+      if (event.key === "Escape" && !menu.hidden) {
+        setMenuOpen(false);
+        toggle.focus({ preventScroll: true });
       }
     });
     document.addEventListener("pointerdown", event => {
-      if (!picker.contains(event.target)) picker.open = false;
+      if (!picker.contains(event.target) && !menu.hidden) setMenuOpen(false);
     });
     window.addEventListener("languagechange", () => {
       if (selection) return;

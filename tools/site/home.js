@@ -18,24 +18,35 @@
   const observer = new IntersectionObserver(entries => {
     if (reducedMotion.matches) return;
     for (const entry of entries) {
-      if (entry.intersectionRatio < 0.55) continue;
       const feature = entry.target;
+      let demo = feature.querySelector(".feature-demo");
+      if (!entry.isIntersecting) {
+        demo?.pause();
+        continue;
+      }
+      if (entry.intersectionRatio < 0.55) continue;
       feature.closest(".feature").setAttribute("data-in-view", "");
-      const demo = document.createElement("img");
-      demo.className = "feature-demo";
-      demo.alt = "";
-      demo.addEventListener("load", () => demo.classList.add("is-ready"), { once: true });
-      feature.querySelector(".feature-phone").append(demo);
-      demo.src = feature.dataset.demoSrc;
-      observer.unobserve(feature);
+      if (!demo) {
+        demo = document.createElement("video");
+        demo.className = "feature-demo";
+        demo.loop = true;
+        demo.defaultMuted = true;
+        demo.muted = true;
+        demo.playsInline = true;
+        demo.setAttribute("aria-hidden", "true");
+        demo.addEventListener("playing", () => demo.classList.add("is-ready"), { once: true });
+        feature.querySelector(".feature-phone").append(demo);
+        demo.src = feature.dataset.demoSrc;
+      }
+      demo.play().catch(() => {});
     }
-  }, { threshold: 0.55 });
+  }, { threshold: [0, 0.55] });
 
   function observeFeatures() {
     observer.disconnect();
-    if (reducedMotion.matches) return;
     for (const feature of features) {
-      if (!feature.querySelector(".feature-demo")) observer.observe(feature);
+      if (reducedMotion.matches) feature.querySelector(".feature-demo")?.pause();
+      else observer.observe(feature);
     }
   }
 

@@ -6,26 +6,25 @@ html[lang="zh-Hant"] [data-language-copy]:not([data-language-copy="zh-Hant"]) {
 
 .language-switch { position: relative; }
 
-.language-switch summary {
+.language-switch [data-language-toggle] {
   display: grid;
   min-width: 44px;
   min-height: 44px;
   place-items: center;
   border: 1px solid transparent;
   border-radius: 50%;
+  padding: 0;
+  background: transparent;
   color: var(--text);
   cursor: pointer;
-  list-style: none;
+  touch-action: manipulation;
 }
 
-.language-switch summary::-webkit-details-marker { display: none; }
-
-.language-switch[open] summary,
-.language-switch summary:hover {
+.language-switch [aria-expanded="true"] {
   background: var(--header-line);
 }
 
-.language-switch summary:focus-visible,
+.language-switch [data-language-toggle]:focus-visible,
 .language-menu button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -34,7 +33,7 @@ html[lang="zh-Hant"] [data-language-copy]:not([data-language-copy="zh-Hant"]) {
 .language-menu {
   position: absolute;
   inset: 100% 0 auto auto;
-  min-width: 11rem;
+  width: min(12rem, calc(100vw - 2.25rem));
   padding: .35rem;
   border: 1px solid var(--header-line);
   border-radius: .85rem;
@@ -57,10 +56,15 @@ html[lang="zh-Hant"] [data-language-copy]:not([data-language-copy="zh-Hant"]) {
   font-size: .9rem;
   text-align: start;
   text-decoration: none;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
 }
 
 .language-menu button { cursor: pointer; }
 .language-menu button[hidden] { display: none; }
+
+.language-menu [hreflang="zh-Hans"] { font-family: "FullTake Sans SC", "PingFang SC", var(--system-font); }
+.language-menu [hreflang="zh-Hant"] { font-family: "FullTake Sans TC", "PingFang TC", var(--system-font); }
 
 .language-menu a:hover,
 .language-menu a[aria-current="true"],

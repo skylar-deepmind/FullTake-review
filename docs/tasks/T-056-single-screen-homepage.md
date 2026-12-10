@@ -4,6 +4,13 @@
 
 ## 当前首页
 
+- 手机演示采用统一的 320 × 696 静音内嵌循环，外壳宽度随屏幕宽度变化。滚出视口暂停，回来接着播放。去掉手机本身的进场位移，保留文字进场和桌面交替布局。系统开启减少动态效果时显示静态画面。旧动图地址跳转到对应的新版媒体。
+- 地球按钮支持触屏点按、鼠标悬停和键盘操作。移动首屏只显示一句介绍和对应语言的 Apple 官方下载徽章，下滑提示收成箭头。网站从同一域名提供 Noto Sans SC、TC 字体子集，覆盖本次发布包现有汉字。[Apple 下载徽章](https://developer.apple.com/app-store/marketing/guidelines/#downloadOnAppstore) · [Noto CJK](https://github.com/notofonts/noto-cjk) · [字体授权](../app-store/site/noto-sans-OFL.txt)
+- 四段演示加入[手指图稿](../app-store/gesture-hand.svg)，标出快门、选猫、下拉和轨道切换、右滑分享。历史演示用隔离数据重录，2024 至 2026 年各月的已补记样本数量一致，三种饱腹比例随月变化，年视图的统计条等宽。[历史专项](../../DerivedData/Verification/T-056/MobilePolish/History.xcresult) · [演示关键帧](../../DerivedData/Verification/T-056/MobilePolish/SiteChecks/Demos.jpg)
+- 在 iPhone 17 Pro（iOS 26.3）模拟器的 Safari 上验证生产版点按英、简、繁切换，检查汉字、实际播放和工具栏收放。Chromium 补验 320、390、430 px 三语排版。在 390 px 宽度、630 至 844 px 高度下，四段外壳始终为 187.2 × 407.1 CSS px。核对生产版 42 个文件与发布包一致，四个旧动图路径均成功重定向。[Safari 专项](../../DerivedData/Verification/T-056/MobilePolish/SafariProduction.xcresult) · [滚动对比](../../DerivedData/Verification/T-056/MobilePolish/SiteChecks/live-Safari-scroll.jpg) · [语言与首屏](../../DerivedData/Verification/T-056/MobilePolish/SiteChecks/live-Safari-language-preview.jpg) · [生产核验](../../DerivedData/Verification/T-056/MobilePolish/production-http.json)
+
+## 左右交替与循环播放初版
+
 - 四个特点分成独立的全宽段落，每段至少占满固定顶栏下的视口。桌面文案与手机逐段换边，小屏把两者上下排列。深色和浅色主题都用交替的段落底色区分，段内保留单台手机、标题和短说明。
 - 进入视口时加载对应 GIF 并持续循环。分享卡片展开后先停留，再收起回到日记，循环接缝延续同一个画面。开启系统「减少动态效果」时只显示静态截图。[桌面图右](../../DerivedData/Verification/T-056/Chapters/record-desktop.png) · [桌面图左](../../DerivedData/Verification/T-056/Chapters/fullness-desktop.png) · [移动历史](../../DerivedData/Verification/T-056/Chapters/history-mobile.png)
 - 核对了 1440 × 900 下图文左右交替、单屏只出现一个特点、分享第二轮仍播放，以及 390 × 844 和 320 × 568 下手机完整可见。生产环境核对 38 个文件与发布包一致，原下载路径仍 302 至 Apple。检查了 README 的链接和素材体积。[浏览器验收](../../DerivedData/Verification/T-056/Chapters/browser-test.log) · [生产核验](../../DerivedData/Verification/T-056/Chapters/production-http.json)

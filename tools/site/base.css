@@ -1,3 +1,21 @@
+@font-face {
+  font-family: "FullTake Sans SC";
+  src: url("/media/noto-sans-sc.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: "FullTake Sans TC";
+  src: url("/media/noto-sans-tc.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
+
 :root {
   color-scheme: light dark;
   --background: #faf6ed;
@@ -6,8 +24,13 @@
   --line: #ddcebc;
   --surface: #fffdf8;
   --header-height: 4.35rem;
+  --system-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --site-font: var(--system-font);
   scroll-padding-top: var(--header-height);
 }
+
+:root[lang="zh-Hans"] { --site-font: "FullTake Sans SC", "PingFang SC", var(--system-font); }
+:root[lang="zh-Hant"] { --site-font: "FullTake Sans TC", "PingFang TC", "FullTake Sans SC", var(--system-font); }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -23,7 +46,7 @@
 body {
   background: var(--background);
   color: var(--text);
-  font: 1rem/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  font: 1rem/1.7 var(--site-font);
   margin: 0;
 }
 

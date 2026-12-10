@@ -27,6 +27,7 @@ PAGE_TITLES = {"support": 1, "privacy": 2, "updates": 5}
 DEMO_FILES = ("history.gif", "settings.gif")
 VIDEO_FILES = ("promo.mp4", "demo.mp4")
 FEATURE_SCREENS = {"record": "plated", "fullness": "today", "history": "history", "share": "share"}
+STORE_BADGES = {"en": "en-us", "zh-Hans": "zh-cn", "zh-Hant": "zh-tw"}
 
 
 def path_for(language, page):
@@ -49,10 +50,8 @@ def screen(tag, name, class_name, description=""):
 def home_body(language):
     content = HOME_COPY[language]
     copy = {key: html.escape(value) for key, value in content.items() if isinstance(value, str)}
-    first, second = map(html.escape, content["headline"])
     tag = language.lower()
-    download = (f'<a class="home-download" href="{STORE_URL}" '
-                f'data-ios-store="{NATIVE_STORE_URL}">{copy["download"]}</a>')
+    store_link = f'href="{STORE_URL}" data-ios-store="{NATIVE_STORE_URL}" aria-label="{copy["download"]}"'
     features = []
     for key, name in FEATURE_SCREENS.items():
         title, summary, description = map(html.escape, content["features"][key])
@@ -62,7 +61,7 @@ def home_body(language):
             <h2>{title}</h2>
             <p>{summary}</p>
           </div>
-          <figure class="feature-art" data-scroll-feature data-demo-src="/media/{key}-demo.gif">
+          <figure class="feature-art" data-scroll-feature data-demo-src="/media/{key}-demo.mp4">
             <div class="feature-phone">
               {screen(tag, name, "feature-poster", description)}
             </div>
@@ -72,21 +71,24 @@ def home_body(language):
     return f'''<section class="home-hero">
       <div class="hero-inner">
         <div class="hero-copy">
-          <h1>{first} <span>{second}</span></h1>
-          <p class="home-intro">{copy["intro"]}</p>
-          {download}
+          <h1>{copy["headline"]}</h1>
+          <a class="home-download home-badge" {store_link}>
+            <img src="/media/app-store-{STORE_BADGES[language]}.svg" height="44" alt="">
+          </a>
         </div>
         <figure class="hero-art">
           {screen(tag, "plated", "hero-back")}
           {screen(tag, "today", "hero-front", copy["todayAlt"])}
           <img class="hero-cat" src="/media/cat-just-right.webp" alt="" loading="lazy">
         </figure>
-        <a class="hero-scroll" href="#features-{tag}">{copy["scroll"]}<span aria-hidden="true">↓</span></a>
+        <a class="hero-scroll" href="#features-{tag}" aria-label="{copy["scroll"]}">
+          <span class="hero-scroll-label">{copy["scroll"]}</span><span class="hero-scroll-arrow" aria-hidden="true">↓</span>
+        </a>
       </div>
     </section>
     <div id="features-{tag}" class="home-features">
       {"".join(features)}
-      <div class="home-end">{download}</div>
+      <div class="home-end"><a class="home-download home-store-link" {store_link}>App Store <span aria-hidden="true">↗</span></a></div>
     </div>'''
 
 
@@ -178,7 +180,7 @@ def render(language, page, language_script, language_style, pages, updates, has_
     legacy_demo = ' data-legacy-demo="/media/promo.mp4"' if home and has_films else ""
     footer_class = "wrap site-footer home-footer" if home else "wrap site-footer"
     brand_current = ' aria-current="page"' if home else ""
-    description = (f'<meta name="description" content="{html.escape(HOME_COPY[language]["intro"])}">'
+    description = (f'<meta name="description" content="{html.escape(HOME_COPY[language]["description"])}">'
                    if home else "")
     return f"""<!doctype html>
 <html lang="{language}"{automatic_language}>
@@ -197,15 +199,15 @@ def render(language, page, language_script, language_style, pages, updates, has_
 <body{' class="home-site"' if home else ''}>
   <header class="{'wrap home-header' if home else 'wrap'}">
     <a class="brand" href="{path_for(language, 'home')}" data-language-destination=""{brand_current}><img src="/cat.png" alt="" width="42" height="42">FullTake</a>
-    <details class="language-switch" data-language-picker>
-      <summary {navigation_labels(language, 4)}>
+    <div class="language-switch" data-language-picker>
+      <button type="button" data-language-toggle aria-expanded="false" aria-controls="language-menu" {navigation_labels(language, 4)}>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="1.6" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
         </svg>
-      </summary>
-      <div class="language-menu">{switch_links}</div>
-    </details>
+      </button>
+      <div class="language-menu" id="language-menu" hidden>{switch_links}</div>
+    </div>
   </header>
   <main class="{main_class}"{legacy_demo}>
     {content}
@@ -234,13 +236,15 @@ def main():
     copyfile(SITE / "home.js", dist / "home.js")
     copyfile(DOCS / "site" / "cat.png", dist / "cat.png")
     for asset in (DOCS / "site").iterdir():
-        if asset.suffix in {".jpg", ".webp", ".gif"}:
+        if asset.suffix in {".jpg", ".webp", ".svg", ".mp4", ".woff2"}:
             copyfile(asset, dist / "media" / asset.name)
+    copyfile(DOCS / "site" / "noto-sans-OFL.txt", dist / "media" / "noto-sans-OFL.txt")
     old_download_paths = ["/download", "/download/"]
     for language in LANGUAGES:
         old_download_paths.extend((f"/{language.lower()}/download", f"/{language.lower()}/download/"))
-    redirects = "\n".join(f"{path} {STORE_URL} 302" for path in old_download_paths)
-    (dist / "_redirects").write_text(redirects + "\n", encoding="utf-8")
+    redirects = [f"{path} {STORE_URL} 302" for path in old_download_paths]
+    redirects.extend(f"/media/{key}-demo.gif /media/{key}-demo.mp4 302" for key in FEATURE_SCREENS)
+    (dist / "_redirects").write_text("\n".join(redirects) + "\n", encoding="utf-8")
     if args.media:
         for filename in VIDEO_FILES:
             source = args.media / filename

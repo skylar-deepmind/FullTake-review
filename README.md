@@ -2,9 +2,19 @@
 
 拍下这一餐，吃完再选一只小猫，记下自己是还饿、刚刚好，还是很撑。
 
+[在 App Store 下载](https://apps.apple.com/us/app/fulltake/id6842411948) · [FullTake 官网](https://fulltake-support.pages.dev/)
+
+[观看 1.1 操作演示](https://fulltake-support.pages.dev/media/demo.mp4) · [观看 1.1 宣传片](https://fulltake-support.pages.dev/zh-hans/#demo-zh-hans)
+
 FullTake 面向 iOS 17 或更新版本的 iPhone。餐照和记录保存在手机上，打开就能开始记。
 
 界面默认跟随 iPhone 的语言，支持简体中文、繁体中文和英文。
+
+App Store 暂未在中国大陆区提供 FullTake。
+
+## 课程项目与评审
+
+FullTake 从一次课堂练习开始，从用餐记录的交互概念做到 App Store 1.1。评审可以从[产品意图](docs/intent.md)开始，沿着[设计决定](docs/decisions.md)和[开发记录](docs/progress.md)查看方案、实现与验证。欢迎在 [GitHub Issues](https://github.com/skylar-deepmind/FullTake/issues) 点评。若针对某个设计或实现，附上对应的文档段落、文件或提交会更容易讨论。
 
 ## 记一餐
 
@@ -32,7 +42,7 @@ FullTake 面向 iOS 17 或更新版本的 iPhone。餐照和记录保存在手�
 
 ## 设置
 
-轻点首页顶部的小猫打开设置。偏好里可以切换外观、语言和触感反馈。支持里可以离线阅读隐私政策、帮助与更新日志，也可以恢复购买。[隐私政策](https://fulltake-support.pages.dev/privacy/) · [使用支持](https://fulltake-support.pages.dev/)
+轻点首页顶部的小猫打开设置。偏好里可以切换外观、语言和触感反馈。支持里可以离线阅读隐私政策、帮助与更新日志，也可以恢复购买。[隐私政策](https://fulltake-support.pages.dev/privacy/) · [使用支持](https://fulltake-support.pages.dev/support/)
 
 解锁个性化后，可以选择一款内置应用图标，或导入一张透明三联 PNG，预览后三档一起替换。复制提示词后可将它粘贴到常用的 AI 工具里。
 
@@ -41,3 +51,7 @@ FullTake 面向 iOS 17 或更新版本的 iPhone。餐照和记录保存在手�
 ## 在 iPhone 上运行
 
 用 Xcode 打开 [FullTake.xcodeproj](FullTake.xcodeproj)，选中 `FullTake` 和连接的 iPhone，设置签名团队后点运行。[详细构建与运行说明](docs/run.md)
+
+## 授权
+
+FullTake 自有代码采用 [MIT 许可证](LICENSE)。FullTake 品牌标志、小猫插画、应用图标和项目演示画面保留原有权利。第三方模型和素材见[素材与授权说明](THIRD-PARTY-NOTICES.md)。

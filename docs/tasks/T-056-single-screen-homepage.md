@@ -4,6 +4,12 @@
 
 ## 当前首页
 
+- 拍照演示使用一份通过装盘验证的松饼餐照。模拟取景后接 1.1（45）的实录，展示成功装盘、短暂切到原图、切回装盘并保存，最后在日记里核对成品。iOS 模拟器直接处理该照片时回退到原图，录制使用 macOS 上由同一 FullTake 处理流程生成的样本。重新运行处理流程，核对蒙版及存储照片与录制样本逐字节一致。[装盘结果](../../DerivedData/Verification/T-056/TwoDemos/MacPlating/results.json) · [剪辑关键帧](../../DerivedData/Verification/T-056/TwoDemos/Previews/Plating.jpg)
+- 饱腹演示使用同一条餐记录。剪去悬浮窗打开的半透明帧，只演示一次长按、滑到「刚刚好」、松手保存。专项 XCTest 核对装盘与原图状态、保存后只有一餐和一次选猫结果。[原生专项](../../DerivedData/Verification/T-056/TwoDemos/VerifiedDemos.xcresult) · [剪辑关键帧](../../DerivedData/Verification/T-056/TwoDemos/Previews/Fullness.jpg)
+- 在 390 × 844 的浏览器视口核对两段内嵌、静音、循环播放和 320 × 696 画幅。上线后核对两段确实加载新版，生产版 42 个文件与发布包逐字节一致。[浏览器验收](../../DerivedData/Verification/T-056/TwoDemos/browser-test.log) · [生产核验](../../DerivedData/Verification/T-056/TwoDemos/production-http.json)
+
+## 移动端适配与手势提示
+
 - 手机演示采用统一的 320 × 696 静音内嵌循环，外壳宽度随屏幕宽度变化。滚出视口暂停，回来接着播放。去掉手机本身的进场位移，保留文字进场和桌面交替布局。系统开启减少动态效果时显示静态画面。旧动图地址跳转到对应的新版媒体。
 - 地球按钮支持触屏点按、鼠标悬停和键盘操作。移动首屏只显示一句介绍和对应语言的 Apple 官方下载徽章，下滑提示收成箭头。网站从同一域名提供 Noto Sans SC、TC 字体子集，覆盖本次发布包现有汉字。[Apple 下载徽章](https://developer.apple.com/app-store/marketing/guidelines/#downloadOnAppstore) · [Noto CJK](https://github.com/notofonts/noto-cjk) · [字体授权](../app-store/site/noto-sans-OFL.txt)
 - 四段演示加入[手指图稿](../app-store/gesture-hand.svg)，标出快门、选猫、下拉和轨道切换、右滑分享。历史演示用隔离数据重录，2024 至 2026 年各月的已补记样本数量一致，三种饱腹比例随月变化，年视图的统计条等宽。[历史专项](../../DerivedData/Verification/T-056/MobilePolish/History.xcresult) · [演示关键帧](../../DerivedData/Verification/T-056/MobilePolish/SiteChecks/Demos.jpg)

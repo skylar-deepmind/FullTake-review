@@ -9,6 +9,7 @@
 - 保留第三方模型的 Apache 2.0 和 MIT 许可，单列品牌、设计素材和示例餐照的授权范围。
 - 原始检查覆盖 195 个可达提交与 68 个历史图片对象。未匹配常见凭证或选定的敏感图片元数据。脱敏副本用 GitHub noreply 地址重算提交哈希，保留公开支持邮箱、App Store 标识和三条远端分支的历史。
 - 用户选择用新名称 [FullTake-review](https://github.com/skylar-deepmind/FullTake-review) 公开脱敏历史，原 FullTake 继续私有开发。后续按[公开同步流程](../task-workflow.md#同步公开评审仓库)在用户要求时更新，同一份 README 指向同一官网、App Store 和评审入口。
+- 2026-12-10 发布评审仓库，包含 `master`、`codex/first-release` 和 `codex/app-store-submission`。核对公开历史与私有来源的提交关系和应用源码，脱敏扫描通过。三张早期图标方案图在公开历史中使用压缩预览，原图保存在私有历史。匿名核对仓库可访问、默认为 `master`、MIT 可识别、Issues 已开启、README 与准备的副本一致。另核对原 FullTake 为私有，两个 GitHub 仓库的官网地址一致。[公开仓库](https://github.com/skylar-deepmind/FullTake-review) · [评审入口](https://github.com/skylar-deepmind/FullTake-review/issues)
 
 ## 官网与视频
 

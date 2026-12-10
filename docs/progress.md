@@ -433,7 +433,7 @@
 
 ## T-055 开源评审、官网首页和 1.1 视频
 
-- 状态 **待收尾**。英文 README 与简繁中文版本已完成，GitHub 渲染核对通过。待更新仓库 About、同步并验收公开版本。[任务详情](tasks/T-055-open-source-and-website.md) · [公开仓库](https://github.com/skylar-deepmind/FullTake-review)
+- 状态 **已完成**。两个仓库已同步英文 README 及简繁中文版本，并更新 About。已在 GitHub 核对语言导航、五项功能预览、App Store 徽章和仓库官网入口。[任务详情](tasks/T-055-open-source-and-website.md) · [公开仓库](https://github.com/skylar-deepmind/FullTake-review)
 
 ## T-056 官网全屏开场与滚动功能展示
 

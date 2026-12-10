@@ -437,4 +437,4 @@
 
 ## T-056 官网全屏开场与滚动功能展示
 
-- 状态 **已完成**。官网以中式炒饭替换装盘和分享样片，饭后补记恢复一天三餐并只操作晚餐。三段新画面已上线，原生专项、移动视口和生产循环播放验收通过，核对 44 个生产文件。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/)
+- 状态 **待收尾**。宫保鸡丁俯拍已在会话预览，等待确认后替换官网演示餐照。底部 App Store 按钮的移除已在本地核验，待一起发布。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/)

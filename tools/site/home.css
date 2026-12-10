@@ -230,22 +230,6 @@ figure.feature-art {
   .feature-phone .feature-demo { display: none; }
 }
 
-.home-end {
-  padding-block: clamp(3rem, 9svh, 6rem);
-  text-align: center;
-}
-
-.home-store-link {
-  min-height: 44px;
-  gap: .45rem;
-  padding-inline: .9rem;
-  border: 1px solid var(--line);
-  border-radius: .6rem;
-  color: var(--text);
-}
-
-.home-store-link:hover { color: var(--accent); }
-
 .home-footer {
   padding-block: 1.5rem 2.25rem;
   border-top: 1px solid var(--line);

@@ -2,6 +2,11 @@
 
 2026-12-10，用户调整首页方向。开场占满浏览器窗口，用自己的品牌标志、餐照和应用画面，随后随下滑展示各项核心功能。支持、隐私政策和更新日志继续从页脚进入。参考[洛克菲勒基金会的全幅开场](https://www.rockefellerfoundation.org/)与 [TickTick 的功能画面展开节奏](https://ticktick.com/home)。
 
+## 待确认的俯拍餐照
+
+- 用 ImageGen 生成宫保鸡丁正上方俯拍，白色浅盘、浅灰桌面、自然侧光。先在会话展示原图，待用户确认后用于官网演示。本地装盘测试判为圆盘，前景包含菜品并去除了原来的白盘。[餐照预览](../../DerivedData/Verification/T-056/OverheadPreview/kung-pao-overhead-review.png) · [装盘测试](../../DerivedData/Verification/T-056/OverheadPreview/MacPlating/results.json)
+- 已在本地移除分享段和页脚之间的 App Store 按钮及留白。四个首页路径的静态输出均保留各语言的首屏商店徽章与三个页脚入口。与确认后的餐照一起发布。[本地核验](../../DerivedData/Verification/T-056/OverheadPreview/footer-check.txt)
+
 ## 当前首页
 
 - 装盘和分享改用同一份中式炒饭。用已通过 FullTake 图像处理的深碗结果，在 1.1（45）的 iPhone 17 Pro 模拟器里录制原图、装盘和保存。复测生成的蒙版及存储照片与录制样本逐字节一致。取景用同一份原图模拟。[装盘处理结果](../../DerivedData/Verification/T-056/ChineseMeal/MacPlating/results.json) · [装盘关键帧](../../DerivedData/Verification/T-056/ChineseMeal/Previews/Plating.jpg)

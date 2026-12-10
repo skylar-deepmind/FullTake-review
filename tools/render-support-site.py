@@ -92,7 +92,6 @@ def home_body(language):
     </section>
     <div id="features-{tag}" class="home-features">
       {"".join(features)}
-      <div class="home-end"><a class="home-download home-store-link" {store_link}>App Store <span aria-hidden="true">↗</span></a></div>
     </div>'''
 
 

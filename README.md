@@ -14,7 +14,7 @@ App Store 暂未在中国大陆区提供 FullTake。
 
 ## 课程项目与评审
 
-FullTake 从一次课堂练习开始，从用餐记录的交互概念做到 App Store 1.1。评审可以从[产品意图](docs/intent.md)开始，沿着[设计决定](docs/decisions.md)和[开发记录](docs/progress.md)查看方案、实现与验证。欢迎在 [GitHub Issues](https://github.com/skylar-deepmind/FullTake/issues) 点评。若针对某个设计或实现，附上对应的文档段落、文件或提交会更容易讨论。
+FullTake 从一次课堂练习开始，从用餐记录的交互概念做到 App Store 1.1。评审可以从[产品意图](docs/intent.md)开始，沿着[设计决定](docs/decisions.md)和[开发记录](docs/progress.md)查看方案、实现与验证。欢迎在 [FullTake-review 的 Issues](https://github.com/skylar-deepmind/FullTake-review/issues) 点评。若针对某个设计或实现，附上任务编号、文档段落或公开提交会更容易讨论。
 
 ## 记一餐
 

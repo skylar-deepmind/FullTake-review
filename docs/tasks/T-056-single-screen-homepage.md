@@ -4,6 +4,12 @@
 
 ## 当前首页
 
+- 装盘和分享改用同一份中式炒饭。用已通过 FullTake 图像处理的深碗结果，在 1.1（45）的 iPhone 17 Pro 模拟器里录制原图、装盘和保存。复测生成的蒙版及存储照片与录制样本逐字节一致。取景用同一份原图模拟。[装盘处理结果](../../DerivedData/Verification/T-056/ChineseMeal/MacPlating/results.json) · [装盘关键帧](../../DerivedData/Verification/T-056/ChineseMeal/Previews/Plating.jpg)
+- 补记演示展示一天三餐，早餐已选「还饿」，午餐已选「很撑」，只有晚餐待补记。对第三餐长按并滑到「刚刚好」后保存，保留悬浮窗清晰出现的剪辑。分享继续右滑同一餐，停留在带日期、小猫和深碗炒饭的原生分享卡，再关闭后循环。[补记关键帧](../../DerivedData/Verification/T-056/ChineseMeal/Previews/Fullness.jpg) · [分享关键帧](../../DerivedData/Verification/T-056/ChineseMeal/Previews/Share.jpg) · [原生专项验收](../../DerivedData/Verification/T-056/ChineseMeal/ChineseMeal.xcresult)
+- 三段静态图随演示更换。核对 390 × 844 的移动视口及生产版的循环播放，44 个生产文件与发布包逐字节一致。[浏览器验收](../../DerivedData/Verification/T-056/ChineseMeal/browser-test.log) · [生产核验](../../DerivedData/Verification/T-056/ChineseMeal/production-http.json)
+
+## 松饼装盘和单餐补记版本
+
 - 拍照演示使用一份通过装盘验证的松饼餐照。模拟取景后接 1.1（45）的实录，展示成功装盘、短暂切到原图、切回装盘并保存，最后在日记里核对成品。iOS 模拟器直接处理该照片时回退到原图，录制使用 macOS 上由同一 FullTake 处理流程生成的样本。重新运行处理流程，核对蒙版及存储照片与录制样本逐字节一致。[装盘结果](../../DerivedData/Verification/T-056/TwoDemos/MacPlating/results.json) · [剪辑关键帧](../../DerivedData/Verification/T-056/TwoDemos/Previews/Plating.jpg)
 - 饱腹演示使用同一条餐记录。剪去悬浮窗打开的半透明帧，只演示一次长按、滑到「刚刚好」、松手保存。专项 XCTest 核对装盘与原图状态、保存后只有一餐和一次选猫结果。[原生专项](../../DerivedData/Verification/T-056/TwoDemos/VerifiedDemos.xcresult) · [剪辑关键帧](../../DerivedData/Verification/T-056/TwoDemos/Previews/Fullness.jpg)
 - 在 390 × 844 的浏览器视口核对两段内嵌、静音、循环播放和 320 × 696 画幅。上线后核对两段确实加载新版，生产版 42 个文件与发布包逐字节一致。[浏览器验收](../../DerivedData/Verification/T-056/TwoDemos/browser-test.log) · [生产核验](../../DerivedData/Verification/T-056/TwoDemos/production-http.json)

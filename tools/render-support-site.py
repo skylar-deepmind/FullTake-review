@@ -26,7 +26,7 @@ PAGE_PATHS = {"home": "", "support": "support/", "privacy": "privacy/", "updates
 PAGE_TITLES = {"support": 1, "privacy": 2, "updates": 5}
 DEMO_FILES = ("history.gif", "settings.gif")
 VIDEO_FILES = ("promo.mp4", "demo.mp4")
-FEATURE_SCREENS = {"record": "plated", "fullness": "today", "history": "history", "share": "share"}
+FEATURES = ("record", "fullness", "history", "share")
 STORE_BADGES = {"en": "en-us", "zh-Hans": "zh-cn", "zh-Hant": "zh-tw"}
 
 
@@ -41,8 +41,12 @@ def title_for(language, page):
 
 
 def screen(tag, name, class_name, description=""):
-    extension = "jpg" if name == "today" else "webp"
-    filename = f"{name}-preview.webp" if name in {"history", "share"} else f"{tag}-{name}.{extension}"
+    if name == "today":
+        filename = f"{tag}-today.jpg"
+    elif name == "plated":
+        filename = f"{tag}-plated.webp"
+    else:
+        filename = f"{name}-preview.webp"
     return (f'<img class="phone {class_name}" src="/media/{filename}" '
             f'width="560" height="1216" loading="lazy" alt="{description}">')
 
@@ -53,7 +57,7 @@ def home_body(language):
     tag = language.lower()
     store_link = f'href="{STORE_URL}" data-ios-store="{NATIVE_STORE_URL}" aria-label="{copy["download"]}"'
     features = []
-    for key, name in FEATURE_SCREENS.items():
+    for key in FEATURES:
         title, summary, description = map(html.escape, content["features"][key])
         features.append(f'''<article class="feature feature-{key}">
         <div class="feature-inner">
@@ -63,7 +67,7 @@ def home_body(language):
           </div>
           <figure class="feature-art" data-scroll-feature data-demo-src="/media/{key}-demo.mp4">
             <div class="feature-phone">
-              {screen(tag, name, "feature-poster", description)}
+              {screen(tag, key, "feature-poster", description)}
             </div>
           </figure>
         </div>
@@ -243,7 +247,7 @@ def main():
     for language in LANGUAGES:
         old_download_paths.extend((f"/{language.lower()}/download", f"/{language.lower()}/download/"))
     redirects = [f"{path} {STORE_URL} 302" for path in old_download_paths]
-    redirects.extend(f"/media/{key}-demo.gif /media/{key}-demo.mp4 302" for key in FEATURE_SCREENS)
+    redirects.extend(f"/media/{key}-demo.gif /media/{key}-demo.mp4 302" for key in FEATURES)
     (dist / "_redirects").write_text("\n".join(redirects) + "\n", encoding="utf-8")
     if args.media:
         for filename in VIDEO_FILES:

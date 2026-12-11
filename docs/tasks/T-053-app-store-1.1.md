@@ -42,6 +42,18 @@
 - 核对 App Store Connect 分发方式为「公开」。2026-12-08 通过 Apple 开发者支持的「分发 → App Store 搜索和曝光率 → 电子邮件」准备反馈，填入 App ID、美区、复现时间、搜索及产品页链接，补充 1.0 于 2026-12-03 首发及同词在美区 iTunes Search API 可检索的证据。用户随后提交。另采集只包含公开网页内容的复现截图，供后续回邮使用。反馈表单 · [复现截图](../../DerivedData/Verification/T-053/StoreSearchFeedback/us-web-fulltake-search.png)
 - 2026-12-11 用户收到 Apple 回信。支持团队认为搜索结果处于正常状态，并说明 App 可能未出现在最匹配结果中。回信未注明完整品牌词在美区 iPhone 网页商店的具体测试结果。用户报告在美区商店仍未搜到。美区公开搜索 API 同日按完整品牌词返回唯一结果 FullTake 1.1。本次浏览器的美区请求及对照的其他美区商品均重定向至中国大陆首页，未取得新的美区网页结果。核对 Apple 对 App Updates 与 Your Apps 的定义后，建议通过 iPhone 直链按钮及当前安装构建核对更新状态。英文副标题和关键词列为下版可评估项，推广文本和搜索结果创意素材用于展示。[Apple 搜索说明](https://developer.apple.com/app-store/search/) · [App 更新说明](https://support.apple.com/en-us/102629) · [重新下载说明](https://support.apple.com/en-us/102417)
 
+## 商店推广文本
+
+2026-12-11 在可分发的 iOS 1.1 版本直接保存三语推广文本。重新加载版本页并切换本地化后，逐项核对保存内容和字数，分别为 44、46、146 字符，均在 170 字符限制内。1.1 商店版本
+
+| 本地化 | 推广文本 |
+| --- | --- |
+| 简体中文 | 拍下每一餐，吃完选只小猫，记下有多饱。按日、月、年翻看餐照，也能把喜欢的一餐分享给朋友。 |
+| 繁体中文 | 拍下每一餐，吃完選隻貓咪，記下吃得多飽。按日、月、年翻看餐點照片，也能和朋友分享喜歡的一餐。 |
+| 英语（美国） | Snap a photo of your meal and pick a cat to show how full you feel. Browse your photo diary by day, month, or year, and share your favorite meals. |
+
+核对当前三语名称均为 FullTake。简体中文、繁体中文和美式英语的副标题分别为「拍下每一餐，饭后选只猫」「拍下每一餐，飯後選隻貓」和 `A photo journal for meals`。可在下次送审时评估更简短的用途副标题，美式英语建议 `Meal Photo Diary`。App 信息 · [Apple 产品页指南](https://developer.apple.com/app-store/product-page/)
+
 ## 官网生产部署
 
 - 2026-12-08 经用户授权，将已准备的 `fulltake-support-1.1.zip` 直接上传到现有 Cloudflare Pages 项目 `fulltake-support` 的 Production 环境。控制台确认官网版本已成为当前生产部署。部署记录 · [官网](https://fulltake-support.pages.dev/)

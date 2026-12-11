@@ -52,7 +52,7 @@
 | 繁体中文 | 拍下每一餐，吃完選隻貓咪，記下吃得多飽。按日、月、年翻看餐點照片，也能和朋友分享喜歡的一餐。 |
 | 英语（美国） | Snap a photo of your meal and pick a cat to show how full you feel. Browse your photo diary by day, month, or year, and share your favorite meals. |
 
-核对当前三语名称均为 FullTake。简体中文、繁体中文和美式英语的副标题分别为「拍下每一餐，饭后选只猫」「拍下每一餐，飯後選隻貓」和 `A photo journal for meals`。可在下次送审时评估更简短的用途副标题，美式英语建议 `Meal Photo Diary`。App 信息 · [Apple 产品页指南](https://developer.apple.com/app-store/product-page/)
+核对当前三语名称均为 FullTake。简体中文、繁体中文和美式英语的副标题分别为「拍下每一餐，饭后选只猫」「拍下每一餐，飯後選隻貓」和 `A photo journal for meals`。2026-12-11 用户确认保留 FullTake 并采用新版三语副标题。1.1 的副标题字段为只读，定稿已存入[下次送审的副标题](../app-store/Listing.md#下次送审的副标题)。App 信息 · [Apple 产品页指南](https://developer.apple.com/app-store/product-page/)
 
 ## 官网生产部署
 

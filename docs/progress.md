@@ -439,3 +439,9 @@
 ## T-056 官网全屏开场与滚动功能展示
 
 - 状态 **已完成**。简繁首屏文案更新为「拍张餐照，记下感受。」的对应字形，移除下滑提示与箭头。三语拍照演示的关闭按钮现在完整可见，生产环境已核对 60 个文件。[任务详情](tasks/T-056-single-screen-homepage.md) · [官网](https://fulltake-support.pages.dev/)
+
+## T-057 中文横屏宣传片
+
+- 状态 **已完成**。2026-12-12 本地交付《这一餐，刚刚好》，简体中文横屏 34 秒，1920 × 1080，30 fps。参考早期概念片与 1.1 宣传片，沿用配乐与无旁白形式，用同一份晚餐串起拍照装盘、滑动选猫和分享，再回顾日、月、年。使用 T-056 的隔离模拟器录屏，相机取景合成示例餐照。
+- [成片](../DerivedData/Verification/T-057/Delivery/FullTake-这一餐刚刚好.mp4) · [封面](../DerivedData/Verification/T-057/Delivery/封面.jpg) · [12 帧预览](../DerivedData/Verification/T-057/Delivery/全片预览.jpg) · [工程包](../DerivedData/Verification/T-057/Delivery/FullTake-可编辑工程.zip) · [素材署名](../DerivedData/Verification/T-057/Delivery/素材署名.txt)。产物按项目约定本地保留，未发布。基线 `ea87bed`，没有应用变更，未运行应用回归。
+- [HyperFrames 检查](../DerivedData/Verification/T-057/verified.json)无错误与警告。核对场景、转场与手势，修正取景框边缘与分享提示时间。试听后调低操作音。H.264 全片 1,020 帧与 AAC 双声道均为 34 秒，完整解码通过，未检出黑帧和超过 2.85 秒的停帧，工程包解压校验通过。[音视频参数](../DerivedData/Verification/T-057/delivery.json) · [复核记录](../DerivedData/Verification/T-057/just-right/REVIEW.md)

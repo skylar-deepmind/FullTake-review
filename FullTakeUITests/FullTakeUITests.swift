@@ -788,20 +788,7 @@ final class FullTakeUITests: XCTestCase {
         #if targetEnvironment(simulator)
         guard #available(iOS 26.0, *) else { throw XCTSkip("需要可测试灵动岛的 iOS 模拟器。") }
         #endif
-        continueAfterFailure = false
-        let app = launch(seed: false, cameraFixture: "original", delayIslandUpdate: true)
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let record = app.buttons["record-meal"]
-        record.tap()
-        let shutter = app.buttons["拍摄"]
-        XCTAssertTrue(shutter.waitForExistence(timeout: 10))
-        shutter.tap()
-        let confirm = enabledPhotoSaveButton(in: app)
-        XCTAssertTrue(confirm.waitForExistence(timeout: 8))
-        confirm.tap()
-        XCTAssertTrue(record.waitForExistence(timeout: 6))
-        XCUIDevice.shared.press(.home)
-
+        let (app, springboard) = startMealActivity(delayIslandUpdate: true)
         let compact = springboard.descendants(matching: .any).matching(NSPredicate(
             format: "label IN %@", ["待补记", "待補記", "Pending", "测速补记", "测速餐照"]
         )).firstMatch
@@ -856,11 +843,77 @@ final class FullTakeUITests: XCTestCase {
         screenshot("右左连点后的预览")
         XCTAssertTrue(middle.waitForExistence(timeout: 8))
         XCTAssertFalse(initial.exists)
-        middle.tap()
-        XCTAssertTrue(middle.waitForNonExistence(timeout: 6))
+        confirmMealActivity(middle, in: springboard)
+        assertSavedMeal(in: app, fullness: "刚刚好")
+    }
+
+    @MainActor
+    func testNotificationCenterKeepsMealPhotoInPlaceOnSave() throws {
+        #if targetEnvironment(simulator)
+        let (app, springboard) = startMealActivity(delayIslandUpdate: false)
+        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0))
+        top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.8)))
+        let initial = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["还饿", "還餓", "Still hungry"])).firstMatch
+        XCTAssertTrue(initial.waitForExistence(timeout: 8))
+        confirmMealActivity(initial, in: springboard)
+        assertSavedMeal(in: app, fullness: "还饿")
+        #else
+        throw XCTSkip("Use an isolated simulator for Notification Center.")
+        #endif
+    }
+
+    @MainActor
+    private func startMealActivity(delayIslandUpdate: Bool) -> (XCUIApplication, XCUIApplication) {
+        continueAfterFailure = false
+        let app = launch(seed: false, cameraFixture: "original", delayIslandUpdate: delayIslandUpdate)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let record = app.buttons["record-meal"]
+        record.tap()
+        let shutter = app.buttons["拍摄"]
+        XCTAssertTrue(shutter.waitForExistence(timeout: 10))
+        shutter.tap()
+        let confirm = enabledPhotoSaveButton(in: app)
+        XCTAssertTrue(confirm.waitForExistence(timeout: 8))
+        confirm.tap()
+        XCTAssertTrue(record.waitForExistence(timeout: 6))
+        XCUIDevice.shared.press(.home)
+
+        return (app, springboard)
+    }
+
+    @MainActor
+    private func confirmMealActivity(_ button: XCUIElement, in springboard: XCUIApplication) {
+        let photo = springboard.descendants(matching: .any).matching(NSPredicate(
+            format: "label IN %@", ["餐照", "餐點照片", "Meal photo"]
+        )).firstMatch
+        let header = springboard.staticTexts.matching(NSPredicate(
+            format: "label IN %@", ["饭后补记", "飯後補記", "Meal check-in"]
+        )).firstMatch
+        let receipt = springboard.descendants(matching: .any).matching(NSPredicate(
+            format: "label BEGINSWITH '已补记' OR label BEGINSWITH '已補記' OR label BEGINSWITH 'Logged, '"
+        )).firstMatch
+        screenshot("Before confirmation")
+        let before = photo.frame
+        button.tap()
+        // The checkmark is visible for less than a second, shorter than XCTest's usual polling interval.
+        let deadline = Date().addingTimeInterval(4)
+        while !receipt.exists {
+            guard Date() < deadline else { return XCTFail("Missing save confirmation") }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        let hasHeader = header.exists
+        let after = photo.frame
+        screenshot("Confirmation", delay: 0)
+        XCTAssertTrue(hasHeader, "The header must remain visible until dismissal")
+        XCTAssertEqual(before.midY, after.midY, accuracy: 1)
+        XCTAssertTrue(receipt.waitForNonExistence(timeout: 6))
+    }
+
+    @MainActor
+    private func assertSavedMeal(in app: XCUIApplication, fullness: String) {
         app.activate()
         let completed = app.descendants(matching: .any).matching(NSPredicate(
-            format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", "刚刚好"
+            format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "meal-", fullness
         ))
         XCTAssertTrue(completed.firstMatch.waitForExistence(timeout: 8))
         XCTAssertEqual(completed.count, 1)
@@ -1096,9 +1149,9 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
-    private func screenshot(_ name: String) {
+    private func screenshot(_ name: String, delay: TimeInterval = 0.45) {
         // Give system transitions time to render before collecting evidence.
-        RunLoop.current.run(until: Date().addingTimeInterval(0.45))
+        RunLoop.current.run(until: Date().addingTimeInterval(delay))
         let item = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         item.name = name
         item.lifetime = .keepAlways

@@ -4,12 +4,12 @@ See the [task workflow](task-workflow.md) and [documentation index](README.md).
 
 ## Next Steps
 
-- **Current stage** — Maintenance after [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索). [T-057](#t-057-中文横屏宣传片) delivered the Chinese film locally on 2026-12-12. It remains unpublished.
-- **Confirmed next action** — No immediate task is assigned. At the next authorized submission, retain FullTake and enter the [three approved subtitles](app-store/Listing.md#下次送审的副标题) from T-053. No release date is recorded.
+- **Current stage** — The [T-032 Live Activity fix](#t-032-灵动岛切换饱腹感响应) is local. [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) remains the released version.
+- **Confirmed next action** — No release is scheduled. When a build containing T-032 is accepted, check both saved states against that build and update the design reference. At the next authorized submission, retain FullTake and enter the [three approved subtitles](app-store/Listing.md#下次送审的副标题) from T-053.
 - **Recommendations** — First reconcile the [last documented Figma version, 1.1 (44)](tasks/T-051-english-legend-spacing.md#验收) with the changelog added in build 45 (`1c0e45b`) so future comparisons use the right baseline. If US discoverability is still a priority, retest on a US storefront device. [T-053](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) found different results across search surfaces.
-- **Blockers and decisions needed** — No blocker for maintenance. The next release scope and timing are undecided. The December 11 web recheck was inconclusive.
-- **Resume here** — For design alignment use [T-053 build evidence](tasks/T-053-app-store-1.1.md#正式构建) and the [alignment procedure](task-workflow.md#设计定稿与构建对齐). For a release start with the [release checklist](task-workflow.md#版本更新日志与官网演示).
-- **Verification** — T-053 recorded 38 passes and 3 device-dependent skips on iOS 18.6, plus 2 focused passes on iOS 26.3.1. Build 45 was not installed or camera-tested on a physical device that round. See [T-058](#t-058-upgrade-the-project-workflow) for workflow checks.
+- **Blockers and decisions needed** — A build for the T-032 design comparison has not been selected. The next release scope and timing are undecided. The December 11 web recheck was inconclusive.
+- **Resume here** — See [confirmation evidence](tasks/T-032-live-activity-response.md#save-confirmation) and [device checks](run.md#用-iphone-验收). For design alignment use [T-053 build evidence](tasks/T-053-app-store-1.1.md#正式构建) and the [alignment procedure](task-workflow.md#设计定稿与构建对齐). For a release start with the [release checklist](task-workflow.md#版本更新日志与官网演示).
+- **Verification** — T-032 passed both entry points on iPhone 15 Pro Max and iOS 26.3.1 Simulator. The full iOS 18.6 run passed 39 tests with 3 skips. The isolated test app was removed and the installed 1.1 (45) is unchanged.
 
 ## T-001 建立项目基线
 
@@ -277,7 +277,9 @@ See the [task workflow](task-workflow.md) and [documentation index](README.md).
 
 ## T-032 灵动岛切换饱腹感响应
 
-- 状态 **已完成**，展开标题再次上移，构建 20 已在 iPhone 15 Pro Max 原位更新并启动。
+- Status **Pending closeout** — Align the design reference with the next accepted build containing this fix.
+- 2026-12-15 — Kept the header and meal photo in place while the confirmation checkmark appears. In iPhone 17 Pro simulator recordings the photo moved up 76 px on the island and 68 px in Notification Center before the fix, then 0 px on both after the fix. On iPhone 15 Pro Max both flows kept the photo in place, dismissed and wrote back one meal. [Device comparison](../DerivedData/Verification/T-032/Confirmation/iphone-confirmation.png) · [Save confirmation](tasks/T-032-live-activity-response.md#save-confirmation) · [Frame comparison](../DerivedData/Verification/T-032/Confirmation/confirmation.png)
+- 展开标题再次上移，构建 20 已在 iPhone 15 Pro Max 原位更新并启动。
 - 猫咪轨道加入系统等待反馈，缩短横移动画。真机 7 次左右切换约 0.60–0.69 秒，保存、收起及回写通过。iOS 18.6 模拟器 22 项通过、跳过 2 项真机用例。更新前后 10 条原有记录和 24 个文件一致。[真机计时、验证与安装](tasks/T-032-live-activity-response.md)
 - 2026-12-03 研究构建 12 后的预先切换。隔离测试版的右切在新档提交前已显示完整的新猫咪画面。模拟器复现抢先保存会写入旧档，验证了等待新档确认后再保存的保护。正式构建 12 未更新。[方案与对照](tasks/T-032-live-activity-response.md#构建-12-后的预先切换研究)
 - 2026-12-03 候选通过真机快速连点的选档与保存核对，确认前点击未写入旧档。逐张核对画面发现双击时预览回旧档、两侧快点时发生叠影。候选与测试留在本地验证目录，未替换原有构建 12。[连点验收与项目状态](tasks/T-032-live-activity-response.md#先切画面候选的验收)

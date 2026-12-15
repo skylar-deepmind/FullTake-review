@@ -7,12 +7,10 @@ struct MealActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: MealActivityAttributes.self) { context in
             VStack(alignment: .leading, spacing: 8) {
-                if !context.state.saved {
-                    HStack {
-                        Text("饭后补记").font(.headline)
-                        Spacer()
-                        Text(context.attributes.timeLabel).font(.caption.monospacedDigit())
-                    }
+                HStack {
+                    Text("饭后补记").font(.headline)
+                    Spacer()
+                    Text(context.attributes.timeLabel).font(.caption.monospacedDigit())
                 }
                 MealActivityContent(context: context)
             }
@@ -25,23 +23,20 @@ struct MealActivityWidget: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 10) {
-                        if !context.state.saved {
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("饭后补记")
-                                    .font(.subheadline.weight(.semibold))
-                                    .minimumScaleFactor(0.8)
-                                Spacer(minLength: 8)
-                                Text(context.attributes.timeLabel)
-                                    .font(.caption.monospacedDigit())
-                                    .foregroundStyle(.secondary)
-                            }
-                            .lineLimit(1)
-                            .padding(.horizontal, 4)
-                            .offset(y: -8)
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("饭后补记")
+                                .font(.subheadline.weight(.semibold))
+                                .minimumScaleFactor(0.8)
+                            Spacer(minLength: 8)
+                            Text(context.attributes.timeLabel)
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
                         }
+                        .lineLimit(1)
+                        .padding(.horizontal, 4)
+                        .offset(y: -8)
                         MealActivityContent(context: context, inExpandedIsland: true)
                     }
-                    .padding(.top, context.state.saved ? 3 : 0)
                 }
             } compactLeading: {
                 ActivityMealPhoto(data: context.attributes.photo)
@@ -155,7 +150,6 @@ private struct MealActivityContent: View {
     private func track(_ style: FullnessTrack.Style) -> some View {
         FullnessTrack(position: context.state.position, style: style, showsNeighbors: !context.state.saved)
             .animation(reduceMotion ? nil : .easeOut(duration: inExpandedIsland ? 0.24 : 0.16), value: context.state.position)
-            .invalidatableContent(!inExpandedIsland && !context.state.saved)
     }
 
     private func controls(pitch: CGFloat, hitWidth: CGFloat) -> some View {

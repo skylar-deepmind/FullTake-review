@@ -8,6 +8,8 @@ FullTake 中每轮实际修改都要补记做了什么和怎么验证。已交�
 
 ## 检查方式
 
+**Workflow 1.1** — The [task checker](../../.codex/check_task_record.py) accepts existing and date-prefixed detail paths and English or Chinese status labels. It excludes YAML metadata from task evidence. New snapshots live in ignored `.codex/task-record-state/`. Reminders show only open task and dirty path counts with a link to the progress file. The [document check](../task-workflow.md#document-and-experiment-checks) runs at Stop and can be run against the index. The following notes describe the earlier snapshot location, filenames and reminder behavior.
+
 - 本轮开始时记录工作树状态。结束时对比 Git 跟踪的文件和未忽略的新文件。已经提交的文件修改也能检出。本轮开始前已存在的改动和被 Git 忽略的构建产物无需为本轮另写记录。
 - 发现改动后，检查 `docs/progress.md` 的任务条目以及 `docs/tasks/T-xxx-*.md` 是否补了正文。漏记时，Codex 会续做一次，依据本轮请求和项目记录确定任务编号，再补写改动和验证。续做后仍缺记录时会显示提示。正文是否对应实际任务仍由 Codex 核对。
 - 检查摘要保存在本机的 `DerivedData/CodexTaskRecordChecks/`。收尾检查需要回合运行到结束阶段。同一工作树里并行修改文件时，检查会看到这些共同产生的差异。

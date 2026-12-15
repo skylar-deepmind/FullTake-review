@@ -31,8 +31,10 @@
 
 ## 详情入口核查
 
+**Historical behavior** — The 2026-12-05 [T-022 revision](T-022-meal-photo-processing.md#保存后收起详情入口) superseded the decision below to retain photo details. See [Q-005](../decisions.md#q-005-历史记录) for saved photos and [Q-004](../decisions.md#q-004-分享图片) for current actions.
+
 - 首页样式的今天和昨天桌布使用滑动操作，点照片不跳转。历史回顾的单日桌布另有单餐入口，昨天经月视图选日期进入单日回顾时也能点开。同一餐的入口行为取决于所在视图，与有没有装盘无关。[日记入口](../../FullTake/HistoryView.swift) · [单日桌布](../../FullTake/JournalArchive.swift)
-- 详情可放大查看单张餐照、看确切时间和餐别，以及查看或补记饱腹感。装盘餐照多一个原图和装盘切换按钮。历史桌布长按即有分享和删除，详情本身不承担这两项操作。保留详情入口，待有独立照片预览承接原图和时间时再考虑合并页面。[详情界面](../../FullTake/MealDetailView.swift)
+- 详情可放大查看单张餐照、看确切时间和餐别，以及查看或补记饱腹感。装盘餐照多一个原图和装盘切换按钮。历史桌布长按即有分享和删除，详情本身不承担这两项操作。保留详情入口，待有独立照片预览承接原图和时间时再考虑合并页面。`85666bc:FullTake/MealDetailView.swift`
 
 ## 签名真机更新
 

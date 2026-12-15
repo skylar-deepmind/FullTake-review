@@ -28,6 +28,8 @@
 
 ### Q-003 小猫状态
 
+**Current labels** — The three levels remain confirmed. [T-012](progress.md#t-012-按-figma-注释更新饱腹感和应用图标) implemented and tested 「还饿」「刚刚好」「很撑」 on 2026-11-28 (`d69a589`). These labels in the [brief](project-prompt.md) and [source](../FullTake/Meal.swift) supersede the wording of option A below. A separate confirmation date for the copy change is unknown.
+
 状态 **Confirmed**。2026-11-28 用户确认 `Q-003 A`。两种原始方案都用不同的小猫姿态和短文字表达每档感受。
 
 - **A（推荐）** 三档「还没饱」「刚刚好」「吃撑了」。选项少，容易快速选出最接近的感受。
@@ -48,6 +50,7 @@
 - 2026-11-29 用户取消修改已保存的饱腹感，详情供查看、分享及删除。饱腹感编辑限制已由 T-028 的首页长按编辑取代。分享和删除权限后来按 [Q-004](#q-004-分享图片) 调整。
 - 2026-12-02 用户指定共桌首页的操作设计。左滑桌布露出垃圾桶，继续左滑时桶盖打开、桶变红，随后删除该餐。右滑露出分享标记，继续右滑后弹出连接系统分享的分享卡。[桌布手势审阅](tasks/T-024-diary-home.md#桌布左右滑与灵动岛批注)
 - 2026-12-02 应用设计定稿时，天体模型和记录区空白均可横滑切换。此触区规则已由 T-029 的单一天体模型触区取代。[当时的两区横滑设计](tasks/T-025-history-review.md#模型与内容区双向横滑)
+- 2026-12-03 [T-031](tasks/T-031-camera-and-storage.md#签名真机更新) retained the photo detail page for build 11. The 2026-12-05 decision above superseded that choice. [T-022](tasks/T-022-meal-photo-processing.md#保存后收起详情入口) removed the entry in `0bedb3e` and verified the change in trial build 35. The [later tablecloth revision](tasks/T-022-meal-photo-processing.md#原图矩形和桌布手势) removed the temporary menu. Current permissions follow [Q-004](#q-004-分享图片).
 
 第 2 轮的原始提案如下。
 
@@ -99,6 +102,8 @@
 
 ## App Store 首发 · 2026-12-03
 
+**Resolved for the first submission** — On 2026-12-03 the user confirmed the review contact and EU non-trader status in [T-037](tasks/T-037-app-store-submission.md), resolving the two pending checks recorded below.
+
 状态 **Confirmed**。用户确认首发排除中国大陆，发布主体沿用当前签名的 Apple Developer 团队，隐私和支持页可以免登录公开，并使用 `forlibertyever@163.com` 作为公开支持邮箱。其余准备按免费、先走内部 TestFlight、审核通过后手动发布推进。欧盟经营者身份和审核联系人待登录后按真实账户信息确认。[首发准备](tasks/T-035-app-store-prep.md)
 
 ## 语言支持 · 2026-12-03
@@ -118,3 +123,7 @@
 ## 设计定稿与构建对齐 · 2026-12-07
 
 用户要求通过唯一 Figma 定稿查看最新版本，避免把中间方案当成当前产品。定稿对应当前已验收的构建，选定的工作稿在实装并核对后才并入。定稿页标明构建，任务记录关联源码与 Figma 命名版本。[同步与验收规则](task-workflow.md#设计定稿与构建对齐)
+
+## App Store subtitles · 2026-12-11
+
+**Confirmed for the next submission** — Retain FullTake in all three locales and use the [approved subtitles](app-store/Listing.md#下次送审的副标题). These replace the original subtitles at the next submission. The 1.1 fields were read-only. [T-053](tasks/T-053-app-store-1.1.md#商店推广文本) records the separate changes to promotional text.

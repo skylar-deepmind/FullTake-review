@@ -1,0 +1,21 @@
+# FullTake documentation
+
+Start at [Next Steps](progress.md#next-steps) for current work, pending decisions and verification gaps. The [task history](progress.md) links each investigation to its evidence in [tasks](tasks/).
+
+## Product and verification
+
+- [Product intent](intent.md) describes users, the first release and success criteria. Consult [decisions](decisions.md) for current rules and superseded choices.
+- Use the [first-release brief](project-prompt.md) to check original deliverables. Use [acceptance scenarios](acceptance.md) for the current app, including photo import, settings, purchases and Live Activities.
+- [Build and run](run.md) covers the shared Xcode scheme, focused checks, regression, device testing and keeping local data during upgrades.
+- Use the [approved design reference](../AGENTS.md#设计参照) and [alignment procedure](task-workflow.md#设计定稿与构建对齐). The [design archive](design/) holds earlier explorations and source assets.
+
+## Delivery
+
+- [App Store materials](app-store/) include the [listing and next submission](app-store/Listing.md#下次送审的副标题), [1.1 release notes](app-store/Release-1.1.md), localized support and privacy copy, and [website assets](app-store/site/). Follow the [release checklist](task-workflow.md#版本更新日志与官网演示).
+- The [public README](../README.md) uses [localized previews](readme/). Check [media and merge rules](task-workflow.md#readme-与素材) and [public review sync](task-workflow.md#同步公开评审仓库) before delivery.
+
+## Maintaining the project
+
+- [Task workflow](task-workflow.md) covers skill selection, handoff, verification, commits and merges.
+- [Documentation rules](AGENTS.md) and the [writing guide](writing.md) cover new records, legacy files and decision history.
+- [Codex checks](tasks/T-020-task-record-check.md) describe the project hooks. Run the [staged document check](task-workflow.md#document-and-experiment-checks) before committing.

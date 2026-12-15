@@ -11,25 +11,48 @@ import subprocess
 import sys
 import tempfile
 
+sys.dont_write_bytecode = True
+from check_workflow_docs import DOCS, check_docs
+
 
 PROGRESS = "docs/progress.md"
-TASK_FILE = re.compile(r"docs/tasks/(T-[0-9]{3,})-[^/]+\.md")
+TASK_DIRECTORY = "docs/tasks"
+TASK_FILE = re.compile(r"(?:[0-9]{4}-[0-9]{2}-[0-9]{2}-)?(T-[0-9]{3,})-[^/]+\.md")
 TASK_HEADING = re.compile(r"##\s+(T-[0-9]{3,})(?:\s|$)")
-TASK_STATUS = re.compile(r"- 状态 \*\*(进行中|待收尾|已完成)\*\*(.*)")
-STATE_DIRECTORY = Path("DerivedData/CodexTaskRecordChecks")
+TASK_STATUS = re.compile(r"- (?:状态|Status)(?:[:：])? \*\*([^*]+)\*\*(.*)")
+STATUS_NAMES = {
+    "进行中": "进行中",
+    "待收尾": "待收尾",
+    "已完成": "已完成",
+    "In progress": "进行中",
+    "Pending closeout": "待收尾",
+    "Completed": "已完成",
+}
+STATE_DIRECTORY = Path(".codex/task-record-state")
+STATE_PREFIX = STATE_DIRECTORY.as_posix() + "/"
 
 
 def git(directory, *arguments):
     return subprocess.check_output(["git", "-C", str(directory), *arguments])
 
 
+def task_file_id(relative):
+    directory, _, filename = relative.rpartition("/")
+    match = TASK_FILE.fullmatch(filename) if directory == TASK_DIRECTORY else None
+    return match.group(1) if match else None
+
+
 def task_entry_hashes(relative, text, task):
+    if task and text.startswith("---\n"):
+        _, boundary, rest = text[4:].partition("\n---\n")
+        if boundary:
+            text = rest
     for raw_line in text.splitlines():
         line = " ".join(raw_line.split())
         if relative == PROGRESS and line.startswith("## "):
             heading = TASK_HEADING.match(line)
             task = heading.group(1) if heading else None
-        elif task and line and not line.startswith(("#", "<!--", "- 状态 ")):
+        elif task and line and not line.startswith(("#", "<!--")) and not TASK_STATUS.fullmatch(line):
             yield task, hashlib.sha256(f"{relative}\0{task}\0{line}".encode()).hexdigest()
 
 
@@ -40,13 +63,12 @@ def task_sections(text):
         heading = TASK_HEADING.match("## " + title)
         if not heading:
             continue
-        task = heading.group(1)
         lines = [" ".join(line.split()) for line in body.splitlines() if line.strip()]
         statuses = [match for line in lines if (match := TASK_STATUS.fullmatch(line))]
         status, remaining = statuses[0].groups() if len(statuses) == 1 else ("", "")
-        tasks[task] = {
-            "status": status,
-            "remaining": remaining.strip(" ，。"),
+        tasks[heading.group(1)] = {
+            "status": STATUS_NAMES.get(status, ""),
+            "remaining": remaining.strip(" .，。:：–—"),
             "fingerprint": hashlib.sha256("\n".join([title.strip(), *lines]).encode()).hexdigest(),
         }
     return tasks
@@ -67,18 +89,22 @@ def snapshot(root):
     entries = Counter()
     entry_tasks = {}
     tasks = {}
+    documents = {}
     candidates = git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
     for name in set(candidates.split(b"\0")) - {b""}:
         relative = os.fsdecode(name)
+        if relative.startswith(STATE_PREFIX):
+            continue
         path = root / relative
         try:
             mode = path.lstat().st_mode
             if not path.parent.resolve().is_relative_to(root):
                 continue
-            task_file = TASK_FILE.fullmatch(relative)
-            if relative == PROGRESS or task_file:
+            if relative.startswith(DOCS) and (stat.S_ISREG(mode) or stat.S_ISLNK(mode)):
+                documents[relative] = file_hash(path, mode)
+            task = task_file_id(relative)
+            if relative == PROGRESS or task:
                 if stat.S_ISREG(mode):
-                    task = task_file.group(1) if task_file else None
                     text = path.read_text(encoding="utf-8")
                     if relative == PROGRESS:
                         tasks = task_sections(text)
@@ -86,16 +112,17 @@ def snapshot(root):
                         entries[entry] += 1
                         entry_tasks[entry] = task_id
             elif stat.S_ISREG(mode) or stat.S_ISLNK(mode):
-                files[relative] = file_hash(path, mode)
+                files[relative] = documents.get(relative) or file_hash(path, mode)
         except FileNotFoundError:
             # Tracked files can be absent after deletion or a rename.
             continue
-    return {"files": files, "entries": dict(entries), "entry_tasks": entry_tasks, "tasks": tasks}
+    return {"documents": documents, "files": files, "entries": dict(entries), "entry_tasks": entry_tasks, "tasks": tasks}
 
 
 def uncommitted_paths(root):
-    status = git(root, "status", "--porcelain=v1", "--untracked-files=all", "--no-renames", "-z")
-    return {os.fsdecode(entry[3:]) for entry in status.split(b"\0") if entry}
+    status = git(root, "--no-optional-locks", "status", "--porcelain=v1", "--untracked-files=all", "--no-renames", "-z")
+    paths = {os.fsdecode(entry[3:]) for entry in status.split(b"\0") if entry}
+    return {path for path in paths if not path.startswith(STATE_PREFIX)}
 
 
 def uncommitted_records(root, tasks, dirty):
@@ -107,19 +134,16 @@ def uncommitted_records(root, tasks, dirty):
         capture_output=True, text=True, encoding="utf-8", check=False,
     )
     committed = task_sections(result.stdout) if result.returncode == 0 else {}
-    dirty_details = {match.group(1) for path in dirty if (match := TASK_FILE.fullmatch(path))}
+    dirty_details = {task for path in dirty if (task := task_file_id(path))}
     return completed & (dirty_details | {task for task in completed if committed.get(task) != tasks[task]})
 
 
 def unfinished_tasks(tasks, uncommitted):
-    unfinished = {}
-    for task, details in sorted(tasks.items()):
-        if task in uncommitted:
-            unfinished[task] = "待提交，任务记录或详情还有本地改动"
-        elif details["status"] in {"进行中", "待收尾"}:
-            remaining = details["remaining"] or "待明确剩余工作"
-            unfinished[task] = f'{details["status"]}，{remaining}'
-    return unfinished
+    return [
+        task
+        for task, details in sorted(tasks.items())
+        if task in uncommitted or details["status"] in {"进行中", "待收尾"}
+    ]
 
 
 def save_snapshot(path, value):
@@ -140,27 +164,22 @@ def start_turn(event, root, state):
     dirty = uncommitted_paths(root)
     tasks = before["tasks"]
     unfinished = unfinished_tasks(tasks, uncommitted_records(root, tasks, dirty))
-    before["unfinished"] = list(unfinished)
+    before["unfinished"] = unfinished
     save_snapshot(state, before)
 
     session = hashlib.sha256(event["session_id"].encode()).hexdigest()
     reminder = root / STATE_DIRECTORY / f"reminder-{session}.json"
-    lines = [f"{task} {remaining}。" for task, remaining in list(unfinished.items())[:5]]
-    if len(unfinished) > 5:
-        lines.append(f"另有 {len(unfinished) - 5} 项见 {PROGRESS}。")
-    if dirty:
-        lines.append(f"工作树还有 {len(dirty)} 个未提交路径，开始独立任务时先确认归属。")
-    if not lines:
+    if not unfinished and not dirty:
         reminder.unlink(missing_ok=True)
         return {}
 
-    notice = "FullTake 收尾提醒。\n" + "\n".join(lines)
+    notice = f"FullTake 收尾提醒（未完 {len(unfinished)} 项，未提交路径 {len(dirty)} 个）。详见 {PROGRESS}。"
     output = {"hookSpecificOutput": {
         "hookEventName": "UserPromptSubmit",
         "additionalContext": notice + "\n如果本轮转入独立任务，开始前简短提醒用户，按项目指引分别记录和提交。",
     }}
     fingerprint = hashlib.sha256(notice.encode()).hexdigest()
-    if not reminder.is_file() or json.loads(reminder.read_text(encoding="utf-8")) != fingerprint:
+    if not reminder.is_file() or reminder.read_text(encoding="utf-8") != json.dumps(fingerprint):
         save_snapshot(reminder, fingerprint)
         output["systemMessage"] = notice
     return output
@@ -172,6 +191,9 @@ def check(event, root):
     if event["hook_event_name"] == "UserPromptSubmit":
         return start_turn(event, root, state)
 
+    # A turn started before the 1.1 upgrade still has its original snapshot.
+    if not state.is_file():
+        state = root / "DerivedData/CodexTaskRecordChecks" / f"{key}.json"
     if event["hook_event_name"] != "Stop" or not state.is_file():
         return {}
 
@@ -196,9 +218,12 @@ def check(event, root):
         )
     }
     touched = new_entries | changed_status
-    problems = []
+    previous_docs = before.get("documents", after["documents"])
+    changed_docs = {name for name in set(previous_docs) | set(after["documents"])
+                    if previous_docs.get(name) != after["documents"].get(name)}
+    problems = check_docs(root, changed_docs | changed_files, set(after["documents"]) - set(previous_docs))
     if changed_files and not new_entries:
-        problems.append("本轮有项目文件改动。请在对应任务下补记实际改动和验证结果，同一任务沿用原编号。")
+        problems.append(f"本轮有项目文件改动。请在 {PROGRESS} 或 {TASK_DIRECTORY}/ 补记实际改动和验证结果，同一任务沿用原编号。")
     missing_status = sorted(task for task in touched if not tasks.get(task, {}).get("status"))
     if missing_status:
         problems.append(f"{'、'.join(missing_status)} 需要在 {PROGRESS} 写明任务状态。")
@@ -210,8 +235,9 @@ def check(event, root):
         problems.append(f"{'、'.join(missing_remaining)} 需要在状态行写明还差哪一步。")
 
     completed = {task for task in touched & tasks.keys() if tasks[task]["status"] == "已完成"}
+    previously_unfinished = set(before.get("unfinished", []))
     awaiting_commit = {
-        task for task in (set(before.get("unfinished", [])) & tasks.keys()) - completed
+        task for task in (previously_unfinished & tasks.keys()) - completed
         if tasks[task]["status"] == "已完成"
     }
     if completed or awaiting_commit:
@@ -232,7 +258,7 @@ def check(event, root):
         state.unlink(missing_ok=True)
         newly_closed = sorted(
             task for task in completed
-            if previous_tasks.get(task, {}).get("status") != "已完成" or task in before.get("unfinished", [])
+            if previous_tasks.get(task, {}).get("status") != "已完成" or task in previously_unfinished
         )
         if newly_closed:
             return {"systemMessage": f"FullTake 已收尾 {'、'.join(newly_closed)}。"}
@@ -240,6 +266,7 @@ def check(event, root):
 
     message = "FullTake 收尾检查。\n" + "\n".join(problems)
     if event.get("stop_hook_active"):
+        state.unlink(missing_ok=True)
         return {"systemMessage": message}
     return {"decision": "block", "reason": message}
 

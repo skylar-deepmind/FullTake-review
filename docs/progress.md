@@ -1,6 +1,15 @@
 # 任务进度
 
-新任务与重新推进的任务按[任务工作方式](task-workflow.md)维护状态。未收尾任务的状态行写明剩余工作，供 Codex 在开始新工作时提醒。
+See the [task workflow](task-workflow.md) and [documentation index](README.md).
+
+## Next Steps
+
+- **Current stage** — Maintenance after [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索). [T-057](#t-057-中文横屏宣传片) delivered the Chinese film locally on 2026-12-12. It remains unpublished.
+- **Confirmed next action** — No immediate task is assigned. At the next authorized submission, retain FullTake and enter the [three approved subtitles](app-store/Listing.md#下次送审的副标题) from T-053. No release date is recorded.
+- **Recommendations** — First reconcile the [last documented Figma version, 1.1 (44)](tasks/T-051-english-legend-spacing.md#验收) with the changelog added in build 45 (`1c0e45b`) so future comparisons use the right baseline. If US discoverability is still a priority, retest on a US storefront device. [T-053](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) found different results across search surfaces.
+- **Blockers and decisions needed** — No blocker for maintenance. The next release scope and timing are undecided. The December 11 web recheck was inconclusive.
+- **Resume here** — For design alignment use [T-053 build evidence](tasks/T-053-app-store-1.1.md#正式构建) and the [alignment procedure](task-workflow.md#设计定稿与构建对齐). For a release start with the [release checklist](task-workflow.md#版本更新日志与官网演示).
+- **Verification** — T-053 recorded 38 passes and 3 device-dependent skips on iOS 18.6, plus 2 focused passes on iOS 26.3.1. Build 45 was not installed or camera-tested on a physical device that round. See [T-058](#t-058-upgrade-the-project-workflow) for workflow checks.
 
 ## T-001 建立项目基线
 
@@ -65,6 +74,7 @@
 ## T-020 约定任务索引和详情拆分方式
 
 - 状态 **已完成**
+- [T-058](#t-058-upgrade-the-project-workflow) supersedes the original filename and reminder conventions for new work. See [detail files](writing.md#detail-files) and [current checks](tasks/T-020-task-record-check.md#检查方式).
 - 已完成。按[任务工作方式](task-workflow.md#任务记录)维护一个任务总索引，复杂任务按需建立以任务编号开头的详情文件，并在任务记录中链接独立证据。
 - 验证通过。任务入口链接和命名规则一致，现有任务编号均保留且无重复，文档差异通过 `git diff --check`。此次改动仅涉及文档，未运行应用验证。
 - 2026-12-01 补上 FullTake 的 Codex 任务记录检查。隔离仓库中验证漏记会触发续做，并在原任务编号下补记。[检查方式与验证](tasks/T-020-task-record-check.md)
@@ -261,6 +271,7 @@
 - 核对相机启动、拍后装盘与保存流程。iPhone 15 Pro Max 内 9 条记录合计约 10.6 MB，新餐照的存储编码目标由最长边 2560 px 调至 1920 px。27 张高分辨率样本的照片文件合计减少约 44%。[排查、大小和画质复测](tasks/T-031-camera-and-storage.md)
 - iOS 18.6 模拟器通过 21 项、跳过 2 项真机用例，通用 iPhone 无签名 Release 构建通过。真机核查使用已安装的构建 10，新压缩参数在模拟器和 macOS 样本上验证。[模拟器回归](../DerivedData/Verification/T-031/simulator.xcresult) · [构建日志](../DerivedData/Verification/T-031/release.log)
 - 2026-12-03 改为先显示拍到的照片并允许重拍，再完成装盘和压缩。iPhone 15 Pro Max 三次实拍从快门到预览为 724–801 ms。22 项模拟器回归、两项真机流程及相册重选保存通过，通用 iPhone Release 构建通过。顺带核查了首页桌布和历史回顾的详情入口差异。[拍后等待与详情入口](tasks/T-031-camera-and-storage.md#缩短拍后等待)
+- The 2026-12-05 [Q-005 revision](decisions.md#q-005-历史记录) supersedes the decision to keep photo details in build 11.
 - 2026-12-03 用户确认首版保留详情页。拍照提速和新餐照压缩一并装入签名 Release 1.0（构建 11），更新前后 10 条餐记录、24 个原有文件的路径、大小和修改时间一致。[安装与核对](tasks/T-031-camera-and-storage.md#签名真机更新)
 - 2026-12-03 提前准备取景和首次装盘，并行执行压缩和装盘，去掉实拍路径的两处转圈。真机预览到可确认中位数由 228 ms 降到 176 ms，快门到预览仍约 0.8 秒。144 张照片的存储和蒙版结果逐字节一致，模拟器回归、相册重选和真机拍摄通过。原位更新构建 16 保留 12 条餐记录。[阶段计时、验证和安装](tasks/T-031-camera-and-storage.md#继续优化取景和拍后响应)
 
@@ -445,3 +456,10 @@
 - 状态 **已完成**。2026-12-12 本地交付《这一餐，刚刚好》，简体中文横屏 34 秒，1920 × 1080，30 fps。参考早期概念片与 1.1 宣传片，沿用配乐与无旁白形式，用同一份晚餐串起拍照装盘、滑动选猫和分享，再回顾日、月、年。使用 T-056 的隔离模拟器录屏，相机取景合成示例餐照。
 - [成片](../DerivedData/Verification/T-057/Delivery/FullTake-这一餐刚刚好.mp4) · [封面](../DerivedData/Verification/T-057/Delivery/封面.jpg) · [12 帧预览](../DerivedData/Verification/T-057/Delivery/全片预览.jpg) · [工程包](../DerivedData/Verification/T-057/Delivery/FullTake-可编辑工程.zip) · [素材署名](../DerivedData/Verification/T-057/Delivery/素材署名.txt)。产物按项目约定本地保留，未发布。基线 `ea87bed`，没有应用变更，未运行应用回归。
 - [HyperFrames 检查](../DerivedData/Verification/T-057/verified.json)无错误与警告。核对场景、转场与手势，修正取景框边缘与分享提示时间。试听后调低操作音。H.264 全片 1,020 帧与 AAC 双声道均为 34 秒，完整解码通过，未检出黑帧和超过 2.85 秒的停帧，工程包解压校验通过。[音视频参数](../DerivedData/Verification/T-057/delivery.json) · [复核记录](../DerivedData/Verification/T-057/just-right/REVIEW.md)
+
+## T-058 Upgrade the project workflow
+
+- Status **Completed**
+- 2026-12-15 — Upgraded the project from baseline `9534b63` to workflow 1.1. Preserved historical records, the approved design entry, release reminders and publishing boundaries. Added a single handoff, [documentation index](README.md), [writing rules](writing.md) and staged document checks. Reconciled Q-003 labels, the retired photo detail, first-submission checks and next-submission subtitles with their source records.
+- On macOS 15.6.1 with Python 3.15.2, all 19 [isolated Git checks](../DerivedData/Verification/T-058/hook-tests.log) passed, covering legacy snapshots, dated details, status and commit checks, reminders, links, decisions and experiment exclusions. Codex reported both existing hooks enabled and trusted.
+- Repeated scaffold preview found no missing files. Checked 368 repository references including 195 anchors, verified local evidence paths, and passed `python3 .codex/check_workflow_docs.py --staged`, `python3 tools/check-readme.py` and Git whitespace checks. No app changes or Xcode run.

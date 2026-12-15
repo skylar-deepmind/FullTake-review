@@ -1,10 +1,34 @@
 # 任务工作方式
 
+## Choosing the scope of work
+
+Distinguish discussion, review and implementation. Read-only questions need no task record. For changes, check [progress](progress.md), reuse the task ID and read applicable guides from the root to each affected directory. Update only the affected areas. Keep requests with their tasks. Consult the [index](README.md) for scope, decisions and delivery materials. Publishing, uploading and pushing require authorization covering the action.
+
+- Use `migrate-project-memory` for this existing project’s documentation and workflow upgrades.
+- For consequential ambiguity in requirements or implementation prompts, check the evidence first. Use `clarify-intent` only for unresolved choices, then return to the task. Handle straightforward changes directly.
+- Use `product-design` for features, comparisons and experience trade-offs, considering both product and design. Use `system-architecture` for significant architecture, contract or module changes.
+- Use `prototype` when missing evidence could change the decision. Follow [experiment rules](#document-and-experiment-checks) before creating a workspace.
+
+Load only relevant skills. If a skill is unavailable, follow the documented workflow and report any gaps.
+
+## Writing conventions
+
+Write Git commit messages in English, including the subject and any body. Follow the repository's commit format and include the assigned task ID. Review the message before committing.
+
+Write project documentation and updates in English, including task entries, verification results, decisions and release notes. Keep original quotes, identifiers, literal UI strings and localized content intact. Preserve historical documents and Git history. Reply in the user's language.
+
 ## 任务记录
 
-- 用稳定的 `T-001` 格式为任务编号。简单任务直接记在[任务进度](progress.md)。涉及多轮排查、多份需留存的验证证据，或并行编辑会让共用文件难以维护时，为该任务建立 `docs/tasks/T-xxx-short-description.md`。总索引保留任务编号、状态、验证摘要和详情链接。
-- 同一任务的后续工作沿用编号和详情文件。拆分已有任务时，保留原编号并更新引用。测试报告、截图等证据可单独存放，在对应任务记录里链接。
-- 每轮实际修改都在结束前写入项目记录，包括小改动、新会话里的改动和交付后的补改。记录实际变更和验证结果。启用 [Codex 任务记录检查](tasks/T-020-task-record-check.md)后，发现漏记会让 Codex 在结束本轮前补记。
+Use stable IDs such as `T-001` under level-two headings in [progress](progress.md). Keep small tasks there. Follow the [detail rules](writing.md#detail-files) for longer work. Summarize status and verification in the index and link the detail file. Preserve IDs and update references when splitting records.
+
+Record every round of actual changes, including small fixes after delivery. Describe what changed, the related decisions, checks, results, evidence and remaining steps. Reuse the same ID across sessions. The [Codex hooks](tasks/T-020-task-record-check.md) check that changed work has a substantive entry and that its status matches the local commit.
+
+### Session handoff
+
+- When starting or resuming, read **Next Steps** in [progress](progress.md#next-steps). Check the request, branch, working tree, recent commits and linked evidence. For a general request to continue, resume the first unfinished, confirmed action under its existing task ID. Reuse valid results.
+- If only suggestions remain, explain the leading option and resolve any material choice. A general request to continue preserves existing scope. Recommendations and past one-time approvals grant no new permissions.
+- Before pausing, when priorities change and at each round's close, refresh that single summary in place. Show the stage, confirmed next action, ranked suggestions and reasons, blockers or decisions needed, task and file links, and verified results with remaining gaps. Make unknowns and empty fields explicit. Omit private details.
+- Retire obsolete or finished actions from the summary. Preserve parallel work and historical evidence in the task records. Skip unchanged summaries.
 
 ## 决策变更
 
@@ -14,8 +38,18 @@
 
 ## 任务收尾
 
-- 新建或继续任务时，在[任务进度](progress.md)的任务条目顶部维护状态，例如 `- 状态 **进行中**，正在实现相册导入。`。本轮结束仍有必需的验收或提交待做时，改为 `待收尾` 并写明剩余工作。
-- 约定的交付已齐、必需验证通过、当前任务的改动和记录均已本地提交，才算 `已完成`。验收齐备后可把完成状态写进同一次本地提交。Hook 会检查这个提交是否实际落地。任务在后续继续修改时重新打开原编号。
+Put one status line at the top of each new or resumed task in [progress](progress.md). Keep the next step on the same line. Older Chinese labels remain valid.
+
+- `- Status **In progress** — <next step>` applies while working. Reopen a completed task under its original ID when work resumes.
+- `- Status **Pending closeout** — <remaining step>` applies at handoff if work, required verification or the local commit remains.
+- `- Status **Completed**` requires delivery, passing required checks and a local commit covering the changes and record. Include the status in that commit and confirm it landed before reporting completion.
+
+## Document and experiment checks
+
+- Before writing, read the [documentation rules](AGENTS.md). Update affected requirements, decisions, interface contracts, architecture, verification and procedures where they already live. Link new topics and local guides from the [index](README.md).
+- Keep experimental code, data and raw logs outside every Git repository, including ignored directories. Never copy experiment code into app sources. Only written findings belong in `docs/prototypes/`. Keep `.agent-prototypes`, `agent-prototypes`, `.probe-workspace` and `.prototype-code` outside the repository. See [evidence rules](writing.md#existing-formats-and-evidence) for normal build and acceptance reports.
+- Before each commit, inspect the entire index and run `python3 .codex/check_workflow_docs.py --staged` from the repository root with Python 3.9 or newer. Fix issues in the intended change and check affected links, anchors and evidence manually. The [Stop hook](../.codex/check_task_record.py) also runs the [document checker](../.codex/check_workflow_docs.py) on changes since the turn began.
+- For app verification, use the [Xcode commands](run.md#从命令行验证) and [device procedure](run.md#用-iphone-验收). Keep reports under `DerivedData/Verification/T-xxx/` and link results from [progress](progress.md).
 
 ## 自主验收
 
@@ -53,6 +87,8 @@
 - 同步采用普通快进推送，更新前确认公开版本的分支头在新历史中。同步后核对公开分支和 README。若需要变更已公开的提交或要发布额外分支，按对应范围处理。工作仓库的 `origin` 指向私有仓库，公开推送从隔离副本发起。
 
 ## 版本更新日志与官网演示
+
+When the user decides on a formal release, remind them to update the in-app changelog, website notes and feature demos, and App Store “What’s New in This Version”. Also remind them to review store screenshots, preview videos and README demos and update affected material. Check the [listing](app-store/Listing.md#下次送审的副标题) for confirmed changes before submission.
 
 - 每次正式版本更新，在应用「设置 → 支持 → 更新日志」新增该版本的文字摘要，记录用户能感知的功能变化与修复。保留往期条目，按版本由新到旧展示。
 - 每个版本同步在 [FullTake 官网](https://fulltake-support.pages.dev/) 发布详细说明和 GIF 演示。用对应的发布构建录制 GIF，展示本次主要变化的入口、操作和结果。应用内摘要与官网详版使用同一版本号。

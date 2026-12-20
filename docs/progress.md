@@ -4,12 +4,12 @@ See the [task workflow](task-workflow.md) and [documentation index](README.md).
 
 ## Next Steps
 
-- **Current stage** — [T-022](progress/2026-12-20-T-022-meal-photo-styles.md#internal-testflight-12) delivered 1.2 (50) from `codex/t-022-paper-bowl` to the existing one-tester internal TestFlight group. App Store Connect shows it is testing. It retains trial 49's home sizes, overhead camera handling and Live Activity fix. [T-032](tasks/T-032-live-activity-response.md#build-46-design-alignment) remains the [accepted design](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791) for 1.1 (46). [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) remains the released build.
-- **Confirmed next action** — Internal delivery is complete. Await daily-use feedback. Install over the App Store copy without deleting it and check existing meals first. Trial 49 remains separate.
+- **Current stage** — [T-059](progress/2026-12-20-T-059-xcode-27-2.md) switched the default developer directory to Xcode 27.2 and retained 26.3 for rollback. [T-022](progress/2026-12-20-T-022-meal-photo-styles.md#internal-testflight-12) delivered 1.2 (50) from `codex/t-022-paper-bowl` to the existing one-tester internal TestFlight group. App Store Connect shows it is testing. It retains trial 49's home sizes, overhead camera handling and Live Activity fix. [T-032](tasks/T-032-live-activity-response.md#build-46-design-alignment) remains the [accepted design](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791) for 1.1 (46). [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) remains the released build.
+- **Confirmed next action** — Toolchain validation and internal delivery are complete. Await daily-use feedback. Install over the App Store copy without deleting it and check existing meals first. Trial 49 remains separate.
 - **Recommendations** — First compare a full shared hot-pot table, a single pot, centered noodles and ordinary plates. Then review the accepted build and align Figma. At the next authorized submission, retain FullTake and the [approved subtitles](app-store/Listing.md#下次送审的副标题) from T-053. If US discoverability is still a priority, retest on a US storefront device. The December 11 web recheck was inconclusive.
 - **Blockers and decisions needed** — No remaining distribution blocker. Simulator Vision initialization failed and a level camera start relies on system orientation. Real-photo acceptance, design alignment and integration remain pending.
 - **Resume here** — See [T-022 archive and upgrade evidence](progress/2026-12-20-T-022-meal-photo-styles.md#internal-testflight-12), [photo acceptance](acceptance.md#记录补记与本机数据) and the [workflow](task-workflow.md).
-- **Verification** — The simulator upgrade from 45 to 50 retained all seven fixture meals and photos byte for byte. Production signing identities match. For the same sources, [trial 49](progress/2026-12-20-T-022-meal-photo-styles.md#trial-49) passed 47 tests with three skips on iOS 18.6, four on iOS 26.3.1 and three on a compact screen. On-device diary continuity after TestFlight installation remains unverified.
+- **Verification** — Xcode 27.2 matched the [previous simulator results](progress/2026-12-20-T-059-xcode-27-2.md#dated-work-and-verification). The signed archive, local export and a fresh Release build using the new default passed. The simulator upgrade from 45 to 50 retained all seven fixture meals and photos byte for byte. Production signing identities match. For the same sources, [trial 49](progress/2026-12-20-T-022-meal-photo-styles.md#trial-49) passed 47 tests with three skips on iOS 18.6, four on iOS 26.3.1 and three on a compact screen. On-device diary continuity after TestFlight installation remains unverified.
 
 ## Task index
 
@@ -17,6 +17,7 @@ See the [task workflow](task-workflow.md) and [documentation index](README.md).
 | --- | --- | --- |
 | T-022 | [Meal photo styles](progress/2026-12-20-T-022-meal-photo-styles.md) | Standalone |
 | T-058 | [Upgrade the project workflow](progress/2026-12-20-T-058-project-workflow.md) | Standalone |
+| T-059 | [Validate FullTake and switch to Xcode 27.2](progress/2026-12-20-T-059-xcode-27-2.md) | Standalone |
 
 The following entries preserve the original history. For work resumed under workflow 1.4, use the linked log above for current status and evidence. See [task identities](task-identities.md) before allocating work.
 

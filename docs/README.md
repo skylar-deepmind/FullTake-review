@@ -10,6 +10,7 @@ Start at [Next Steps](progress.md#next-steps) for current work, pending decision
 - Use the [approved design reference](../AGENTS.md#设计参照) and [alignment procedure](task-workflow.md#设计定稿与构建对齐). The [design archive](design/) holds earlier explorations and source assets.
 - [Meal photo styles](decisions/2026-12-20-D-001-meal-photo-styles.md) links the approved choices to [storage compatibility](architecture/2026-12-20-ADR-001-save-photo-finish.md), [circle detection findings](prototypes/2026-12-20-EXP-001-circular-rims.md) and [verification](progress/2026-12-20-T-022-meal-photo-styles.md).
 - [Dynamic Island timing](prototypes/2026-12-20-EXP-002-island-collapse.md) compares the iOS 27.2 timeout with the earlier save animation defect.
+- [First Dynamic Island update](prototypes/2026-12-20-EXP-003-first-island-update.md) isolates activity refresh timing from taps, selection changes and saving.
 
 ## Delivery
 

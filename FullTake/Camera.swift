@@ -680,11 +680,11 @@ struct CameraScreen: View {
             async let original = autoreleasepool {
                 try MealPhotoProcessing.prepareOriginal(source.data)
             }
-            let cutout = try autoreleasepool { try MealPhotoProcessing.prepareCutout(source.data) }
+            let presentation = try autoreleasepool { try MealPhotoProcessing.preparePresentation(source.data) }
             let photo = try await original
             try Task.checkCancellation()
             return autoreleasepool {
-                let prepared = PreparedMealPhoto(original: photo.data, format: photo.format, cutout: cutout)
+                let prepared = PreparedMealPhoto(original: photo.data, format: photo.format, presentation: presentation)
                 return ReviewedMealPhoto(prepared, original: source.original)
             }
         }
@@ -745,7 +745,7 @@ private struct ReviewedMealPhoto: Sendable {
             return MealPhotoProcessing.foreground(of: original, mask: mask, tracesOutline: cutout.vessel == .plate)
         }
         self.foreground = foreground
-        self.prepared = foreground == nil
+        self.prepared = prepared.cutout != nil && foreground == nil
             ? PreparedMealPhoto(original: prepared.original, format: prepared.format, cutout: nil)
             : prepared
     }
@@ -759,7 +759,7 @@ private struct CaptureReviewView: View {
     let onRetry: () -> Void
     let onConfirm: (MealPhotoStyle) -> Void
 
-    @State private var selection: MealPhotoStyle = .plated
+    @State private var showsOriginal = false
     @AccessibilityFocusState private var headingFocused: Bool
 
     var body: some View {
@@ -767,10 +767,13 @@ private struct CaptureReviewView: View {
         VStack(spacing: 12) {
             header
             Group {
-                if let foreground = result?.foreground, let vessel = result?.prepared.cutout?.vessel {
-                    MealPhotoPager(style: $selection, aspectRatio: previewAspectRatio) {
-                        MealPhotoArtwork(image: UIImage(cgImage: foreground.image), vessel: vessel, framed: true,
-                                         foregroundOutline: foreground.outline)
+                if let result {
+                    MealPhotoPager(showsOriginal: $showsOriginal, suggestion: result.prepared.presentation.style,
+                                   aspectRatio: previewAspectRatio) {
+                        MealPhotoArtwork(image: UIImage(cgImage: result.foreground?.image ?? source.original),
+                                         vessel: result.prepared.cutout?.vessel, framed: true,
+                                         foregroundOutline: result.foreground?.outline ?? [],
+                                         style: result.prepared.presentation.style)
                             .onTablecloth()
                             .background { JournalCloth(kind: .suggested(at: source.date, in: source.timeZone)) }
                             .accessibilityHidden(true)
@@ -801,7 +804,7 @@ private struct CaptureReviewView: View {
     }
 
     private var displayedStyle: MealPhotoStyle {
-        result?.foreground == nil ? .original : selection
+        showsOriginal ? .original : (result?.prepared.presentation.style ?? .original)
     }
 
     private var previewAspectRatio: CGFloat {

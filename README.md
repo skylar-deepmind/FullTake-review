@@ -16,7 +16,7 @@
 
 | Feature | Preview |
 | --- | --- |
-| **Log a meal**<br>Take or import a photo, then save it as-is or use the plated version when available. | <img src="docs/readme/en/record.gif" alt="Switching between the plated meal and the original photo" width="152"> |
+| **Log a meal**<br>Take or import a photo. Swipe between the original and a suggested style, such as a plated meal, a blue and white bowl or a taped print. | <img src="docs/readme/en/record.gif" alt="Switching between the plated meal and the original photo" width="152"> |
 | **Check in after eating**<br>Press and hold a meal’s paw, slide to pick a fullness cat, and release to save. | <img src="docs/readme/en/fullness.gif" alt="Choosing a fullness cat for dinner" width="152"> |
 | **Revisit your meals**<br>Pull down from Today and switch between day, month, and year views. | <img src="docs/readme/en/history.gif" alt="Browsing meal history by day, month, and year" width="152"> |
 | **Share a meal**<br>Swipe right on a meal you’ve checked in today to share a card with the photo, date, and cat. | <img src="docs/readme/en/share.gif" alt="Opening a meal’s share card" width="152"> |

@@ -21,7 +21,7 @@ struct ShareImage: Identifiable {
             guard let photo = preview?.image ?? MealPhoto.thumbnail(at: original, maxPixels: 1280) else {
                 throw CocoaError(.fileReadCorruptFile)
             }
-            let image = try compose(photo: photo, plated: preview?.vessel == nil ? nil : preview,
+            let image = try compose(photo: photo, artwork: preview?.hasTreatment == true ? preview : nil,
                                     meal: meal, fullness: fullness, satietyArtwork: satietyArtwork)
             try image.write(to: file, options: .atomic)
             return Self(fileURL: file, mealID: meal.id)
@@ -48,14 +48,14 @@ struct ShareImage: Identifiable {
     }
 
     @MainActor
-    private static func compose(photo: UIImage, plated: MealPhotoArtwork?, meal: Meal, fullness: Fullness,
+    private static func compose(photo: UIImage, artwork: MealPhotoArtwork?, meal: Meal, fullness: Fullness,
                                 satietyArtwork: [Fullness: UIImage]) throws -> Data {
         let date = meal.monthAndDayLabel
         let canvas = ZStack(alignment: .topLeading) {
             JournalCloth(kind: meal.kind, tiled: true)
             Group {
-                if let plated {
-                    plated.onTablecloth()
+                if let artwork {
+                    artwork.onTablecloth()
                 } else {
                     Image(uiImage: photo).resizable().scaledToFit()
                         .clipShape(.rect(cornerRadius: 10))

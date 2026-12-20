@@ -16,7 +16,7 @@
 
 | 功能 | 示範 |
 | --- | --- |
-| **記一餐**<br>拍照或從相簿選圖，可擺盤時能在擺盤和原圖之間選擇。 | <img src="docs/readme/zh-hant/record.gif" alt="切換擺盤與原圖" width="152"> |
+| **記一餐**<br>拍照或從相簿選圖，左右滑動可在原圖與建議樣式之間切換。樣式包括擺盤、青花碗和手帳相紙。 | <img src="docs/readme/zh-hant/record.gif" alt="切換擺盤與原圖" width="152"> |
 | **飯後補記**<br>長按餐旁的爪貼，滑到對應飽足感的小貓，放手儲存。 | <img src="docs/readme/zh-hant/fullness.gif" alt="為晚餐選一隻小貓" width="152"> |
 | **回顧餐食**<br>從「今天」下拉，按日、月或年回顧用餐記錄。 | <img src="docs/readme/zh-hant/history.gif" alt="按日、月、年瀏覽用餐記錄" width="152"> |
 | **分享一餐**<br>向右滑今天已補記的餐，分享附上餐照、日期和小貓的卡片。 | <img src="docs/readme/zh-hant/share.gif" alt="開啟餐食分享卡片" width="152"> |

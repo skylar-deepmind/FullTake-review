@@ -10,6 +10,10 @@
 - 用户可以拍摄餐食照片，通过选择不同饱腹状态的小猫形态，定性记录自己的饱腹感。
 - 界面简单。用户可以把图片分享给其他人，也可以通过简单的历史记录回顾。
 
+## Meal photo presentation
+
+For new captures and imports, show one recommended presentation alongside the original before saving. Keep the whole scene in a taped print for shared meals, pots and uncertain cutouts. Use the blue and white bowl for eligible noodle soups and retain conventional plating for other suitable dishes. Respect the saved choice in the diary and share image. See [photo styles](decisions/2026-12-20-D-001-meal-photo-styles.md).
+
 ## 首版范围
 
 - **平台和保存**仅面向 iOS，首版以 iPhone 为目标设备。照片和记录存本机，无需注册。iCloud 同步留待后续版本评估。见 `Q-002`、`Q-006`。

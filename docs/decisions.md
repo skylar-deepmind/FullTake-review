@@ -39,11 +39,13 @@
 
 **现行规则**
 
+- **New meal photos, 2026-12-20.** [D-001](decisions/2026-12-20-D-001-meal-photo-styles.md) revises the 2026-12-05 rectangle rule for new paper prints and porcelain bowls. Preserve the full photo option at review, previous records and all post-save gestures. The chosen ratios apply to the home tablecloth.
+
 - **排列与保存。** 2026-11-28 用户选择 `Q-005 A` 的列表形式，记录照片、日期和饱腹状态，待补记的餐也在同一列表。用户要求最新一餐在底部，因此按拍摄时间从上到下由旧到新。2026-12-01 用户选定拍后预览的「日记灰通栏」，确认后才新增待补记的一餐。
 - **饱腹感编辑。** 首页长按小猫或待补记爪贴，在原位左右滑动，松手保存。已补记的餐可修改。2026-12-02 在 T-028 实装原位手势，签名构建 6 完成真机专项验收。[实装与验收](tasks/T-028-journal-gestures.md#首页原位滑动修改饱腹感) · [记录与补记验收](acceptance.md#记录补记与本机数据)
 - **历史视图横滑。** 日、月、年之间的单指横滑限于天体模型触区，记录区保持当前视图。2026-12-03 在 T-029 收窄触区，签名构建 8 通过真机空白横滑与天体切换核对。[T-029 真机验收](progress.md#t-029-垃圾桶图案与删除手势三版预览) · [历史回顾验收](acceptance.md#历史回顾)
 
-- **餐照与桌布。** 2026-12-05 用户确认餐照样式在拍后保存时确定，移除保存后轻点和长按餐照的入口。未装盘的照片按确认时的方向和比例显示为矩形。桌布沿用右滑分享和左滑删除，权限见 [Q-004](#q-004-分享图片)。历史日视图移除「⋯」。
+- **餐照与桌布。** [D-001](decisions/2026-12-20-D-001-meal-photo-styles.md) supersedes the unplated display default only. 2026-12-05 用户确认餐照样式在拍后保存时确定，移除保存后轻点和长按餐照的入口。未装盘的照片按确认时的方向和比例显示为矩形。桌布沿用右滑分享和左滑删除，权限见 [Q-004](#q-004-分享图片)。历史日视图移除「⋯」。
 
 **历史决定**
 

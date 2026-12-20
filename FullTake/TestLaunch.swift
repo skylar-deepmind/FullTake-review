@@ -10,7 +10,7 @@ enum TestLaunch {
     }
 
     enum CameraFixture: String, Sendable {
-        case plated, original
+        case plated, original, porcelain
     }
 
     static var cameraFixture: CameraFixture? {
@@ -33,6 +33,9 @@ enum TestLaunch {
     }
 
     nonisolated static func prepareCapture(_ jpeg: Data, fixture: CameraFixture) throws -> PreparedMealPhoto {
+        if fixture == .porcelain {
+            return PreparedMealPhoto(original: jpeg, format: .jpeg, presentation: .porcelain)
+        }
         var cutout: PreparedMealPhoto.Cutout?
         if fixture == .plated {
             guard let context = CGContext(data: nil, width: 250, height: 180, bitsPerComponent: 8, bytesPerRow: 250,

@@ -19,7 +19,23 @@ enum MealVessel: String, Codable, Sendable {
     case plate, bowl, board, coaster
 }
 
+enum MealPhotoStyle: String, Codable, Sendable {
+    case plated, paper, porcelain, original
+}
+
 struct PreparedMealPhoto: Sendable {
+    enum Presentation: Sendable {
+        case cutout(Cutout), paper, porcelain
+
+        var style: MealPhotoStyle {
+            switch self {
+            case .cutout: .plated
+            case .paper: .paper
+            case .porcelain: .porcelain
+            }
+        }
+    }
+
     struct Cutout: Sendable {
         let mask: Data
         let vessel: MealVessel
@@ -27,7 +43,22 @@ struct PreparedMealPhoto: Sendable {
 
     let original: Data
     let format: MealPhotoFormat
-    let cutout: Cutout?
+    let presentation: Presentation
+
+    var cutout: Cutout? {
+        if case let .cutout(value) = presentation { return value }
+        return nil
+    }
+
+    init(original: Data, format: MealPhotoFormat, presentation: Presentation) {
+        self.original = original
+        self.format = format
+        self.presentation = presentation
+    }
+
+    init(original: Data, format: MealPhotoFormat, cutout: Cutout?) {
+        self.init(original: original, format: format, presentation: cutout.map(Presentation.cutout) ?? .paper)
+    }
 }
 
 struct MealForeground: Sendable {
@@ -53,8 +84,8 @@ enum MealPhotoProcessing {
     static func prepare(_ data: Data, model: () -> MealSubjectModel? = { .bundled },
                         foodModel: () -> FoodCoverageModel? = { .bundled }) throws -> PreparedMealPhoto {
         let original = try prepareOriginal(data)
-        let cutout = try prepareCutout(data, model: model, foodModel: foodModel)
-        return PreparedMealPhoto(original: original.data, format: original.format, cutout: cutout)
+        let presentation = try preparePresentation(data, model: model, foodModel: foodModel)
+        return PreparedMealPhoto(original: original.data, format: original.format, presentation: presentation)
     }
 
     static func prepareOriginal(_ data: Data) throws -> (data: Data, format: MealPhotoFormat) {
@@ -66,15 +97,50 @@ enum MealPhotoProcessing {
         return try compactOriginal(data, source: source, normalized: normalized)
     }
 
-    static func prepareCutout(_ data: Data, model: () -> MealSubjectModel? = { .bundled },
-                              foodModel: () -> FoodCoverageModel? = { .bundled }) throws -> PreparedMealPhoto.Cutout? {
+    static func preparePresentation(_ data: Data, model: () -> MealSubjectModel? = { .bundled },
+                                    foodModel: () -> FoodCoverageModel? = { .bundled }) throws -> PreparedMealPhoto.Presentation {
         try Task.checkCancellation()
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let analysisImage = downsample(source, maxPixels: 1024)
-                ?? downsample(source, maxPixels: storedMaxPixels) else { return nil }
-        let cutout = try? cutout(for: analysisImage, model: model, foodModel: foodModel)
+              let image = downsample(source, maxPixels: 1024)
+                ?? downsample(source, maxPixels: storedMaxPixels) else { return .paper }
+        let coverage = try? foodModel()?.coverage(for: image)
         try Task.checkCancellation()
-        return cutout
+        let aspect = Double(image.width) / Double(image.height)
+        if coverage?.hasDistributedDishes(aspect: aspect) == true { return .paper }
+
+        let labels = classify(image)
+        let segmentation = try? segmentation(for: image)
+        try Task.checkCancellation()
+        if let style = fullPhotoPresentation(labels: labels, aspect: aspect, coverage: coverage,
+                                             multipleSubjects: (segmentation?.selected.count ?? 0) > 1
+                                                 || segmentation?.hasOtherSubjects == true) {
+            return style
+        }
+        let cutout = try? cutout(for: image, result: segmentation, model: model, coverage: coverage)
+        try Task.checkCancellation()
+        return cutout.map(PreparedMealPhoto.Presentation.cutout) ?? .paper
+    }
+
+    // Classify the whole scene before cropping. A pot and a small side dish can both look like soup.
+    static func fullPhotoPresentation(labels: [String: Float], aspect: Double, coverage: FoodCoverageEvidence?,
+                                      multipleSubjects: Bool) -> PreparedMealPhoto.Presentation? {
+        func score(_ key: String) -> Float { labels[key] ?? 0 }
+        let soup = score("soup")
+        let ramen = score("ramen")
+        if score("cookware") >= 0.35 || score("hot_pot") >= 0.25 || score("stew") >= 0.35 { return .paper }
+        guard soup >= 0.3 || ramen >= 0.35 else { return nil }
+        let noodles = ramen >= 0.35 || score("spaghetti") >= 0.2
+            || (soup >= 0.8 && score("chopsticks") >= 0.3)
+        guard !multipleSubjects, (0.70...1.40).contains(aspect), noodles,
+              score("bowl") >= 0.5, score("cookware") < 0.12,
+              coverage?.supportsBowl(aspect: aspect) == true else { return .paper }
+        return .porcelain
+    }
+
+    private static func classify(_ image: CGImage) -> [String: Float] {
+        let request = VNClassifyImageRequest()
+        try? VNImageRequestHandler(cgImage: image).perform([request])
+        return Dictionary(request.results?.map { ($0.identifier, $0.confidence) } ?? [], uniquingKeysWith: max)
     }
 
     private static func compactOriginal(_ data: Data, source: CGImageSource, normalized: CGImage)
@@ -282,9 +348,7 @@ enum MealPhotoProcessing {
         let bounds = region.bounds.applying(scale)
         let padded = bounds.insetBy(dx: -imageRect.width * 0.04, dy: -imageRect.height * 0.04)
         let cropped = image.cropping(to: padded.integral.intersection(imageRect)) ?? image
-        let request = VNClassifyImageRequest()
-        try? VNImageRequestHandler(cgImage: cropped).perform([request])
-        let labels = Dictionary(request.results?.map { ($0.identifier, $0.confidence) } ?? [], uniquingKeysWith: max)
+        let labels = classify(cropped)
         let food = labels["food"] ?? 0
         let drink = labels["drink"] ?? 0
         guard food >= 0.18 || drink >= 0.42 else { return nil }
@@ -336,9 +400,8 @@ enum MealPhotoProcessing {
         return candidate(from: mask, subjects: result.selected.count)
     }
 
-    static func cutout(for image: CGImage, model: () -> MealSubjectModel?,
-                       foodModel: () -> FoodCoverageModel? = { .bundled }) throws -> PreparedMealPhoto.Cutout? {
-        let result = try segmentation(for: image)
+    private static func cutout(for image: CGImage, result: Segmentation?, model: () -> MealSubjectModel?,
+                               coverage: FoodCoverageEvidence?) throws -> PreparedMealPhoto.Cutout? {
         let first = try candidate(from: result)
         var subjectMask: CGImage?
         var triedSubjectMask = false
@@ -351,7 +414,6 @@ enum MealPhotoProcessing {
         }
 
         let initial = first.flatMap { originalCandidate(for: image, first: $0, subjectMask: subject) }
-        let coverage = try? foodModel()?.coverage(for: image)
         if let initial, initial.canPlate {
             let preserved = coverage.map { meal in
                 FoodCoverageEvidence.samples(in: initial.mask).map(meal.preservesMeal) ?? false

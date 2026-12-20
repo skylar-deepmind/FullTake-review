@@ -6,7 +6,7 @@ FullTake 面向 iOS 17.0 及以上的 iPhone，使用 SwiftUI、AVFoundation、A
 
 1. 打开 [FullTake.xcodeproj](../FullTake.xcodeproj)，选择共享 scheme `FullTake`。
 2. 调试真机时，连接并解锁 iPhone。在 `FullTake` 和 `FullTakeActivity` 两个 target 的 **Signing & Capabilities** 中启用自动签名，并选择同一开发团队。如需更改 Bundle Identifier，实时活动扩展须保留应用 Bundle Identifier 前缀。
-3. 选择 iPhone 并点击运行。点「记一餐」进入拍摄页。首次使用拍摄时允许相机权限。轻点取景画面指定对焦和测光位置，上下拖动对焦框旁的小太阳可调亮或调暗。也可点快门左侧的相册图标选择一张照片。装盘成功时默认显示装盘，可左右滑动或点分页圆点切换到原图；不能装盘时直接显示原图。点绿色对勾保存当前样式，或点红色回转箭头重拍或重选。
+3. Run on the selected iPhone. Tap “Log a Meal” and allow camera access on first use. Tap the viewfinder to set focus and metering. Drag the sun up or down to adjust exposure. Alternatively, choose a photo using the library button to the left of the shutter. Review the suggestion, swipe or tap a page dot to see the original, then use the green checkmark to save the visible style or the red arrow to retake or reselect.
 4. 用模拟器可运行历史、补记和分享测试。拍摄页会显示「当前设备无法使用相机」，仍可点相册图标导入。
 
 ## 从命令行验证
@@ -37,7 +37,7 @@ xcodebuild -project FullTake.xcodeproj -scheme FullTake -configuration Release \
 2. 在启用实时活动且带灵动岛的 iPhone 上，拍照后返回系统桌面。长按灵动岛，点两侧猫咪循环切换，点中间猫咪保存。核对对勾反馈、活动收起并且同一餐回写首页。
 3. 在首页右滑今天待补记的餐，确认分享入口关闭。长按该餐的爪贴，核对选择器贴着爪贴展开。用同一根手指左右滑，每次换档核对一次触感，松手即保存。只按住后直接松手应保留待补记。保存后右滑核对合成图预览及系统分享。
 4. 长按共桌猫咪，默认选最新一餐。按住先上下选另一餐，再左右换档，松手后核对只更新选中餐。用今天已补记的一餐复核分享图的拍摄日期、餐别织纹及对应橘猫。左滑今天的另一餐，看桶盖跟手抬起；过线松手或点桶后，看桌布滑出、底色退淡、桶盖合拢和下一餐补位。点「撤销」核对原餐和照片恢复。再次删除并退出重开，核对饱腹感和删除结果。
-5. 拍一张留出桌面边缘的单盘，再拍一张贴边或包含多盘的照片。核对可装盘时先显示装盘并提供两页，不能装盘时直接显示原图且无切换控件。分别保存横向和纵向的原图，核对首页和历史日视图完整显示矩形餐照，沿用预览的方向。点按、长按餐照时保持日记画面。重启后确认已保存样式仍在。双向横滑昨天及更早的餐，核对分享和删除入口均关闭。
+5. Check camera and library inputs against the [photo acceptance cases](acceptance.md#记录补记与本机数据). Compare a single plate with space around it, a centered overhead noodle soup, a tilted bowl with sides, a pot, a shared table and a clipped dish. Verify conventional plating, porcelain and full-frame paper where appropriate. Swipe both ways between the suggestion and the original. Save each style, including landscape and portrait originals. Check the home scale beside the cat, the stitched border, full originals and matching orientation in the diary and history. Taps and long presses on photos should leave the diary open. Relaunch and verify saved styles. Swipe yesterday’s and older meals in both directions and confirm that sharing and deletion stay unavailable.
 6. 在快门左侧打开相册，选择一张较早拍摄的餐照。核对重选可再次打开相册，取消后返回拍摄页。确认保存后，核对日记定位到新增记录，日期和餐别对应原拍摄时间，并可继续补记饱腹感。
 7. 对着光线稳定的场景轻点餐盘，再轻点较远的物体，核对对焦框跟随点击且镜头重新对焦。上下拖动小太阳，核对实时取景和实拍照片的亮暗变化。再次点按时保留当前曝光补偿，点「重拍」后恢复自动曝光的默认值。
 8. 有较早餐照时，检查首次打开优先展示今天。在「今天」顶部短拉，核对缝线和小箭头跟手出现，松手后回到今天。拉过门槛时核对触感，松手后核对「历史回顾」和最近的历史日。从历史分别慢推和快滑回今天，核对旧桌布向上离场，今天对齐时不回跳。点「回到今天」后立刻再下拉，重复两次并检查历史日一直对齐。核对今天、昨天和更早记录的单日桌布边距与宽幅比例一致。在天体模型上分别点按和左右滑一圈，核对日月年循环，切回地球时回到同一条时间线并对齐最近的历史日。在记录区空白左右滑时应保留当前视图。双指捏合和张开应逐级切换。在月视图点月份进入周记录，再点日期打开当周日桌布，最后点「回到今天」。

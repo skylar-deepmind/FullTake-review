@@ -16,6 +16,7 @@ struct MealPhotoAsset: Hashable, Sendable {
     let original: URL
     let vessel: MealVessel?
     let framed: Bool
+    var style: MealPhotoStyle = .original
 
     func artwork(maxPixels: Int, originalOnly: Bool) -> MealPhotoArtwork? {
         guard let photo = MealPhoto.thumbnail(at: original, maxPixels: maxPixels) else { return nil }
@@ -28,7 +29,7 @@ struct MealPhotoAsset: Hashable, Sendable {
                                         foregroundOutline: foreground.outline)
             }
         }
-        return MealPhotoArtwork(image: photo, vessel: nil, framed: framed)
+        return MealPhotoArtwork(image: photo, vessel: nil, framed: framed, style: originalOnly ? .original : style)
     }
 }
 
@@ -40,6 +41,7 @@ struct MealPhotoView: View {
     var onCloth = false
     var outlinesOriginal = false
     var clipsPlatedToCircle = false
+    var homeSize = false
 
     private struct Load: Equatable {
         let asset: MealPhotoAsset
@@ -48,7 +50,7 @@ struct MealPhotoView: View {
 
         var cacheKey: NSString {
             let vessel = asset.vessel?.rawValue ?? "none"
-            return "\(maxPixels):\(originalOnly):\(asset.framed):\(vessel):\(asset.original.absoluteString)" as NSString
+            return "\(maxPixels):\(originalOnly):\(asset.framed):\(asset.style.rawValue):\(vessel):\(asset.original.absoluteString)" as NSString
         }
     }
 
@@ -107,7 +109,7 @@ struct MealPhotoView: View {
                 if clipsPlatedToCircle, artwork.vessel != nil {
                     artwork.onTablecloth().clipShape(Circle())
                 } else {
-                    artwork.onTablecloth(outlinesOriginal: outlinesOriginal)
+                    artwork.onTablecloth(outlinesOriginal: outlinesOriginal, homeSize: homeSize)
                 }
             } else { artwork }
         } else {
@@ -119,7 +121,8 @@ struct MealPhotoView: View {
 }
 
 struct MealPhotoPager<Plated: View, Original: View>: View {
-    @Binding var style: MealPhotoStyle
+    @Binding var showsOriginal: Bool
+    let suggestion: MealPhotoStyle
     let aspectRatio: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ViewBuilder let plated: () -> Plated
@@ -127,9 +130,9 @@ struct MealPhotoPager<Plated: View, Original: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TabView(selection: $style) {
-                plated().tag(MealPhotoStyle.plated)
-                original().tag(MealPhotoStyle.original)
+            TabView(selection: $showsOriginal) {
+                plated().tag(false)
+                original().tag(true)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .aspectRatio(aspectRatio, contentMode: .fit)
@@ -137,10 +140,10 @@ struct MealPhotoPager<Plated: View, Original: View>: View {
             .accessibilityIdentifier("meal-photo-pager")
 
             HStack(spacing: 0) {
-                ForEach(MealPhotoStyle.allCases, id: \.self) { option in
-                    let selected = style == option
+                ForEach([suggestion, .original], id: \.self) { option in
+                    let selected = showsOriginal == (option == .original)
                     Button {
-                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { style = option }
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { showsOriginal = option == .original }
                     } label: {
                         Capsule()
                             .fill(Palette.journalInk.opacity(selected ? 1 : 0.30))
@@ -166,10 +169,15 @@ struct MealPhotoArtwork: View {
     var surface = Palette.surface
     var frameColor = Palette.line
     var overhead = false
+    var style: MealPhotoStyle = .original
+
+    var hasTreatment: Bool { vessel != nil || style == .paper || style == .porcelain }
 
     @ViewBuilder
-    func onTablecloth(outlinesOriginal: Bool = false) -> some View {
-        if vessel == nil {
+    func onTablecloth(outlinesOriginal: Bool = false, homeSize: Bool = false) -> some View {
+        if style == .paper || style == .porcelain {
+            JournalPhotoFinish(image: image, style: style, homeSize: homeSize)
+        } else if vessel == nil {
             Image(uiImage: image).resizable().scaledToFit()
                 .clipShape(.rect(cornerRadius: 8))
                 .overlay {

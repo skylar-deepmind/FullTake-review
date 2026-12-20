@@ -1198,7 +1198,7 @@ struct JournalMealSwipe: View {
     @ViewBuilder private func photo(width: CGFloat) -> some View {
         switch placement {
         case .home:
-            MealPhotoView(asset: asset, maxPixels: 440, onCloth: true, outlinesOriginal: true)
+            MealPhotoView(asset: asset, maxPixels: 560, onCloth: true, outlinesOriginal: true, homeSize: true)
                 .frame(width: width * 0.31, height: width * 0.31)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .padding(.leading, width * 0.18)

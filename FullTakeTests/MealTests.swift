@@ -528,6 +528,94 @@ final class MealTests: XCTestCase {
         XCTAssertEqual(stored.height, 1920)
     }
 
+    func testSoupNeedsNoodleEvidenceAndASingleCenteredMeal() {
+        let side = FoodCoverageEvidence.side
+        var mask = Array(repeating: UInt8(0), count: side * side)
+        for y in 18..<78 {
+            for x in 18..<78 { mask[y * side + x] = 255 }
+        }
+        let centered = FoodCoverageEvidence(normal: mask, mirrored: mask)
+        let noodles: [String: Float] = ["soup": 0.86, "bowl": 0.9, "ramen": 0.7]
+        func style(_ labels: [String: Float], coverage: FoodCoverageEvidence?, multiple: Bool = false,
+                   aspect: Double = 1) -> MealPhotoStyle? {
+            MealPhotoProcessing.fullPhotoPresentation(labels: labels, aspect: aspect, coverage: coverage,
+                                                       multipleSubjects: multiple)?.style
+        }
+        XCTAssertEqual(style(noodles, coverage: centered), .porcelain)
+        XCTAssertEqual(style(noodles, coverage: nil), .paper)
+        XCTAssertEqual(style(noodles, coverage: centered, multiple: true), .paper)
+        XCTAssertEqual(style(noodles, coverage: centered, aspect: 1.8), .paper)
+        XCTAssertEqual(style(["soup": 0.8, "bowl": 0.9], coverage: centered), .paper)
+        XCTAssertEqual(style(["soup": 0.8, "ramen": 0.7, "cookware": 0.6], coverage: centered), .paper)
+        XCTAssertNil(style(["food": 0.9, "plate": 0.8], coverage: centered))
+
+        func group(offset: Int) -> FoodCoverageEvidence {
+            var dishes = Array(repeating: UInt8(0), count: side * side)
+            for x in [offset, side - offset - 14] {
+                for y in [offset, side - offset - 14] {
+                    for row in y..<(y + 14) {
+                        for column in x..<(x + 14) { dishes[row * side + column] = 255 }
+                    }
+                }
+            }
+            return FoodCoverageEvidence(normal: dishes, mirrored: dishes)
+        }
+        XCTAssertTrue(group(offset: 3).hasDistributedDishes(aspect: 1))
+        XCTAssertFalse(group(offset: 23).hasDistributedDishes(aspect: 1))
+        XCTAssertEqual(style(noodles, coverage: group(offset: 3)), .paper)
+    }
+
+    @MainActor
+    func testPaperAndPorcelainSurviveReloadAndShareWithoutChangingOriginals() throws {
+        let root = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let data = jpeg()
+        let store = MealStore(root: root)
+        let legacy = try store.add(CapturedPhoto(jpeg: data, date: .now, timeZone: timeZone))
+        XCTAssertFalse(String(decoding: try JSONEncoder().encode(legacy), as: UTF8.self).contains("photoFinish"))
+        for presentation in [PreparedMealPhoto.Presentation.paper, .porcelain] {
+            let prepared = PreparedMealPhoto(original: data, format: .jpeg, presentation: presentation)
+            let meal = try store.add(prepared, capturedAt: legacy.capturedAt, timeZone: timeZone)
+            let raw = try store.add(prepared, capturedAt: legacy.capturedAt, timeZone: timeZone, photoStyle: .original)
+            try store.recordFullness(.justRight, for: meal.id)
+            try store.recordFullness(.justRight, for: raw.id)
+            let reopened = MealStore(root: root)
+            XCTAssertFalse(reopened.loadFailed)
+            XCTAssertEqual(reopened.meals.first { $0.id == legacy.id }?.photoStyle, .original)
+            let styled = try XCTUnwrap(reopened.meals.first { $0.id == meal.id })
+            let original = try XCTUnwrap(reopened.meals.first { $0.id == raw.id })
+            XCTAssertEqual(styled.photoStyle, presentation.style)
+            XCTAssertEqual(original.photoStyle, .original)
+            let asset = reopened.photoAsset(for: styled)
+            XCTAssertEqual(try Data(contentsOf: asset.original), data)
+            XCTAssertEqual(asset.artwork(maxPixels: 300, originalOnly: true)?.style, .original)
+            XCTAssertEqual(asset.artwork(maxPixels: 300, originalOnly: false)?.style, presentation.style)
+            XCTAssertEqual(try FileManager.default.contentsOfDirectory(
+                atPath: asset.original.deletingLastPathComponent().path).count, 2)
+            let decorated = try ShareImage.prepare(meal: styled, original: asset.original, artwork: asset, in: root)
+            let plain = try ShareImage.prepare(meal: original, original: reopened.photoURL(for: original),
+                                               artwork: reopened.photoAsset(for: original), in: root)
+            XCTAssertNotEqual(try Data(contentsOf: decorated.fileURL), try Data(contentsOf: plain.fileURL))
+            let deletion = try reopened.deleteForUndo(styled.id)
+            try reopened.restore(deletion)
+            XCTAssertEqual(reopened.meals.first { $0.id == meal.id }?.photoStyle, presentation.style)
+        }
+    }
+
+    @MainActor
+    func testJournalPhotoSizesLeaveTheStitchVisible() {
+        XCTAssertEqual(JournalPhotoFinish.journalScale(style: .paper, aspect: 1.5), 1.46)
+        XCTAssertEqual(JournalPhotoFinish.journalScale(style: .paper, aspect: 0.67), 1.12)
+        XCTAssertEqual(JournalPhotoFinish.journalScale(style: .porcelain, aspect: 1), 1.18)
+        for aspect: CGFloat in [0.5, 0.9, 1, 1.01, 1.25, 4 / 3, 1.5, 2] {
+            let scale = JournalPhotoFinish.journalScale(style: .paper, aspect: aspect)
+            let width = 241 * min(1, aspect) + 16
+            let height = 241 * min(1, 1 / aspect) + 34
+            let projected = height * cos(CGFloat.pi / 45) + width * sin(CGFloat.pi / 45)
+            XCTAssertLessThan(projected / 300 * scale * 382 * 0.31, 132)
+        }
+    }
+
     func testFoodCoverageRejectsOmittedSideAndClippedSubject() {
         let side = FoodCoverageEvidence.side
         var main = Array(repeating: UInt8(0), count: side * side)

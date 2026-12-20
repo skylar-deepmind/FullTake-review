@@ -71,6 +71,34 @@ struct FoodCoverageEvidence {
         agreement = Double(shared) / Double(max(union, 1))
     }
 
+    // Count substantial disconnected portions, ignoring small garnishes.
+    func hasDistributedDishes(aspect: Double) -> Bool {
+        let substantial = components.filter { $0.count >= max(100, count / 12) }
+        guard substantial.count >= 3, (substantial.map(\.count).max() ?? 0) * 2 <= count else { return false }
+        // Several foods clustered on one plate can still use its complete cutout.
+        let centered = substantial.reduce(0) { $0 + centeredCount($1, aspect: aspect, radius: 0.40) }
+        return centered * 10 < count * 8
+    }
+
+    func supportsBowl(aspect: Double) -> Bool {
+        // The mask is square, but distance to the rim must be measured in photo coordinates.
+        guard agreement >= 0.75, count >= Self.side * Self.side / 4,
+              let main = components.max(by: { $0.count < $1.count }), main.count * 10 >= count * 9 else {
+            return false
+        }
+        return centeredCount(main, aspect: aspect, radius: 0.46) * 4 >= count * 3
+    }
+
+    private func centeredCount(_ indices: [Int], aspect: Double, radius: Double) -> Int {
+        let center = Double(Self.side - 1) / 2
+        let radius = Double(Self.side) * radius
+        return indices.count { index in
+            let x = (Double(index % Self.side) - center) * max(1, aspect)
+            let y = (Double(index / Self.side) - center) * max(1, 1 / aspect)
+            return x * x + y * y <= radius * radius
+        }
+    }
+
     var canRecover: Bool {
         count >= 784 && Self.longestBorderRun(confidence, at: 151) < 6
     }

@@ -63,12 +63,12 @@ enum Fullness: String, CaseIterable, Codable, Identifiable {
     }
 }
 
-enum MealPhotoStyle: String, CaseIterable, Hashable {
-    case plated, original
-
+extension MealPhotoStyle {
     var title: LocalizedStringResource {
         switch self {
         case .plated: "装盘"
+        case .paper: "手账相纸"
+        case .porcelain: "青花碗"
         case .original: "原图"
         }
     }
@@ -83,6 +83,8 @@ struct Meal: Codable, Equatable, Identifiable {
     let vessel: MealVessel?
     var fullness: Fullness?
     let prefersOriginalPhoto: Bool?
+    // Absent in older records. Never infer a paper frame from a missing mask.
+    private let photoFinish: String?
 
     init(id: UUID = UUID(), capturedAt: Date, captureTimeZone: TimeZone,
          photoFormat: MealPhotoFormat? = nil, vessel: MealVessel? = nil, photoStyle: MealPhotoStyle = .plated) {
@@ -92,11 +94,14 @@ struct Meal: Codable, Equatable, Identifiable {
         kind = .suggested(at: capturedAt, in: captureTimeZone)
         self.photoFormat = photoFormat
         self.vessel = vessel
+        photoFinish = photoStyle == .paper || photoStyle == .porcelain ? photoStyle.rawValue : nil
         prefersOriginalPhoto = vessel != nil && photoStyle == .original ? true : nil
     }
 
     var photoStyle: MealPhotoStyle {
-        vessel == nil || prefersOriginalPhoto == true ? .original : .plated
+        if let photoFinish, let style = MealPhotoStyle(rawValue: photoFinish),
+           style == .paper || style == .porcelain { return style }
+        return vessel == nil || prefersOriginalPhoto == true ? .original : .plated
     }
 
     var monthAndDayLabel: String {

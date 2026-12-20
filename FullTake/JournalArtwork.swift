@@ -167,7 +167,7 @@ struct JournalThumbnail: View {
     var plated = true
 
     var body: some View {
-        if plated, asset.vessel != nil {
+        if plated, asset.style != .original {
             MealPhotoView(asset: asset, maxPixels: 360, onCloth: true)
         } else {
             MealPhotoView(asset: asset, maxPixels: 360, originalOnly: true)

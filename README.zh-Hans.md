@@ -16,7 +16,7 @@
 
 | 功能 | 演示 |
 | --- | --- |
-| **记一餐**<br>拍照或从相册选图，能装盘时可在装盘和原图之间选择。 | <img src="docs/readme/zh-hans/record.gif" alt="切换装盘和原图" width="152"> |
+| **记一餐**<br>拍照或从相册选图，左右滑动可在原图和推荐样式之间切换。推荐样式包括装盘、青花碗和手账相纸。 | <img src="docs/readme/zh-hans/record.gif" alt="切换装盘和原图" width="152"> |
 | **饭后补记**<br>长按餐旁的爪贴，滑到对应饱腹感的小猫，松手保存。 | <img src="docs/readme/zh-hans/fullness.gif" alt="为晚餐选一只小猫" width="152"> |
 | **回看餐食**<br>从「今天」下拉，按日、月或年回顾用餐记录。 | <img src="docs/readme/zh-hans/history.gif" alt="按日、月、年浏览用餐记录" width="152"> |
 | **分享一餐**<br>右滑今天已补记的餐，分享带餐照、日期和小猫的卡片。 | <img src="docs/readme/zh-hans/share.gif" alt="打开餐食分享卡片" width="152"> |

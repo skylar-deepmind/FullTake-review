@@ -4,6 +4,8 @@
 
 界面与交互统一遵循[应用设计定稿](../AGENTS.md#设计参照)。
 
+For new captures, [D-001](decisions/2026-12-20-D-001-meal-photo-styles.md) supersedes the original-only fallback in the first-release Q-001 brief below.
+
 ## 目标和用户
 
 做一款界面简洁的 iPhone 应用，面向习惯饭前拍照记录的人，以及希望通过控制饭量管理体重的人。用户饭前拍照，饭后用小猫记录自己有多饱，之后能回顾每餐或把图片分享给别人。

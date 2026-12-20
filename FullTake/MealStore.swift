@@ -54,13 +54,13 @@ final class MealStore {
     @discardableResult
     func add(_ photo: CapturedPhoto, prepared: PreparedMealPhoto? = nil) throws -> Meal {
         try add(original: prepared?.original ?? photo.jpeg, format: prepared?.format, cutout: prepared?.cutout,
-                capturedAt: photo.date, timeZone: photo.timeZone, photoStyle: .plated)
+                capturedAt: photo.date, timeZone: photo.timeZone, photoStyle: prepared?.presentation.style ?? .original)
     }
 
     func add(_ photo: PreparedMealPhoto, capturedAt: Date, timeZone: TimeZone,
-             photoStyle: MealPhotoStyle = .plated) throws -> Meal {
+             photoStyle: MealPhotoStyle? = nil) throws -> Meal {
         try add(original: photo.original, format: photo.format, cutout: photo.cutout,
-                capturedAt: capturedAt, timeZone: timeZone, photoStyle: photoStyle)
+                capturedAt: capturedAt, timeZone: timeZone, photoStyle: photoStyle ?? photo.presentation.style)
     }
 
     private func add(original: Data, format: MealPhotoFormat?, cutout: PreparedMealPhoto.Cutout?,
@@ -145,7 +145,8 @@ final class MealStore {
 
     func photoAsset(for meal: Meal) -> MealPhotoAsset {
         let vessel = meal.photoStyle == .plated ? meal.vessel : nil
-        return MealPhotoAsset(original: photoURL(for: meal), vessel: vessel, framed: meal.photoFormat != nil)
+        return MealPhotoAsset(original: photoURL(for: meal), vessel: vessel, framed: meal.photoFormat != nil,
+                              style: meal.photoStyle)
     }
 
     private func requireLoaded() throws {

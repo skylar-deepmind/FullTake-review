@@ -8,6 +8,7 @@ struct MealPhotoBenchmark {
     struct Result: Encodable {
         let image: String
         let rawSubjects: Int
+        let style: MealPhotoStyle
         let vessel: MealVessel?
         let sourceBytes: Int
         let storedBytes: Int
@@ -71,7 +72,8 @@ struct MealPhotoBenchmark {
             try saveCutout(analysis, mask: mask, to: photoFolder.appending(path: "approved.png"))
         }
         return Result(image: url.lastPathComponent, rawSubjects: baseline?.observation.allInstances.count ?? 0,
-                      vessel: prepared.cutout?.vessel, sourceBytes: raw.count, storedBytes: prepared.original.count,
+                      style: prepared.presentation.style, vessel: prepared.cutout?.vessel,
+                      sourceBytes: raw.count, storedBytes: prepared.original.count,
                       maskBytes: prepared.cutout?.mask.count ?? 0, storedFormat: prepared.format, milliseconds: time)
     }
 

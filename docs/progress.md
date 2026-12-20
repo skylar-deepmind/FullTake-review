@@ -4,17 +4,18 @@ See the [task workflow](task-workflow.md) and [documentation index](README.md).
 
 ## Next Steps
 
-- **Current stage** — [T-032](#t-032-灵动岛切换饱腹感响应) aligned the [design reference](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791) with local 1.1 (46) from `6522e13`. [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) remains installed and released. For maintenance, use workflow 1.4.0 and the [task index](#task-index).
-- **Confirmed next action** — No immediate task is assigned. At the next authorized submission, retain FullTake and enter the [three approved subtitles](app-store/Listing.md#下次送审的副标题) from T-053.
-- **Recommendations** — First include the Live Activity fix in the next planned build so it reaches users. If US discoverability is still a priority, retest on a US storefront device. The December 11 web recheck was inconclusive.
-- **Blockers and decisions needed** — None for maintenance. Release scope and timing remain undecided.
-- **Resume here** — Use [build 46 evidence](tasks/T-032-live-activity-response.md#build-46-design-alignment) for design comparisons. Start a release with the [release checklist](task-workflow.md#版本更新日志与官网演示).
-- **Verification** — Both Live Activity flows passed on an isolated iPhone 15 Pro Max test app. Build 46 passed 39 tests on iOS 18.6 with 3 device-dependent skips, 4 tests on iOS 26.3.1 and an unsigned iPhone Release build. No delivery to a phone or store was performed for build 46.
+- **Current stage** — [T-022](progress/2026-12-20-T-022-meal-photo-styles.md) implements the selected paper and bowl styles locally on `codex/t-022-paper-bowl`. [T-032](tasks/T-032-live-activity-response.md#build-46-design-alignment) remains the [accepted design](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791) for 1.1 (46). [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) remains the released build.
+- **Confirmed next action** — Once installation is authorized, verify actual camera and library routing on an isolated iPhone build. Keep the existing installation and its records untouched.
+- **Recommendations** — First compare a full shared hot-pot table, a single pot, centered noodles and ordinary plates. Then review the accepted build and align Figma. Include the Live Activity fix in the next planned build. At the next authorized submission, retain FullTake and the [approved subtitles](app-store/Listing.md#下次送审的副标题) from T-053. If US discoverability is still a priority, retest on a US storefront device. The December 11 web recheck was inconclusive.
+- **Blockers and decisions needed** — Simulator Vision requests failed to initialize. Phone installation, design upload, integration and release have not been authorized.
+- **Resume here** — See [T-022 evidence](progress/2026-12-20-T-022-meal-photo-styles.md#dated-work-and-verification), [photo acceptance](acceptance.md#记录补记与本机数据) and the [workflow](task-workflow.md).
+- **Verification** — The Mac batch covered 477 photos. The full iOS 18.6 run passed 43 tests with three skips. The iOS 26.3.1 Island retest, small-screen and new-system checks and unsigned iPhone Release build passed. See the task log for the full regression and physical-device gaps.
 
 ## Task index
 
 | Task | Record | Plan |
 | --- | --- | --- |
+| T-022 | [Meal photo styles](progress/2026-12-20-T-022-meal-photo-styles.md) | Standalone |
 | T-058 | [Upgrade the project workflow](progress/2026-12-20-T-058-project-workflow.md) | Standalone |
 
 The following entries preserve the original history. For work resumed under workflow 1.4, use the linked log above for current status and evidence. See [task identities](task-identities.md) before allocating work.

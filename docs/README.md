@@ -8,6 +8,7 @@ Start at [Next Steps](progress.md#next-steps) for current work, pending decision
 - Use the [first-release brief](project-prompt.md) to check original deliverables. Use [acceptance scenarios](acceptance.md) for the current app, including photo import, settings, purchases and Live Activities.
 - [Build and run](run.md) covers the shared Xcode scheme, focused checks, regression, device testing and keeping local data during upgrades.
 - Use the [approved design reference](../AGENTS.md#设计参照) and [alignment procedure](task-workflow.md#设计定稿与构建对齐). The [design archive](design/) holds earlier explorations and source assets.
+- [Meal photo styles](decisions/2026-12-20-D-001-meal-photo-styles.md) links the approved choices to [storage compatibility](architecture/2026-12-20-ADR-001-save-photo-finish.md), [circle detection findings](prototypes/2026-12-20-EXP-001-circular-rims.md) and [verification](progress/2026-12-20-T-022-meal-photo-styles.md).
 
 ## Delivery
 

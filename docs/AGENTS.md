@@ -1,5 +1,5 @@
 ---
-workflow_version: "1.1"
+workflow_version: "1.4.0"
 ---
 
 # FullTake documentation

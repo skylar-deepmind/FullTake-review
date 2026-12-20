@@ -1,0 +1,222 @@
+{
+  "T-001": {
+    "title": "建立项目基线",
+    "task_uuid": "128bcfd4-5f9d-4423-9776-4eb1fb30e108"
+  },
+  "T-002": {
+    "title": "确认记录时机和 iOS 范围",
+    "task_uuid": "c0ef30a7-c3c9-430b-85b8-fc41069ae1be"
+  },
+  "T-003": {
+    "title": "确认小猫状态、历史顺序和本机保存",
+    "task_uuid": "27fef363-a529-4278-b460-c3ac2cd072c7"
+  },
+  "T-004": {
+    "title": "确认饭后分享图，提出餐别选择",
+    "task_uuid": "31be41b4-5bba-4a1b-8765-ca4c8ae169e4"
+  },
+  "T-005": {
+    "title": "确认餐别确定方式并汇总首版范围",
+    "task_uuid": "3b50f063-fc7a-452f-af2c-2a918f8aef3c"
+  },
+  "T-006": {
+    "title": "确认首版范围并交付实施提示词",
+    "task_uuid": "c682400f-a0da-4333-8a61-f38223a73030"
+  },
+  "T-007": {
+    "title": "建立私有 GitHub 仓库",
+    "task_uuid": "28c1b44b-971a-4277-9c36-da0915c684aa"
+  },
+  "T-008": {
+    "title": "启用「今天收工」推送规则",
+    "task_uuid": "019a0de2-7aff-42cd-a81d-6a1b31640393"
+  },
+  "T-009": {
+    "title": "将收工流程改为按需读取",
+    "task_uuid": "01aaabb0-9514-4556-add8-6cc4d49e8ec0"
+  },
+  "T-010": {
+    "title": "实现 FullTake 首版 iPhone 用餐记录",
+    "task_uuid": "507bc19b-b9a8-4da1-be16-bc9a24f4f603"
+  },
+  "T-011": {
+    "title": "补齐构建、运行和验收文档",
+    "task_uuid": "7eeca2b8-2952-48b7-87a5-efcc272f0516"
+  },
+  "T-012": {
+    "title": "按 Figma 注释更新饱腹感和应用图标",
+    "task_uuid": "40a67c82-0bdf-4307-85fa-ee39f14e99c3"
+  },
+  "T-013": {
+    "title": "精简 Figma 日记和分享设计稿",
+    "task_uuid": "fffc2929-fb5a-451f-a28d-ebd2e6c2aadd"
+  },
+  "T-014": {
+    "title": "比较空日记页眉的三个方案",
+    "task_uuid": "e66db116-6b29-4c6c-bd9a-8b2e84544cf2"
+  },
+  "T-015": {
+    "title": "设计日式手绘橘猫应用图标",
+    "task_uuid": "7935deba-98be-4a26-ab63-3b0f688f17db"
+  },
+  "T-016": {
+    "title": "设计灵动岛与应用内饭后补记",
+    "task_uuid": "0aa6dc26-f3ec-40ba-9c77-4ce882759fbf"
+  },
+  "T-020": {
+    "title": "约定任务索引和详情拆分方式",
+    "task_uuid": "58aa40c8-2d83-4cea-8abf-3768f51e9efd"
+  },
+  "T-021": {
+    "title": "首页时间线避让与平滑衔接",
+    "task_uuid": "d4a34840-54ac-4972-8ee3-265195e3445a"
+  },
+  "T-022": {
+    "title": "餐照抠图、装盘与本地存储",
+    "task_uuid": "b93f2041-e442-4993-88c7-61de5fc87bfe"
+  },
+  "T-023": {
+    "title": "从相册导入餐照",
+    "task_uuid": "bad95add-b7a2-464e-ace3-121fc919fcb2"
+  },
+  "T-024": {
+    "title": "用餐日记首页三版设计",
+    "task_uuid": "45492b83-35ba-4e55-8330-aa21e2c456af"
+  },
+  "T-025": {
+    "title": "两天首页与历史回顾三版",
+    "task_uuid": "920052b2-69e5-47b6-8572-0952b09e1ad2"
+  },
+  "T-026": {
+    "title": "相机点按对焦与曝光补偿",
+    "task_uuid": "a40d597d-550b-47d3-8d3a-fee88d1d51ef"
+  },
+  "T-027": {
+    "title": "落地应用设计定稿并安装到 iPhone",
+    "task_uuid": "b6456fe0-5e38-4739-b86f-62847a5a6799"
+  },
+  "T-028": {
+    "title": "细化日记手势与饱腹感编辑",
+    "task_uuid": "4457fccb-228b-4d0d-8987-cd8331411b06"
+  },
+  "T-029": {
+    "title": "垃圾桶图案与删除手势三版预览",
+    "task_uuid": "7adbd3ab-5964-4a7d-a4a5-6d1f5532fe33"
+  },
+  "T-030": {
+    "title": "历史回顾下拉阻力与提示三版预览",
+    "task_uuid": "12fb5a22-f740-4402-8269-78dce02d9a97"
+  },
+  "T-031": {
+    "title": "发版前核查拍照等待与餐照占用",
+    "task_uuid": "e635accc-bbe3-4f77-9e1c-d73103d7f013"
+  },
+  "T-032": {
+    "title": "灵动岛切换饱腹感响应",
+    "task_uuid": "bf4fc0b0-5298-4205-8977-c8e8eeb7c31c"
+  },
+  "T-033": {
+    "title": "重绘两档饱腹感猫咪",
+    "task_uuid": "c5cf9c8b-2de5-4509-b151-804dec8c470a"
+  },
+  "T-034": {
+    "title": "清理推送素材并完善 README",
+    "task_uuid": "1b529dba-5a78-40ae-bfea-cbf737b19d3b"
+  },
+  "T-035": {
+    "title": "App Store 首发准备",
+    "task_uuid": "40cfa368-af2e-4e1a-a69b-faaad54b588e"
+  },
+  "T-036": {
+    "title": "App 与支持网站的语言切换",
+    "task_uuid": "3b6fb360-d705-4e26-9659-ff17eaf34bc2"
+  },
+  "T-037": {
+    "title": "提交 FullTake 1.0 给 App Store 审核",
+    "task_uuid": "8cbdd8bb-3b73-4ff5-9b2e-7330746953ed"
+  },
+  "T-038": {
+    "title": "首版合并与收工推送",
+    "task_uuid": "20edcdb5-de44-4349-843e-c2910b7aa94d"
+  },
+  "T-039": {
+    "title": "设置内容与布局",
+    "task_uuid": "c2c2b047-b7a0-4b1a-bf23-c2e648d1ce47"
+  },
+  "T-040": {
+    "title": "原生设置与个性化",
+    "task_uuid": "a1daee33-e20f-4ad5-b7dd-e32add2aabc8"
+  },
+  "T-041": {
+    "title": "分享弹窗桌布修正",
+    "task_uuid": "3b6faa06-75ab-4f31-9e64-97b6727a6e00"
+  },
+  "T-042": {
+    "title": "放大长按选择器并统一桌布小猫尺寸",
+    "task_uuid": "30232345-0ff2-4779-9077-255dece461f6"
+  },
+  "T-043": {
+    "title": "同步 Figma 定稿并分发内部 TestFlight",
+    "task_uuid": "68156eea-d68d-44ce-af75-a90624bb25f0"
+  },
+  "T-044": {
+    "title": "历史回顾天体与轨道切换方向",
+    "task_uuid": "5a89e4b7-5310-44c6-a543-ad9b912ee629"
+  },
+  "T-045": {
+    "title": "规定定稿与当前构建同步验收",
+    "task_uuid": "0a16c279-df8f-4ad0-8eeb-278c9f651baa"
+  },
+  "T-046": {
+    "title": "仅允许当日餐照分享与删除",
+    "task_uuid": "6e57bbcf-09d4-49fb-b8cc-67cbf19df30f"
+  },
+  "T-047": {
+    "title": "记录正式发版的更新提醒",
+    "task_uuid": "32c0937b-d4d5-4f3f-86f3-ee0c584426b1"
+  },
+  "T-048": {
+    "title": "修复回到今天后再次下拉闪回",
+    "task_uuid": "49a06e7a-900e-4df6-bc43-dd69ba5fe926"
+  },
+  "T-049": {
+    "title": "安装三项修复到 iPhone",
+    "task_uuid": "447fefd0-c4e0-4990-a40e-cc0d59e298a0"
+  },
+  "T-050": {
+    "title": "切回地球时恢复日记时间线",
+    "task_uuid": "fd58bc20-e4d0-4665-9724-9c397cafc498"
+  },
+  "T-051": {
+    "title": "英文历史页图例间距试用",
+    "task_uuid": "a250eebc-3e11-4008-a4ce-6b293288bd28"
+  },
+  "T-052": {
+    "title": "建立 FullTake 自主验收流程",
+    "task_uuid": "921db01a-3ef5-4242-88bb-a34d4d18b32c"
+  },
+  "T-053": {
+    "title": "FullTake 1.1 正式发版准备",
+    "task_uuid": "f3ecfcce-d931-4fb7-8e0a-11445ff4c9b8"
+  },
+  "T-054": {
+    "title": "记录决策替代关系",
+    "task_uuid": "fc5dac54-4213-43f8-8202-059bf6752953"
+  },
+  "T-055": {
+    "title": "开源评审、官网首页和 1.1 视频",
+    "task_uuid": "501ee4cc-4af5-4ee3-9cf9-a07ce847e868"
+  },
+  "T-056": {
+    "title": "官网全屏开场与滚动功能展示",
+    "task_uuid": "12dd1af9-6290-4fc7-9df3-d6ee233610c6"
+  },
+  "T-057": {
+    "title": "中文横屏宣传片",
+    "task_uuid": "a993242e-d377-483d-93fb-09a5a01c26db"
+  },
+  "T-058": {
+    "title": "Upgrade the project workflow",
+    "task_uuid": "1276e869-80d0-434d-8c36-bf23a9541291"
+  }
+}

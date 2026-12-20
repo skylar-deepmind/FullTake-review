@@ -1,10 +1,12 @@
 # T-020 Codex 任务记录检查
 
+**Historical record.** [Workflow 1.4](../task-workflow.md#任务记录) supersedes the inline status, installation and reminder instructions below. Both registrations were retired on 2026-12-20. Use the [staged checks](../task-workflow.md#document-and-experiment-checks) for current work.
+
 FullTake 中每轮实际修改都要补记做了什么和怎么验证。已交付任务的后续修改继续用原编号。独立的小任务可直接记在[任务进度](../progress.md)。
 
 ## 启用
 
-本机 FullTake 的 `UserPromptSubmit` 和 `Stop` 已于 2026-12-01 信任并启用。首次启用另一份仓库时，可从 Codex 的 **Review hooks**、**Settings → Hooks** 或 CLI 的 `/hooks` 审核这两项。启用后，项目规则和检查适用于在该仓库中新开的本地会话。[Codex 钩子文档](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
+本机 FullTake 的 `UserPromptSubmit` 和 `Stop` 已于 2026-12-01 信任并启用。[Codex 钩子文档](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
 
 ## 检查方式
 

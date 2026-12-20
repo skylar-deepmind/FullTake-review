@@ -4,12 +4,20 @@ See the [task workflow](task-workflow.md) and [documentation index](README.md).
 
 ## Next Steps
 
-- **Current stage** — [T-032](#t-032-灵动岛切换饱腹感响应) aligned the [design reference](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791) with local 1.1 (46) from `6522e13`. [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) remains installed and released.
+- **Current stage** — [T-032](#t-032-灵动岛切换饱腹感响应) aligned the [design reference](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791) with local 1.1 (46) from `6522e13`. [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) remains installed and released. For maintenance, use workflow 1.4.0 and the [task index](#task-index).
 - **Confirmed next action** — No immediate task is assigned. At the next authorized submission, retain FullTake and enter the [three approved subtitles](app-store/Listing.md#下次送审的副标题) from T-053.
 - **Recommendations** — First include the Live Activity fix in the next planned build so it reaches users. If US discoverability is still a priority, retest on a US storefront device. The December 11 web recheck was inconclusive.
 - **Blockers and decisions needed** — None for maintenance. Release scope and timing remain undecided.
 - **Resume here** — Use [build 46 evidence](tasks/T-032-live-activity-response.md#build-46-design-alignment) for design comparisons. Start a release with the [release checklist](task-workflow.md#版本更新日志与官网演示).
 - **Verification** — Both Live Activity flows passed on an isolated iPhone 15 Pro Max test app. Build 46 passed 39 tests on iOS 18.6 with 3 device-dependent skips, 4 tests on iOS 26.3.1 and an unsigned iPhone Release build. No delivery to a phone or store was performed for build 46.
+
+## Task index
+
+| Task | Record | Plan |
+| --- | --- | --- |
+| T-058 | [Upgrade the project workflow](progress/2026-12-20-T-058-project-workflow.md) | Standalone |
+
+The following entries preserve the original history. For work resumed under workflow 1.4, use the linked log above for current status and evidence. See [task identities](task-identities.md) before allocating work.
 
 ## T-001 建立项目基线
 
@@ -463,6 +471,7 @@ See the [task workflow](task-workflow.md) and [documentation index](README.md).
 ## T-058 Upgrade the project workflow
 
 - Status **Completed**
+- This status covers the 1.1 upgrade. See the [task index](#task-index) for the continuation.
 - 2026-12-15 — Upgraded the project from baseline `9534b63` to workflow 1.1. Preserved historical records, the approved design entry, release reminders and publishing boundaries. Added a single handoff, [documentation index](README.md), [writing rules](writing.md) and staged document checks. Reconciled Q-003 labels, the retired photo detail, first-submission checks and next-submission subtitles with their source records.
 - On macOS 15.6.1 with Python 3.15.2, all 19 [isolated Git checks](../DerivedData/Verification/T-058/hook-tests.log) passed, covering legacy snapshots, dated details, status and commit checks, reminders, links, decisions and experiment exclusions. Codex reported both existing hooks enabled and trusted.
 - Repeated scaffold preview found no missing files. Checked 368 repository references including 195 anchors, verified local evidence paths, and passed `python3 .codex/check_workflow_docs.py --staged`, `python3 tools/check-readme.py` and Git whitespace checks. No app changes or Xcode run.

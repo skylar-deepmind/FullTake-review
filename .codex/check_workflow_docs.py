@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import posixpath
 import re
+import runpy
 import subprocess
 from urllib.parse import unquote
 
@@ -54,6 +55,10 @@ def missing_adr(text):
 
 
 def check_docs(root, changed, added, staged=False):
+    # A turn already in progress can still call the pre-migration interface.
+    current = root / "scripts/check_workflow_docs.py"
+    if current.is_file():
+        return runpy.run_path(str(current))["check_docs"](root, changed, added, staged)
     problems = []
     reserved = {name for name in changed if set(Path(name).parts) & RESERVED}
     tracked = names(root, "ls-files", "--cached", "-z") if reserved and staged else set()
@@ -156,4 +161,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    current = Path(__file__).resolve().parents[1] / "scripts/check_workflow_docs.py"
+    if current.is_file():
+        runpy.run_path(str(current), run_name="__main__")
+    else:
+        main()

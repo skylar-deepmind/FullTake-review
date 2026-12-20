@@ -11,17 +11,27 @@ Distinguish discussion, review and implementation. Read-only questions need no t
 
 Load only relevant skills. If a skill is unavailable, follow the documented workflow and report any gaps.
 
+Route new development, changes and resumptions through `plan-task`. Confirm scope, ownership, checkout, dependencies, acceptance and evidence first. A standalone task needs only its log. For a new feature, resolve material gaps and check revised prompts against the affected design, contract and plan. Planning grants no implementation or sharing permission. Follow the [Git workflow](git-workflow.md) before branching, large allocations, committing or sharing.
+
+## Implementation plans
+
+- Check approval, behavior and failure states, architecture review triggers, experiment limits, project facts and baseline checks. Map requirements to acceptance and real evidence.
+- Update a task, add work to its plan, promote an oversized task to a linked child plan, or insert a distinct plan. Preserve IDs and prior work. Order by dependencies and priority. Recheck changed contracts, blockers and downstream acceptance. A child returns to its original task for parent acceptance. Avoid circular ownership and repeated planning.
+- Use the [record format](writing.md#implementation-plans). Under `## Assigned work` keep a nine-column Markdown table in this order — Task, Priority, Depends on, Files or contracts, Change, Done when, Check, Parallel safety and owner, Rollback impact. Use plain T IDs, comma-separated same-table dependencies or a dash. Link task files outside the table. Separate external dependencies and unassigned proposals.
+- One plan coordinator allocates IDs across branches and worktrees, shares the approved baseline and owns the plan, shared contracts and indexes. Task owners update their own files. Use the [Git workflow](git-workflow.md) before changing branches, allocating storage, committing or sharing work.
+- Keep sequential work in the current session. Delegate only when authorized. Prefer separate sessions and task worktrees for sustained independent development. Obtain explicit user requests for creating separate chats and permission for cross-chat messages. Check existing scope first and bundle missing permissions once per plan. Continue independent local work. Record actual results, reconcile logs and rerun integration checks.
+
 ## Writing conventions
 
 Write Git commit messages in English, including the subject and any body. Follow the repository's commit format and include the assigned task ID. Review the message before committing.
 
-Write project documentation and updates in English, including task entries, verification results, decisions and release notes. Keep original quotes, identifiers, literal UI strings and localized content intact. Preserve historical documents and Git history. Reply in the user's language.
+Write project documentation and updates in English, including task entries, verification results, decisions and release notes. Keep original quotes, identifiers, literal UI strings and localized content intact. Preserve historical documents and Git history. Use English for filenames, branches, issues, PRs and evidence. Keep private prompts and local session identifiers out of Git. Use the user's language in chat and session titles.
 
 ## 任务记录
 
-Use stable IDs such as `T-001` under level-two headings in [progress](progress.md). Keep small tasks there. Follow the [detail rules](writing.md#detail-files) for longer work. Summarize status and verification in the index and link the detail file. Preserve IDs and update references when splitting records.
+Read the [task index](progress.md#task-index) before editing. For new assignments, [reserve the number and UUID](task-identities.md#claim-a-new-task) once. On resumption [recover the original claim](task-identities.md#resume-or-hand-off), including for legacy work. Keep one authoritative [task log](writing.md#detail-files) per task under `progress/`. Link it from the index without duplicating status. Preserve [historical entries](writing.md#existing-formats-and-evidence).
 
-Record every round of actual changes, including small fixes after delivery. Describe what changed, the related decisions, checks, results, evidence and remaining steps. Reuse the same ID across sessions. The [Codex hooks](tasks/T-020-task-record-check.md) check that changed work has a substantive entry and that its status matches the local commit.
+Record each round of real changes, including fixes after delivery. Append dated scope, decisions, checks, results, evidence and remaining steps. Record the owner, base revision, working branch, integration target and any dependencies or blockers. Keep the task ID in commits. Check [completion evidence](writing.md#completion-evidence) and [decision sources](writing.md#decisions).
 
 ### Session handoff
 
@@ -38,18 +48,18 @@ Record every round of actual changes, including small fixes after delivery. Desc
 
 ## 任务收尾
 
-Put one status line at the top of each new or resumed task in [progress](progress.md). Keep the next step on the same line. Older Chinese labels remain valid.
+Use one `status` field in the task log. Use Pending, In progress, Awaiting input, Blocked, Paused, Pending closeout, Completed or Cancelled. State the next action or condition to resume. Reopen the same log for follow-ups. Older Chinese and English inline status lines are historical.
 
-- `- Status **In progress** — <next step>` applies while working. Reopen a completed task under its original ID when work resumes.
-- `- Status **Pending closeout** — <remaining step>` applies at handoff if work, required verification or the local commit remains.
-- `- Status **Completed**` requires delivery, passing required checks and a local commit covering the changes and record. Include the status in that commit and confirm it landed before reporting completion.
+Reconcile the owning checkout, revision, evidence, blockers and handoff on claim, change, pause, return, resumption and closeout. Refresh the current session title with the task ID and verified state when supported. Keep user-customized titles and report unavailable changes. The integration owner maintains shared Next Steps. Count promoted work once after parent acceptance.
+
+Use Pending closeout for outstanding delivery, verification or commit work. Completed requires the agreed delivery, passing required checks and a local commit containing the changes and record. Include the completion entry in that commit and verify it landed. Track integration and release separately.
 
 ## Document and experiment checks
 
 - Before writing, read the [documentation rules](AGENTS.md). Update affected requirements, decisions, interface contracts, architecture, verification and procedures where they already live. Link new topics and local guides from the [index](README.md).
 - Keep experimental code, data and raw logs outside every Git repository, including ignored directories. Never copy experiment code into app sources. Only written findings belong in `docs/prototypes/`. Keep `.agent-prototypes`, `agent-prototypes`, `.probe-workspace` and `.prototype-code` outside the repository. See [evidence rules](writing.md#existing-formats-and-evidence) for normal build and acceptance reports.
-- Before each commit, inspect the entire index and run `python3 .codex/check_workflow_docs.py --staged` from the repository root with Python 3.9 or newer. Fix issues in the intended change and check affected links, anchors and evidence manually. The [Stop hook](../.codex/check_task_record.py) also runs the [document checker](../.codex/check_workflow_docs.py) on changes since the turn began.
-- For app verification, use the [Xcode commands](run.md#从命令行验证) and [device procedure](run.md#用-iphone-验收). Keep reports under `DerivedData/Verification/T-xxx/` and link results from [progress](progress.md).
+- Before each commit, inspect the entire index and run `python3 scripts/check_workflow_docs.py --staged` from the repository root with Python 3.9 or newer. Fix issues in the intended change and check affected links, anchors and evidence manually. The [document checker](../scripts/check_workflow_docs.py) includes the [staged identity check](task-identities.md#verify-the-proposed-commit). Run both through that command at closeout and before integration. The old [Codex reminders](tasks/T-020-task-record-check.md) are retired.
+- For app verification, use the [Xcode commands](run.md#从命令行验证) and [device procedure](run.md#用-iphone-验收). Keep reports under `DerivedData/Verification/T-xxx/` and link results from the relevant task log.
 
 ## 自主验收
 
@@ -73,6 +83,8 @@ Put one status line at the top of each new or resumed task in [progress](progres
 - 用户要求合并到主分支时，先核对目标分支实际会收到的提交和差异，逐项确认涉及的任务范围和收尾状态。如果会带入用户这次未授权合并的任务或未完成工作，先把要合入的改动独立出来。若要合并的任务依赖未完成的工作，等依赖收尾后再合并。
 
 ## README 与素材
+
+Review the complete outgoing diff against the English, Simplified Chinese and Traditional Chinese homepages, including links, demos, badges and usage rights. Keep the seven markers in order. Use the README review checkbox in the PR template. If the PR changes neither the homepages nor their logo or demos, add a standalone `README-Review: <first eight characters of current PR head SHA> <specific reason>` line to its description. Refresh it after each new commit.
 
 - 用户看得到的功能、入口、操作步骤、系统要求或示例画面有变化时，在同一个 PR 或同一轮本地合并中同步 [README](../README.md)，并在当前版本重录受影响的演示。修复和纯内部变更在合并前也对照一次，有差异才编辑 README。
 - 合并前运行 `python3 tools/check-readme.py`，并对照最新待合并版本的实际应用核对相关说明和 GIF。走 GitHub PR 时勾选 README 核对项并简述改动或无需改动的原因，后续提交改变对外行为时重新核对。自动检查核对勾选、链接和体积，实际行为由合并者复核。

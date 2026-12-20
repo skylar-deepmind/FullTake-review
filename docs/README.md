@@ -1,6 +1,6 @@
 # FullTake documentation
 
-Start at [Next Steps](progress.md#next-steps) for current work, pending decisions and verification gaps. The [task history](progress.md) links each investigation to its evidence in [tasks](tasks/).
+Start at [Next Steps](progress.md#next-steps) for current work, pending decisions and verification gaps. Use the [task index](progress.md#task-index) for current logs. The original entries retain their [supporting evidence](tasks/).
 
 ## Product and verification
 
@@ -18,4 +18,5 @@ Start at [Next Steps](progress.md#next-steps) for current work, pending decision
 
 - [Task workflow](task-workflow.md) covers skill selection, handoff, verification, commits and merges.
 - [Documentation rules](AGENTS.md) and the [writing guide](writing.md) cover new records, legacy files and decision history.
-- [Codex checks](tasks/T-020-task-record-check.md) describe the project hooks. Run the [staged document check](task-workflow.md#document-and-experiment-checks) before committing.
+- Read the [project profile](profile.md) and [Git workflow](git-workflow.md) for repository boundaries, worktrees and delivery.
+- The [task identity guide](task-identities.md) covers reservations and recovery. Follow [implementation plans](task-workflow.md#implementation-plans) for grouped work. Run the [staged checks](task-workflow.md#document-and-experiment-checks) before committing.

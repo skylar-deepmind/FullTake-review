@@ -1,6 +1,9 @@
 name: README 核对
 
-on:
+"on":
+  push:
+  merge_group:
+  workflow_dispatch:
   pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
 
@@ -11,8 +14,10 @@ jobs:
   readme:
     name: README 链接、GIF 体积和核对项
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: python3 tools/check-readme.py
+          fetch-depth: 2
+      - run: python3 -I tools/check-readme.py

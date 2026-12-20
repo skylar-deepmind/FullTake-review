@@ -15,7 +15,7 @@ related: [D-001, ADR-001, EXP-001]
 
 ## Scope and acceptance
 
-Resume the [original task](../progress.md#t-022-餐照抠图装盘与本地存储) and [previous checks](../tasks/T-022-meal-photo-processing.md). The primary checkout is on `codex/t-022-paper-bowl` from `b26676d`, targeting `master`. No merge, distribution, phone install or publication. Keep build 46 as the accepted design reference.
+Resume the [original task](../progress.md#t-022-餐照抠图装盘与本地存储) and [previous checks](../tasks/T-022-meal-photo-processing.md). The primary checkout is on `codex/t-022-paper-bowl` from `b26676d`, targeting `master`. Initial scope excluded installation. The later [iPhone trial](#iphone-trial) is the only authorized delivery. No merge or publication. Keep build 46 as the accepted design reference.
 
 Follow [D-001](../decisions/2026-12-20-D-001-meal-photo-styles.md), the [storage decision](../architecture/2026-12-20-ADR-001-save-photo-finish.md) and [capture, diary and share acceptance](../acceptance.md#记录补记与本机数据). New results pair one suggested treatment with the original. Preserve retake, import timestamps, legacy records, undo, follow-up and sharing. Home scaling applies only to the new treatments. Roll back the reader and renderer together.
 
@@ -33,3 +33,9 @@ Follow [D-001](../decisions/2026-12-20-D-001-meal-photo-styles.md), the [storage
 - 2026-12-20 Ran the [full shared FullTake scheme](../../DerivedData/Verification/T-022/PaperBowl/Regression.xcresult) on iPhone 16 Pro, iOS 18.6, Debug. Reviewed the three README variants and updated the recording instructions. The existing GIF demonstrates the unchanged conventional plate and original toggle.
   Check: 43 passed, zero failed and three skipped. The [Dynamic Island test](../../DerivedData/Verification/T-022/PaperBowl/Island.xcresult) passed separately on iPhone 15 Pro Max, iOS 26.3.1.
   Result: Two tests still require a phone for focus, exposure, camera capture and Live Activity. Verify actual photo suggestions, including a shared hot-pot table, on a separate installation with permission. Keep the task pending until device acceptance and design alignment.
+
+## iPhone trial
+
+- 2026-12-20 The user requested a separate phone installation for hands-on testing. Built FullTake 试用 1.1 (47) from `9cd9193` for iPhone 15 Pro Max running iOS 27.2.1. Used an ignored source copy with trial-only app and extension IDs, display name and matching `fulltakephototrial` URL scheme for Live Activity links. The reviewed photo code and models were unchanged. Reused the simulator regression above.
+  Check: [Signed Release build](../../DerivedData/Verification/T-022/PaperBowl/Phone-9cd9193/build-auto.log), [signature validation](../../DerivedData/Verification/T-022/PaperBowl/Phone-9cd9193/codesign.log) and [bundle checks](../../DerivedData/Verification/T-022/PaperBowl/Phone-9cd9193/check.txt) passed for the app and extension. Verified both models and the absence of shared app groups.
+  Result: [Installed](../../DerivedData/Verification/T-022/PaperBowl/Phone-9cd9193/install.log) and [launched](../../DerivedData/Verification/T-022/PaperBowl/Phone-9cd9193/launch.log) `com.fulltake.app.phototrial`. Confirmed the [running process](../../DerivedData/Verification/T-022/PaperBowl/Phone-9cd9193/process.txt) matched the trial path. The App Store build 1.1 (45) retained its [original installation path](../../DerivedData/Verification/T-022/PaperBowl/Phone-9cd9193/apps-before.json) [after installation](../../DerivedData/Verification/T-022/PaperBowl/Phone-9cd9193/com.fulltake.app.json). No diary data was copied. User testing of real photos is pending. Camera, focus and Live Activity automation were left unrun on the personal phone. The design reference remains at build 46.

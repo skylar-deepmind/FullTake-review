@@ -4,10 +4,10 @@ See the [task workflow](task-workflow.md) and [documentation index](README.md).
 
 ## Next Steps
 
-- **Current stage** — [T-022](progress/2026-12-20-T-022-meal-photo-styles.md) implements the selected paper and bowl styles locally on `codex/t-022-paper-bowl`. [T-032](tasks/T-032-live-activity-response.md#build-46-design-alignment) remains the [accepted design](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791) for 1.1 (46). [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) remains the released build.
-- **Confirmed next action** — Once installation is authorized, verify actual camera and library routing on an isolated iPhone build. Keep the existing installation and its records untouched.
+- **Current stage** — [T-022](progress/2026-12-20-T-022-meal-photo-styles.md) is in user testing on iPhone 15 Pro Max. The separate FullTake 试用 1.1 (47) build uses `9cd9193` on `codex/t-022-paper-bowl`. [T-032](tasks/T-032-live-activity-response.md#build-46-design-alignment) remains the [accepted design](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791) for 1.1 (46). [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) remains the released build.
+- **Confirmed next action** — Await user feedback on camera and library suggestions in the [installed trial](progress/2026-12-20-T-022-meal-photo-styles.md#iphone-trial). Keep the App Store installation and its records untouched.
 - **Recommendations** — First compare a full shared hot-pot table, a single pot, centered noodles and ordinary plates. Then review the accepted build and align Figma. Include the Live Activity fix in the next planned build. At the next authorized submission, retain FullTake and the [approved subtitles](app-store/Listing.md#下次送审的副标题) from T-053. If US discoverability is still a priority, retest on a US storefront device. The December 11 web recheck was inconclusive.
-- **Blockers and decisions needed** — Simulator Vision requests failed to initialize. Phone installation, design upload, integration and release have not been authorized.
+- **Blockers and decisions needed** — Simulator Vision requests failed to initialize. Only the separate trial installation was authorized. Real-photo acceptance, design alignment and integration remain pending.
 - **Resume here** — See [T-022 evidence](progress/2026-12-20-T-022-meal-photo-styles.md#dated-work-and-verification), [photo acceptance](acceptance.md#记录补记与本机数据) and the [workflow](task-workflow.md).
 - **Verification** — The Mac batch covered 477 photos. The full iOS 18.6 run passed 43 tests with three skips. The iOS 26.3.1 Island retest, small-screen and new-system checks and unsigned iPhone Release build passed. See the task log for the full regression and physical-device gaps.
 

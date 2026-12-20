@@ -10,6 +10,68 @@ import XCTest
 final class MealTests: XCTestCase {
     private let timeZone = TimeZone(identifier: "Asia/Shanghai")!
 
+    func testCaptureDirectionFollowsGripAndHoldsWhenLowered() {
+        var camera = MealCaptureOrientation()
+        for (x, y, expected): (Double, Double, CGFloat) in [(0, -1, 90), (-1, 0, 0), (0, 1, 270), (1, 0, 180)] {
+            camera.update(x: x, y: y, rate: 0, time: 0, fallback: 90)
+            XCTAssertEqual(camera.angle, expected)
+            // Diagonals and a slight opposite tilt while flat must not flip a stable shot.
+            camera.update(x: (x - y) * 0.7, y: (x + y) * 0.7, rate: 0, time: 0.03, fallback: 90)
+            camera.update(x: 0.01, y: -0.01, rate: 0, time: 0.06, fallback: 90)
+            camera.update(x: -x * 0.48, y: -y * 0.48, rate: 0, time: 0.09, fallback: 90)
+            XCTAssertEqual(camera.angle, expected)
+        }
+    }
+
+    func testOverheadTurnsAndRetakeKeepTheIntendedDirection() {
+        for direction in [-1.0, 1.0] {
+            var camera = MealCaptureOrientation()
+            camera.update(x: 0, y: -1, rate: 0, time: 0, fallback: 90)
+            for i in 1...16 {
+                camera.update(x: 0, y: 0, rate: direction * .pi, time: Double(i) / 30, fallback: 90)
+                if i == 8 { XCTAssertEqual(camera.angle, 90) }
+            }
+            let horizontal: CGFloat = direction > 0 ? 0 : 180
+            XCTAssertEqual(camera.angle, horizontal)
+            camera.resume()
+            camera.update(x: 0, y: 0, rate: 0, time: 12, fallback: 90)
+            XCTAssertEqual(camera.angle, horizontal)
+            for i in 1...16 {
+                camera.update(x: 0.02, y: 0.03, rate: -direction * .pi, time: 12 + Double(i) / 30, fallback: 90)
+            }
+            XCTAssertEqual(camera.angle, 90)
+        }
+    }
+
+    func testFlatStartUsesCameraFallbackAndIgnoresSensorGaps() {
+        var camera = MealCaptureOrientation()
+        XCTAssertNil(camera.angle)
+        camera.update(x: 0.01, y: 0, rate: .pi, time: 0, fallback: 180)
+        camera.update(x: 0, y: 0, rate: .pi, time: 0.5, fallback: 90)
+        XCTAssertEqual(camera.angle, 180)
+        camera.update(x: 0, y: -0.6, rate: 0, time: 0.53, fallback: 180)
+        XCTAssertEqual(camera.angle, 90)
+    }
+
+    @MainActor
+    func testCameraExifDirectionSurvivesPreviewAndStorage() throws {
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(jpeg() as CFData, nil))
+        let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        for orientation in [1, 3, 6, 8] {
+            let data = NSMutableData()
+            let destination = try XCTUnwrap(CGImageDestinationCreateWithData(
+                data, UTType.jpeg.identifier as CFString, 1, nil))
+            CGImageDestinationAddImage(destination, image, [kCGImagePropertyOrientation: orientation] as CFDictionary)
+            XCTAssertTrue(CGImageDestinationFinalize(destination))
+            let original = try MealPhotoProcessing.prepareOriginal(data as Data)
+            for input in [data as Data, original.data] {
+                let source = try XCTUnwrap(CGImageSourceCreateWithData(input as CFData, nil))
+                let photo = try XCTUnwrap(MealPhotoProcessing.downsample(source, maxPixels: 300))
+                XCTAssertEqual(photo.width > photo.height, orientation == 1 || orientation == 3)
+            }
+        }
+    }
+
     func testOrbitHandoffsMoveAllBodiesWithTheGestureAndReshapeTheTrackInPlace() throws {
         let modes = JournalArchiveMode.allCases
         let viewport = CGRect(x: 0, y: 0, width: 167, height: 56)

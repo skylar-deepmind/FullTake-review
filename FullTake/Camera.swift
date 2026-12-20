@@ -1,8 +1,59 @@
 import AVFoundation
+import CoreMotion
 import ImageIO
 import PhotosUI
 import SwiftUI
 import UIKit
+
+/// Back camera, in clockwise quarter turns from the sensor's native landscape.
+struct MealCaptureOrientation {
+    private(set) var angle: CGFloat?
+    private var overhead = false
+    private var turn = 0.0
+    private var previous: (time: TimeInterval, rate: Double)?
+
+    mutating func resume() {
+        // Retaking from the same position keeps the last framing. Never integrate a pause.
+        previous = nil
+        turn = 0
+    }
+
+    mutating func update(x: Double, y: Double, rate: Double, time: TimeInterval, fallback: CGFloat) {
+        let projection = hypot(x, y)
+        // Separate entry and exit thresholds avoid switching modes at the edge of a flat lay.
+        let enterThreshold = angle == nil ? 0.25 : 0.40
+        overhead = projection < (overhead ? 0.55 : enterThreshold)
+        defer { previous = (time, rate) }
+        if overhead {
+            let current = angle ?? fallback
+            angle = current
+            guard let previous, (0...0.2).contains(time - previous.time) else {
+                turn = 0
+                return
+            }
+            // While looking straight down, gravity cannot distinguish a turn around the lens.
+            turn -= (previous.rate + rate) * 0.5 * (time - previous.time)
+            if abs(turn) > 55 * .pi / 180 {
+                let steps = (turn / (.pi / 2)).rounded()
+                angle = Self.normalized(current + CGFloat(steps) * 90)
+                turn -= steps * .pi / 2
+            }
+        } else {
+            turn = 0
+            let degrees = atan2(-y, -x) * 180 / .pi
+            if let angle {
+                let distance = Self.normalized(CGFloat(degrees) - angle)
+                if min(distance, 360 - distance) < 55 { return }
+            }
+            angle = Self.normalized(CGFloat((degrees / 90).rounded() * 90))
+        }
+    }
+
+    private static func normalized(_ degrees: CGFloat) -> CGFloat {
+        let remainder = degrees.truncatingRemainder(dividingBy: 360)
+        return remainder < 0 ? remainder + 360 : remainder
+    }
+}
 
 // Session mutations run on queue. Capture results stay on the photo delegate's
 // callback queue until they are delivered to the main actor.
@@ -24,6 +75,9 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
     private var capturedJPEG: Data?
     @MainActor private var startRequest: UUID?
     @MainActor private var onPhoto: ((CapturedPhoto) -> Void)?
+    @MainActor private let motion = CMMotionManager()
+    @MainActor private var orientation = MealCaptureOrientation()
+    @MainActor private var rotation: AVCaptureDevice.RotationCoordinator?
 
     @MainActor
     func prepare() {
@@ -73,6 +127,20 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
 
     @MainActor
     private func startSession(_ request: UUID) {
+        if let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) {
+            rotation = AVCaptureDevice.RotationCoordinator(device: camera, previewLayer: nil)
+        }
+        motion.stopDeviceMotionUpdates()
+        orientation.resume()
+        if motion.isDeviceMotionAvailable {
+            motion.deviceMotionUpdateInterval = 1.0 / 30
+            motion.startDeviceMotionUpdates(using: .xArbitraryZVertical, to: .main) { [weak self] sample, _ in
+                guard let self, self.startRequest == request, let sample else { return }
+                let fallback = self.rotation?.videoRotationAngleForHorizonLevelCapture ?? 90
+                self.orientation.update(x: sample.gravity.x, y: sample.gravity.y, rate: sample.rotationRate.z,
+                                        time: sample.timestamp, fallback: fallback)
+            }
+        }
         queue.async { [self] in
             do {
                 if device == nil { try configure() }
@@ -90,19 +158,26 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
                     guard startRequest == request else { return }
                     exposureRange = range
                     exposureBias = 0
+                    if !running { motion.stopDeviceMotionUpdates() }
                     state = running ? .ready : .failed
                 }
             } catch {
                 DispatchQueue.main.async { [self] in
-                    if startRequest == request { state = .failed }
+                    if startRequest == request {
+                        motion.stopDeviceMotionUpdates()
+                        state = .failed
+                    }
                 }
             }
         }
     }
 
     @MainActor
-    func stop() {
+    func stop(keepDirection: Bool = false) {
         startRequest = nil
+        motion.stopDeviceMotionUpdates()
+        rotation = nil
+        if !keepDirection { orientation = MealCaptureOrientation() }
         onPhoto = nil
         state = .idle
         queue.async { [self] in
@@ -143,11 +218,16 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
             return
         }
         #endif
+        // Freeze at shutter press, even if exposure compensation delays the capture.
+        let angle = orientation.angle ?? rotation?.videoRotationAngleForHorizonLevelCapture ?? 90
         queue.async { [self] in
             let takePhoto: @Sendable () -> Void = { [self] in
                 guard session.isRunning else {
                     DispatchQueue.main.async { [self] in finishCapture(nil) }
                     return
+                }
+                if let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(angle) {
+                    connection.videoRotationAngle = angle
                 }
                 let settings = Self.photoSettings()
                 output.capturePhoto(with: settings, delegate: self)
@@ -225,9 +305,6 @@ final class Camera: NSObject, ObservableObject, @unchecked Sendable {
         }
         session.addInput(input)
         session.addOutput(output)
-        if let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(90) {
-            connection.videoRotationAngle = 90
-        }
         session.commitConfiguration()
         output.setPreparedPhotoSettingsArray([Self.photoSettings()], completionHandler: nil)
         self.device = device
@@ -653,7 +730,7 @@ struct CameraScreen: View {
                 }
             }.value
             guard !Task.isCancelled, case .processing = stage else { return }
-            camera.stop()
+            camera.stop(keepDirection: !input.isFromLibrary)
             stage = .review(source, fromLibrary: input.isFromLibrary)
         } catch {
             guard !Task.isCancelled, case .processing = stage else { return }

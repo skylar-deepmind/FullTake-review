@@ -15,6 +15,8 @@
             </array>
         </dict>
     </array>
+    <key>NSMotionUsageDescription</key>
+    <string>FullTake uses device motion to orient meal photos when you shoot from above.</string>
     <key>NSSupportsLiveActivities</key>
     <true/>
     <key>ITSAppUsesNonExemptEncryption</key>

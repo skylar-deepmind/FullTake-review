@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "FullTake 使用相机拍摄并在本机保存用餐照片。";
+"NSMotionUsageDescription" = "FullTake 使用手机的转动信息判断俯拍时的照片方向。";

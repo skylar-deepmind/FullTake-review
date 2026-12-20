@@ -7,15 +7,18 @@ struct JournalPhotoFinish: View {
     let style: MealPhotoStyle
     let homeSize: Bool
 
+    // Balance the deeper bottom border against the tape on the 300-point canvas.
+    private static let landscapeLift: CGFloat = 3
+
     static func journalScale(style: MealPhotoStyle, aspect: CGFloat) -> CGFloat {
         switch style {
         case .porcelain: return 1.18
         case .paper:
-            guard aspect > 1 else { return 1.12 }
+            guard aspect > 1 else { return 1.09 }
             // Near-square prints need room for the bottom corner after a four-degree rotation.
-            let height = (241 / aspect + 34) * cos(CGFloat.pi / 45) + 257 * sin(CGFloat.pi / 45)
+            let height = (241 / aspect + 34) * cos(CGFloat.pi / 45) + 257 * sin(CGFloat.pi / 45) - 2 * landscapeLift
             let available = (142 - 12) * 300 / (382 * 0.31)
-            return min(1.46, available / height)
+            return min(1.43, available / height)
         default: return 1
         }
     }
@@ -41,6 +44,9 @@ struct JournalPhotoFinish: View {
         let photo = CGRect(x: -width / 2, y: -height / 2, width: width, height: height)
         let paper = Path(roundedRect: CGRect(x: photo.minX - 8, y: photo.minY - 8,
                                              width: width + 16, height: height + 25), cornerRadius: 2)
+        if homeSize && width > height {
+            context.translateBy(x: 0, y: -Self.landscapeLift)
+        }
         context.rotate(by: .degrees(-4))
         var sheet = context
         sheet.addFilter(.shadow(color: .black.opacity(0.33), radius: 4, x: 1, y: 5))

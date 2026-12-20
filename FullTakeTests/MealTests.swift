@@ -666,14 +666,19 @@ final class MealTests: XCTestCase {
 
     @MainActor
     func testJournalPhotoSizesLeaveTheStitchVisible() {
-        XCTAssertEqual(JournalPhotoFinish.journalScale(style: .paper, aspect: 1.5), 1.46)
-        XCTAssertEqual(JournalPhotoFinish.journalScale(style: .paper, aspect: 0.67), 1.12)
+        for aspect: CGFloat in [4 / 3, 1.5, 16 / 9] {
+            XCTAssertEqual(JournalPhotoFinish.journalScale(style: .paper, aspect: aspect), 1.43)
+        }
+        for aspect: CGFloat in [0.67, 0.75, 1] {
+            XCTAssertEqual(JournalPhotoFinish.journalScale(style: .paper, aspect: aspect), 1.09)
+        }
         XCTAssertEqual(JournalPhotoFinish.journalScale(style: .porcelain, aspect: 1), 1.18)
         for aspect: CGFloat in [0.5, 0.9, 1, 1.01, 1.25, 4 / 3, 1.5, 2] {
             let scale = JournalPhotoFinish.journalScale(style: .paper, aspect: aspect)
             let width = 241 * min(1, aspect) + 16
             let height = 241 * min(1, 1 / aspect) + 34
-            let projected = height * cos(CGFloat.pi / 45) + width * sin(CGFloat.pi / 45)
+            let lift: CGFloat = aspect > 1 ? 3 : 0
+            let projected = height * cos(CGFloat.pi / 45) + width * sin(CGFloat.pi / 45) - 2 * lift
             XCTAssertLessThan(projected / 300 * scale * 382 * 0.31, 132)
         }
     }

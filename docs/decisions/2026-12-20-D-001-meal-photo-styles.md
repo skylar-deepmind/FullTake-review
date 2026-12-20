@@ -21,7 +21,7 @@ The user selected both A designs and adjusted the home preview on 2026-12-20. En
 
 Use a slightly tilted print held by checked tape for shared meals, pots, angled dishes with sides and uncertain cutouts. Use a thin blue-and-white porcelain rim for a single overhead noodle soup when the evidence supports a centered crop. Retain normal plating for other confident cutouts. Keep the original selectable before saving. Existing records retain their saved presentation.
 
-The user set landscape prints to 146%, portrait prints to 112% and porcelain bowls to 118% of the prior home preview. The adjustment slider belongs to design review. Cat size and position stay fixed. The implementation limits the scale of near-square prints to keep the paper inside the stitching. Verify [capture and storage](../acceptance.md#记录补记与本机数据) before delivery.
+After trying build 48 on 2026-12-20, the user selected 143% for landscape prints, 109% for portrait prints and 118% for porcelain bowls. This replaces the earlier 146% and 112% paper settings. The bowl size stays the same. The adjustment slider belongs to design review. Cat size and position stay fixed. The implementation limits the scale of near-square prints to keep the paper inside the stitching. Verify [capture and storage](../acceptance.md#记录补记与本机数据) before delivery.
 
 ## Why
 

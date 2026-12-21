@@ -806,11 +806,11 @@ final class FullTakeUITests: XCTestCase {
     }
 
     @MainActor
-    func testIslandRespondsInBothDirectionsAndRejectsUnconfirmedSave() throws {
+    private func openMealIsland(delayUpdate: Bool) throws -> (XCUIApplication, XCUIApplication, XCUIElement) {
         #if targetEnvironment(simulator)
         guard #available(iOS 26.0, *) else { throw XCTSkip("需要可测试灵动岛的 iOS 模拟器。") }
         #endif
-        let (app, springboard) = startMealActivity(delayIslandUpdate: true)
+        let (app, springboard) = startMealActivity(delayIslandUpdate: delayUpdate)
         let compact = springboard.descendants(matching: .any).matching(NSPredicate(
             format: "label IN %@", ["待补记", "待補記", "Pending", "测速补记", "测速餐照"]
         )).firstMatch
@@ -821,9 +821,34 @@ final class FullTakeUITests: XCTestCase {
         }
 
         let initial = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["还饿", "還餓", "Still hungry"])).firstMatch
+        XCTAssertTrue(initial.waitForExistence(timeout: 8))
+        return (app, springboard, initial)
+    }
+
+    @MainActor
+    func testIslandKeepsFirstSelectionOpenUntilSave() throws {
+        let (app, springboard, initial) = try openMealIsland(delayUpdate: false)
+        let middle = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["刚刚好", "剛剛好", "Just right"])).firstMatch
+        let frame = initial.frame
+        springboard.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX + 78 * frame.width / 72, dy: frame.midY)).tap()
+        XCTAssertTrue(middle.waitForExistence(timeout: 5))
+        confirmMealActivity(middle, in: springboard)
+        assertSavedMeal(in: app, fullness: "刚刚好")
+    }
+
+    @MainActor
+    func testIslandDirectSaveKeepsMealPhotoInPlace() throws {
+        let (app, springboard, initial) = try openMealIsland(delayUpdate: false)
+        confirmMealActivity(initial, in: springboard)
+        assertSavedMeal(in: app, fullness: "还饿")
+    }
+
+    @MainActor
+    func testIslandRespondsInBothDirectionsAndRejectsUnconfirmedSave() throws {
+        let (app, springboard, initial) = try openMealIsland(delayUpdate: true)
         let middle = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["刚刚好", "剛剛好", "Just right"])).firstMatch
         let last = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["很撑", "很撐", "Stuffed"])).firstMatch
-        XCTAssertTrue(initial.waitForExistence(timeout: 8))
         let frame = initial.frame
         let center = springboard.coordinate(withNormalizedOffset: .zero)
             .withOffset(CGVector(dx: frame.midX, dy: frame.midY))

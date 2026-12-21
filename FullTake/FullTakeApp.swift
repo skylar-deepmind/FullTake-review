@@ -30,6 +30,8 @@ struct FullTakeApp: App {
                     if phase == .active {
                         settings.refreshIcon()
                         Task { await settings.refreshEntitlement() }
+                    } else if phase == .background {
+                        MealActivityCoordinator.refreshNewIslandIfNeeded()
                     }
                 }
                 .task { await Task.detached(priority: .utility) { ShareImage.discardExpired() }.value }

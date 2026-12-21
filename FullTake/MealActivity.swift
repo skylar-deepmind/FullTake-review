@@ -41,6 +41,8 @@ struct MealActivityAttributes: ActivityAttributes {
 @MainActor
 enum MealActivityCoordinator {
     private static let logger = Logger(subsystem: "FullTake", category: "MealActivity")
+    private static var newIslandID: String?
+    private static var initialRefreshes: [String: Task<Void, Never>] = [:]
     private static var pendingSelections: [String: Task<Void, Never>] = [:]
     private static var saving: Set<String> = []
     #if DEBUG
@@ -61,10 +63,13 @@ enum MealActivityCoordinator {
         #endif
 
         do {
-            _ = try Activity.request(
+            let activity = try Activity.request(
                 attributes: attributes,
                 content: ActivityContent(state: MealActivityAttributes.ContentState(), staleDate: nil)
             )
+            if #available(iOS 27.2, *) {
+                newIslandID = activity.id
+            }
             Task {
                 for activity in prior {
                     await activity.end(nil, dismissalPolicy: .immediate)
@@ -75,6 +80,21 @@ enum MealActivityCoordinator {
         }
     }
 
+    // On iOS 27.2 the first update can resize the compact island and close an
+    // expanded one. Let the system settle its size once, as the app backgrounds.
+    static func refreshNewIslandIfNeeded() {
+        guard let id = newIslandID else { return }
+        newIslandID = nil
+        guard let activity = active(id), activity.content.state.revision == 0,
+              pendingSelections[id] == nil, !saving.contains(id) else { return }
+
+        let content = activity.content
+        initialRefreshes[id] = Task {
+            defer { initialRefreshes.removeValue(forKey: id) }
+            await activity.update(content)
+        }
+    }
+
     static func end(for id: UUID) async {
         for activity in Activity<MealActivityAttributes>.activities where activity.attributes.mealID == id {
             await activity.end(nil, dismissalPolicy: .immediate)
@@ -82,6 +102,8 @@ enum MealActivityCoordinator {
     }
 
     static func shift(_ direction: Fullness.Direction, in id: String, revision: Int) async {
+        // A refresh must finish before a real change, without consuming the tap.
+        if let refresh = initialRefreshes[id] { await refresh.value }
         if let pending = pendingSelections[id] {
             await pending.value
             return
@@ -106,6 +128,7 @@ enum MealActivityCoordinator {
     }
 
     static func save(_ fullness: Fullness, in id: String, revision: Int) async throws {
+        if let refresh = initialRefreshes[id] { await refresh.value }
         if let pending = pendingSelections[id] {
             // Returning during the update can make WidgetKit re-render the old selection.
             await pending.value

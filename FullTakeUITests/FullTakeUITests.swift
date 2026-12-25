@@ -1023,19 +1023,25 @@ final class FullTakeUITests: XCTestCase {
         screenshot("真机-拍照后待补记")
         XCUIDevice.shared.press(.home)
 
-        let status = springboard.descendants(matching: .any).matching(
-            NSPredicate(format: "label CONTAINS %@", "待补记")
-        ).firstMatch
-        if status.waitForExistence(timeout: 4), status.isHittable {
-            status.press(forDuration: 0.7)
-        } else {
-            springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.67, dy: 0.034))
-                .press(forDuration: 0.7)
+        // SpringBoard can use a different language than the app under test.
+        let status = springboard.descendants(matching: .any).matching(NSPredicate(
+            format: "label IN %@", ["待补记", "待補記", "Pending", "测速补记", "测速餐照"]
+        )).firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 8))
+        func activityPoint() -> XCUICoordinate {
+            let frame = status.frame
+            XCTAssertGreaterThan(frame.width, 0)
+            XCTAssertTrue((0...65).contains(frame.midY))
+            return springboard.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: frame.midX, dy: frame.midY))
         }
+        activityPoint().press(forDuration: 0.7)
 
-        let firstCat = springboard.buttons["还饿"]
+        let firstCat = islandCat(.hungry, in: springboard)
         XCTAssertTrue(firstCat.waitForExistence(timeout: 8))
-        let mealPhoto = springboard.images.matching(identifier: "餐照").firstMatch
+        let mealPhoto = springboard.descendants(matching: .any).matching(NSPredicate(
+            format: "label IN %@", ["餐照", "餐點照片", "Meal photo", "测速餐照"]
+        )).firstMatch
         XCTAssertTrue(mealPhoto.waitForExistence(timeout: 5))
         let firstCatFrame = firstCat.frame
         let scale = firstCatFrame.width / 72
@@ -1043,36 +1049,35 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertEqual(photoFrame.width, 128 * scale, accuracy: 2)
         XCTAssertEqual(photoFrame.height, 64 * scale, accuracy: 2)
         XCTAssertEqual(photoFrame.maxY - firstCatFrame.midY, 28 * scale, accuracy: 2)
-        XCTAssertLessThan(photoFrame.maxX, islandSwitch(to: "很撑", in: springboard).frame.minX)
+        XCTAssertLessThan(photoFrame.maxX, islandCat(.stuffed, side: true, in: springboard).frame.minX)
         screenshot("真机-灵动岛展开")
 
-        func switchIsland(from current: String, to next: String, left: Bool) {
-            let button = islandSwitch(to: next, in: springboard)
+        func switchIsland(from current: IslandCat, to next: IslandCat, left: Bool) {
+            let button = islandCat(next, side: true, in: springboard)
             XCTAssertTrue(button.waitForExistence(timeout: 8))
-            let center = springboard.buttons[current].frame
+            let center = islandCat(current, in: springboard).frame
             // SpringBoard scales both the hit target and its spacing into screen coordinates.
             let pointsToScreen = center.width / 72
             XCTAssertEqual(button.frame.midX - center.midX, (left ? -78 : 78) * pointsToScreen, accuracy: 2)
             button.tap()
-            XCTAssertTrue(springboard.buttons[next].waitForExistence(timeout: 8))
+            XCTAssertTrue(islandCat(next, in: springboard).waitForExistence(timeout: 8))
         }
 
-        switchIsland(from: "还饿", to: "很撑", left: true)
+        switchIsland(from: .hungry, to: .stuffed, left: true)
         screenshot("真机-灵动岛右滑回绕")
-        switchIsland(from: "很撑", to: "刚刚好", left: true)
-        switchIsland(from: "刚刚好", to: "还饿", left: true)
-        switchIsland(from: "还饿", to: "刚刚好", left: false)
-        switchIsland(from: "刚刚好", to: "很撑", left: false)
-        switchIsland(from: "很撑", to: "还饿", left: false)
+        switchIsland(from: .stuffed, to: .justRight, left: true)
+        switchIsland(from: .justRight, to: .hungry, left: true)
+        switchIsland(from: .hungry, to: .justRight, left: false)
+        switchIsland(from: .justRight, to: .stuffed, left: false)
+        switchIsland(from: .stuffed, to: .hungry, left: false)
         screenshot("真机-灵动岛左滑回绕")
-        switchIsland(from: "还饿", to: "刚刚好", left: false)
-        let save = springboard.buttons["刚刚好"]
+        switchIsland(from: .hungry, to: .justRight, left: false)
+        let save = islandCat(.justRight, in: springboard)
         save.tap()
         screenshot("真机-灵动岛保存回执")
         XCTAssertTrue(springboard.wait(for: .runningForeground, timeout: 6))
         XCTAssertTrue(save.waitForNonExistence(timeout: 6))
         XCTAssertTrue(status.waitForNonExistence(timeout: 6))
-        screenshot("真机-灵动岛已收起")
 
         app.activate()
         let completed = app.descendants(matching: .any).matching(NSPredicate(
@@ -1086,7 +1091,7 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertLessThan(completed.frame.minY, pending.frame.minY)
         XCUIDevice.shared.press(.home)
         XCTAssertTrue(status.waitForExistence(timeout: 8))
-        status.tap()
+        activityPoint().tap()
         let selection = app.buttons["save-selected-fullness"]
         XCTAssertTrue(selection.waitForExistence(timeout: 8))
         app.navigationBars["饭后补记"].buttons.firstMatch.tap()
@@ -1119,9 +1124,22 @@ final class FullTakeUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label == %@ AND enabled == true", "确认保存")).firstMatch
     }
 
+    private enum IslandCat {
+        case hungry, justRight, stuffed
+
+        var titles: [String] {
+            switch self {
+            case .hungry: ["还饿", "還餓", "Still hungry"]
+            case .justRight: ["刚刚好", "剛剛好", "Just right"]
+            case .stuffed: ["很撑", "很撐", "Stuffed"]
+            }
+        }
+    }
+
     @MainActor
-    private func islandSwitch(to title: String, in springboard: XCUIApplication) -> XCUIElement {
-        springboard.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "切换到\(title)")).firstMatch
+    private func islandCat(_ cat: IslandCat, side: Bool = false, in springboard: XCUIApplication) -> XCUIElement {
+        let titles = side ? zip(["切换到", "切換至", "Switch to "], cat.titles).map { $0 + $1 } : cat.titles
+        return springboard.buttons.matching(NSPredicate(format: "label IN %@", titles)).firstMatch
     }
 
     @MainActor

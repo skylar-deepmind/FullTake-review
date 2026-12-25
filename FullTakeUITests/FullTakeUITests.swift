@@ -823,7 +823,10 @@ final class FullTakeUITests: XCTestCase {
         if compact.waitForExistence(timeout: 4), compact.isHittable {
             compact.press(forDuration: 0.7)
         } else {
-            springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.46, dy: 0.033)).press(forDuration: 0.7)
+            // The Duo cover display places the compact activity at the top right.
+            let cover = springboard.frame.size == CGSize(width: 466, height: 678)
+            let target = cover ? CGVector(dx: 0.898, dy: 0.072) : CGVector(dx: 0.46, dy: 0.033)
+            springboard.coordinate(withNormalizedOffset: target).press(forDuration: 0.7)
         }
 
         let initial = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["还饿", "還餓", "Still hungry"])).firstMatch
@@ -930,6 +933,14 @@ final class FullTakeUITests: XCTestCase {
         confirm.tap()
         XCTAssertTrue(record.waitForExistence(timeout: 6))
         XCUIDevice.shared.press(.home)
+        #if targetEnvironment(simulator)
+        // Home can leave the journal in front on the Duo cover display.
+        // Opening another system app still exercises the real background transition.
+        if springboard.frame.size == CGSize(width: 466, height: 678), app.state == .runningForeground {
+            XCUIApplication(bundleIdentifier: "com.apple.Preferences").launch()
+            XCTAssertTrue(app.wait(for: .runningBackground, timeout: 8))
+        }
+        #endif
 
         return (app, springboard)
     }

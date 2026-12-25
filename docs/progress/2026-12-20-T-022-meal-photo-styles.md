@@ -6,7 +6,7 @@ type: task
 plan: none
 status: Pending closeout
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-25
 owner: FullTake maintainer
 related: [D-001, ADR-001, EXP-001]
 ---
@@ -71,3 +71,7 @@ Follow [D-001](../decisions/2026-12-20-D-001-meal-photo-styles.md), the [storage
 - 2026-12-20 Tested an in-place upgrade on an isolated iPhone 15 Pro Max simulator running iOS 26.3.1. Installed [1.2 (50) Release](../../DerivedData/Verification/T-022/TestFlight-1.2-50/After50.png) over [1.1 (45) Debug](../../DerivedData/Verification/T-022/TestFlight-1.2-50/Before45.png) from `1c0e45b` using the normal `Library/Application Support/Meals` path. The [file comparison](../../DerivedData/Verification/T-022/TestFlight-1.2-50/upgrade.txt) confirmed identical paths and SHA-256 values for seven fixture photos and seven records, including dates and all four fullness states. No personal diary was accessed or updated. Keep the App Store installation in place when installing from TestFlight. FullTake 试用 uses the separate `com.fulltake.app.phototrial` container and its entries do not merge.
 - 2026-12-20 The [command-line upload](../../DerivedData/Verification/T-022/TestFlight-1.2-50/upload.log) did not complete. Resume with the [signed archive](../../DerivedData/Verification/T-022/TestFlight-1.2-50/FullTake-1.2-50.xcarchive). Select TestFlight Internal Only and verify processing and availability in the existing internal group. No upload receipt yet.
 - 2026-12-20 Organizer [uploaded the same archive](../../DerivedData/Verification/T-022/TestFlight-1.2-50/organizer-receipt.txt) as TestFlight Internal Only at 18:26 China Standard Time. The iOS 26.2 SDK warning concerns the April 2027 upload requirement for iOS 27 SDK or later. Apple finished processing 1.2 (50). At 18:31, added it to the existing internal testing group and [verified the result](../../DerivedData/Verification/T-022/TestFlight-1.2-50/testflight-group-50.txt). Build 50 showed 内部, 正在测试 and 90 days remaining. Internal delivery is complete. No external distribution, App Store submission or device installation. The user can install over the App Store copy and check the existing diary before adding meals. Real-photo acceptance, design alignment and integration remain open.
+
+## Candidate 52
+
+- 2026-12-25 [T-060](2026-12-25-T-060-release-1-2.md) verified ten offline images on an isolated iPhone trial, both simulator upgrade paths, the Duo swipe and compact-screen persistence. Fresh camera capture and final design alignment remain open. The shared table image was for private testing only.

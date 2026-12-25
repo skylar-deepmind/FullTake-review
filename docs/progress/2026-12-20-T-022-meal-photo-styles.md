@@ -77,3 +77,5 @@ Follow [D-001](../decisions/2026-12-20-D-001-meal-photo-styles.md), the [storage
 - 2026-12-25 [T-060](2026-12-25-T-060-release-1-2.md) verified ten offline images on an isolated iPhone trial, both simulator upgrade paths, the Duo swipe and compact-screen persistence. Fresh camera capture and final design alignment remain open. The shared table image was for private testing only.
 
 - 2026-12-25 [Physical acceptance for 52](2026-12-25-T-060-release-1-2.md#physical-acceptance-on-december-25) verified both paper aspect ratios, focus and retake, real capture through the island and the same ten inference results on the iPhone. The opposite grip and continuously flat turns were replayed. The separate portrait-lock repeat and final design alignment are still unverified.
+
+- 2026-12-25 [Portrait lock on hardware](2026-12-25-T-060-release-1-2.md#portrait-lock-on-december-25) passed both landscape grips, a same-side retake and continuous overhead turns. The [accepted design for 52](2026-12-25-T-060-release-1-2.md#accepted-design-for-52) now includes the three diary sizes and the original photo paths. Integration remains separate.

@@ -4,7 +4,7 @@ FullTake saves meal photos, capture dates, meal types, and the fullness states y
 
 **Camera and photo library**
 
-FullTake asks for camera access when you use the camera. You can turn off access in iPhone Settings at any time. When you import a photo, FullTake reads only the photo you select in the system picker. It uses the available capture time and time zone to organize your journal.
+FullTake asks for camera access when you use the camera. You can turn off access in iPhone Settings at any time. When you import a photo, FullTake reads only the photo you select in the system picker. It uses the available capture time and time zone to organize your journal. For overhead photos, FullTake uses motion readings on your device to determine orientation. It does not store or upload these readings.
 
 **Live Activities and sharing**
 

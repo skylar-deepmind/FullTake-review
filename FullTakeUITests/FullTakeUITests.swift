@@ -59,11 +59,14 @@ final class FullTakeUITests: XCTestCase {
         XCTAssertEqual(appearance.value as? String, "Dark")
 
         app.buttons["settings-release-notes"].tap()
-        let currentRelease = app.staticTexts["1.1 · Settings and Journal Improvements"]
+        let currentRelease = app.staticTexts["1.2 · New Meal Photo Styles"]
+        let previousRelease = app.staticTexts["1.1 · Settings and Journal Improvements"]
         let firstRelease = app.staticTexts["1.0 · First Release"]
         XCTAssertTrue(currentRelease.exists)
         XCTAssertTrue(firstRelease.exists)
-        XCTAssertLessThan(currentRelease.frame.minY, firstRelease.frame.minY)
+        XCTAssertTrue(previousRelease.exists)
+        XCTAssertLessThan(currentRelease.frame.minY, previousRelease.frame.minY)
+        XCTAssertLessThan(previousRelease.frame.minY, firstRelease.frame.minY)
         screenshot("Settings-ReleaseNotes")
         app.buttons["settings-back"].tap()
         app.buttons["settings-help"].tap()
@@ -83,6 +86,7 @@ final class FullTakeUITests: XCTestCase {
         app.buttons["settings-language-zh-Hant"].tap()
         XCTAssertEqual(app.staticTexts["settings-title"].label, "設定")
         app.buttons["settings-release-notes"].tap()
+        XCTAssertTrue(app.staticTexts["1.2 · 餐照新樣式"].exists)
         XCTAssertTrue(app.staticTexts["1.1 · 設定與日記改進"].exists)
         XCTAssertTrue(app.staticTexts["1.0 · 首個版本"].exists)
     }
@@ -589,8 +593,10 @@ final class FullTakeUITests: XCTestCase {
             let platedPage = app.buttons["photo-page-plated"]
             let originalPage = app.buttons["photo-page-original"]
             XCTAssertTrue(app.staticTexts[heading].exists)
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.77, dy: 0.47))
-            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.23, dy: 0.47))
+            let pager = app.descendants(matching: .any)["meal-photo-pager"].firstMatch
+            XCTAssertTrue(pager.waitForExistence(timeout: 3))
+            let start = pager.coordinate(withNormalizedOffset: CGVector(dx: 0.84, dy: 0.5))
+            let end = pager.coordinate(withNormalizedOffset: CGVector(dx: 0.16, dy: 0.5))
             let suggestion = fixture == "plated" ? platedPage : app.buttons["photo-page-paper"]
             XCTAssertTrue(suggestion.isSelected)
             XCTAssertTrue(originalPage.exists)

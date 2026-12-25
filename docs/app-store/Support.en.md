@@ -1,6 +1,6 @@
 **How do I log a meal?**
 
-Open FullTake and tap Log a Meal. Take a photo or tap the photo library icon next to the shutter to select a meal photo. Preview it, then tap the green checkmark to save.
+Open FullTake and tap Log a Meal. Take a photo or tap the photo library icon next to the shutter to select a meal photo. Swipe to compare the suggested style with the original. Tap the green checkmark to save the version on screen.
 
 **How do I record how full I feel?**
 

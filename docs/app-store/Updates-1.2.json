@@ -1,0 +1,29 @@
+{
+  "version": "1.2",
+  "localizations": {
+    "zh-Hans": {
+      "sections": [
+        ["一桌菜，也能完整留下", "拍下火锅、聚餐或一碗面配几碟小菜时，FullTake 可以把整张照片贴在手账相纸上。居中俯拍一碗汤面时，也可能看到青花碗。左右滑动对比推荐样式和原图，点绿色对勾保存眼前这一张。"],
+        ["俯拍时保留横竖方向", "先横握或竖握手机，再把镜头朝下。拍摄时，FullTake 会参考放平前的握持方向。"],
+        ["换好猫咪，再点一下保存", "长按灵动岛展开饭后补记。点两侧的小猫换档，再点中间的小猫保存。修复了首次换档时提前收起和保存时餐照跳动的问题，对勾动画仍会出现。"]
+      ],
+      "demos": ["从相册选一张聚餐照，对比原图和手账相纸，保存到今天", "展开灵动岛，切到「刚刚好」并确认保存"]
+    },
+    "zh-Hant": {
+      "sections": [
+        ["把整桌菜留在日記裡", "拍下火鍋、聚餐或一碗麵配幾碟小菜時，FullTake 可以把整張照片貼在手帳相紙上。從正上方對準一碗湯麵拍攝，也可能看到青花碗。左右滑動比較建議樣式和原始照片，點綠色勾號儲存目前這張。"],
+        ["俯拍時保留照片方向", "先橫握或直握手機，再將鏡頭朝下。拍攝時，FullTake 會參考放平前的握持方向。"],
+        ["選好貓咪，再點一下儲存", "長按動態島展開餐後補記。點兩側的貓咪切換飽足感，再點中間的貓咪儲存。修正了第一次切換時提早收合和儲存時餐照跳動的問題，並保留勾號動畫。"]
+      ],
+      "demos": ["從相簿選一張聚餐照，比較原始照片和手帳相紙，儲存到今天", "展開動態島，切換到「剛剛好」並確認儲存"]
+    },
+    "en": {
+      "sections": [
+        ["Keep the whole table in the picture", "For hot pot, shared meals or noodles with sides, FullTake can show the whole photo as a taped print. A centered overhead shot of noodle soup may appear in a blue-and-white bowl. Swipe to compare the suggested style with the original and tap the green checkmark to save your choice."],
+        ["Frame overhead shots in landscape or portrait", "Hold your iPhone in the orientation you want before pointing the camera straight down. FullTake uses that grip to help orient the photo."],
+        ["Choose a cat, then tap to save", "Touch and hold the Dynamic Island to expand your meal check-in. Tap either side to switch cats, then tap the center to save. We fixed an early collapse on the first change and a jump in the photo when saving. The checkmark still confirms your choice."]
+      ],
+      "demos": ["Choose a meal from Photos, compare the original and the taped print, then save it to Today", "Expand the Dynamic Island, choose Just right and confirm"]
+    }
+  }
+}

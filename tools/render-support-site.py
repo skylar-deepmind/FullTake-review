@@ -24,7 +24,10 @@ LANGUAGES = {
 LANGUAGE_AUTO = {"en": "Browser language", "zh-Hans": "跟随浏览器", "zh-Hant": "跟隨瀏覽器"}
 PAGE_PATHS = {"home": "", "support": "support/", "privacy": "privacy/", "updates": "updates/"}
 PAGE_TITLES = {"support": 1, "privacy": 2, "updates": 5}
-DEMO_FILES = ("history.gif", "settings.gif")
+DEMO_FILES = {
+    "1.1": ("history.gif", "settings.gif"),
+    "1.2": ("paper.gif", "island.gif"),
+}
 VIDEO_FILES = ("promo.mp4", "demo.mp4")
 FEATURES = ("record", "fullness", "history", "share")
 STORE_BADGES = {"en": "en-us", "zh-Hans": "zh-cn", "zh-Hant": "zh-tw"}
@@ -98,13 +101,18 @@ def home_body(language):
 
 def body_for(language, page, updates):
     if page == "updates":
-        localized = updates["localizations"][language]
-        sections = [f"<h2>{html.escape(heading)}</h2><p>{html.escape(body)}</p>"
-                    for heading, body in localized["sections"]]
-        for filename, caption in zip(DEMO_FILES, localized["demos"], strict=True):
-            source = f'/demos/{updates["version"]}/{filename}'
-            sections.append(f'<figure><img src="{source}" alt="" loading="lazy">'
-                            f'<figcaption>{html.escape(caption)}</figcaption></figure>')
+        sections = []
+        for release in (updates, *updates.get("previous", [])):
+            version = release["version"]
+            if release is not updates:
+                sections.append(f'<h2 id="v{version}">{LANGUAGES[language][5]} · {version}</h2>')
+            localized = release["localizations"][language]
+            for heading, body in localized["sections"]:
+                sections.append(f"<h2>{html.escape(heading)}</h2><p>{html.escape(body)}</p>")
+            for filename, caption in zip(DEMO_FILES[version], localized["demos"], strict=True):
+                source = f"/demos/{version}/{filename}"
+                sections.append(f'<figure><img src="{source}" alt="" loading="lazy">'
+                                f'<figcaption>{html.escape(caption)}</figcaption></figure>')
         return "\n      ".join(sections)
 
     if page == "privacy":
@@ -264,14 +272,20 @@ def main():
         version = updates["version"]
         if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", version):
             parser.error(f"Invalid release version: {version}")
-        demo_directory = dist / "demos" / version
-        demo_directory.mkdir(parents=True, exist_ok=True)
-        for asset in DEMO_FILES:
-            destination = demo_directory / asset
-            if version == "1.1" and not destination.is_file():
-                copyfile(ROOT / "docs/readme" / asset, destination)
-            if not destination.is_file():
-                parser.error(f"Missing release demo: {asset}")
+        if version not in DEMO_FILES:
+            parser.error(f"Missing demo list for {version}")
+        previous = []
+        for number, filenames in DEMO_FILES.items():
+            if number != version:
+                previous.insert(0, json.loads((DOCS / f"Updates-{number}.json").read_text(encoding="utf-8")))
+            source = ROOT / "docs/readme" if number == "1.1" else DOCS / "demos" / number
+            destination = dist / "demos" / number
+            destination.mkdir(parents=True, exist_ok=True)
+            for asset in filenames:
+                copyfile(source / asset, destination / asset)
+            if number == version:
+                break
+        updates["previous"] = previous
         pages += ("updates",)
     for page in pages:
         for language in LANGUAGES:

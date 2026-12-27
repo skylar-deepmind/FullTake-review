@@ -4,9 +4,9 @@ task_uuid: "b93f2041-e442-4993-88c7-61de5fc87bfe"
 title: 餐照抠图、装盘与本地存储
 type: task
 plan: none
-status: Pending closeout
+status: Completed
 created: 2026-12-20
-updated: 2026-12-25
+updated: 2026-12-27
 owner: FullTake maintainer
 related: [D-001, ADR-001, EXP-001]
 ---
@@ -33,6 +33,10 @@ Follow [D-001](../decisions/2026-12-20-D-001-meal-photo-styles.md), the [storage
 - 2026-12-20 Ran the [full shared FullTake scheme](../../DerivedData/Verification/T-022/PaperBowl/Regression.xcresult) on iPhone 16 Pro, iOS 18.6, Debug. Reviewed the three README variants and updated the recording instructions. The existing GIF demonstrates the unchanged conventional plate and original toggle.
   Check: 43 passed, zero failed and three skipped. The [Dynamic Island test](../../DerivedData/Verification/T-022/PaperBowl/Island.xcresult) passed separately on iPhone 15 Pro Max, iOS 26.3.1.
   Result: Two tests still require a phone for focus, exposure, camera capture and Live Activity. Verify actual photo suggestions, including a shared hot-pot table, on a separate installation with permission. Keep the task pending until device acceptance and design alignment.
+
+- 2026-12-27 Closed the meal photo work after release and integration into `master`.
+  Check: Compare the integrated app and extension with the [build 52 source](2026-12-25-T-060-release-1-2.md#release-and-integration) and the prior device, persistence and design checks.
+  Result: The production files matched `v1.2`. Both landscape grips, retake, reload, sharing and upgrade checks passed in the recorded runs. The owner installed 1.2.
 
 ## iPhone trial
 
@@ -79,3 +83,5 @@ Follow [D-001](../decisions/2026-12-20-D-001-meal-photo-styles.md), the [storage
 - 2026-12-25 [Physical acceptance for 52](2026-12-25-T-060-release-1-2.md#physical-acceptance-on-december-25) verified both paper aspect ratios, focus and retake, real capture through the island and the same ten inference results on the iPhone. The opposite grip and continuously flat turns were replayed. The separate portrait-lock repeat and final design alignment are still unverified.
 
 - 2026-12-25 [Portrait lock on hardware](2026-12-25-T-060-release-1-2.md#portrait-lock-on-december-25) passed both landscape grips, a same-side retake and continuous overhead turns. The [accepted design for 52](2026-12-25-T-060-release-1-2.md#accepted-design-for-52) now includes the three diary sizes and the original photo paths. Integration remains separate.
+
+- 2026-12-27 [Integrated and released](2026-12-25-T-060-release-1-2.md#release-and-integration) in 1.2 (52). The earlier integration follow-up is complete.

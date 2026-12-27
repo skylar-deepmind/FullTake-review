@@ -14,7 +14,7 @@ Start at [Next Steps](progress.md#next-steps) for current work, pending decision
 
 ## Delivery
 
-- [App Store materials](app-store/) include the [listing and next submission](app-store/Listing.md#下次送审的副标题), [1.2 review package](app-store/2026-12-25-REL-052-release-1-2.md), [1.1 release notes](app-store/Release-1.1.md), localized support and privacy copy, and [website assets](app-store/site/). Follow the [release checklist](task-workflow.md#版本更新日志与官网演示).
+- [App Store materials](app-store/) include the [listing and approved subtitles](app-store/Listing.md#下次送审的副标题), [1.2 release record](app-store/2026-12-25-REL-052-release-1-2.md), [1.1 release notes](app-store/Release-1.1.md), localized support and privacy copy, and [website assets](app-store/site/). Follow the [release checklist](task-workflow.md#版本更新日志与官网演示).
 - The [public README](../README.md) uses [localized previews](readme/). Check [media and merge rules](task-workflow.md#readme-与素材) and [public review sync](task-workflow.md#同步公开评审仓库) before delivery.
 
 ## Maintaining the project

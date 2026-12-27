@@ -4,12 +4,12 @@ See the [task workflow](task-workflow.md) and [documentation index](README.md).
 
 ## Next Steps
 
-- **Current stage** — [T-060](progress/2026-12-25-T-060-release-1-2.md#review-submission) submitted FullTake iOS 1.2 (52) from `78af644` for review on December 25. Apple confirmed one submission. Manual release is selected. [1.1 (45)](tasks/T-053-app-store-1.1.md#正式分发与商店搜索) remains the recorded live release and [1.2 (51)](progress/2026-12-20-T-059-xcode-27-2.md#internal-testflight-12-51) remains the last internal build.
-- **Confirmed next action** — Await the. Do not repeat the upload or submission. Public release and deployment of the [staged website](app-store/2026-12-25-REL-052-release-1-2.md) require separate authorization.
-- **Recommendations** — Use the [fixed design page](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791) for 1.2 (52). Review [T-022](progress/2026-12-20-T-022-meal-photo-styles.md#candidate-52) and integration scope before merging. Keep FullTake and the approved subtitles.
-- **Blockers and decisions needed** — Both 27.2 simulator runtimes report -67054 on recheck. The signed App Store export passed its own checks. Xcode 27.2 remains the default with 26.3 available for rollback.
-- **Resume here** — [Candidate evidence and handoff](progress/2026-12-25-T-060-release-1-2.md#next-action), [acceptance](acceptance.md) and [workflow](task-workflow.md).
-- **Verification** — The 23 earlier phone checks and the additional portrait-lock scenario passed. The daily app stayed at 51 with all meal directory entries unchanged by path, size and modification time. Both simulator upgrade paths retained all 14 synthetic files. All 50 applicable shared tests and Duo scenarios passed across initial and focused runs. Three iPhone SE checks and the [Release recording](../DerivedData/Verification/T-060/Media2.xcresult) passed. Physical photos remain local.
+- **Current stage** — [FullTake 1.2 (52)](progress/2026-12-25-T-060-release-1-2.md#release-and-integration) was released on December 26. The owner confirmed installation on December 27. Production source is tagged `v1.2` at `78af644`. The photo branch is integrated into `master`.
+- **Confirmed next action** — No further App Store action is pending. Do not repeat the upload, submission or release.
+- **Recommendations** — Keep the [staged website](app-store/2026-12-25-REL-052-release-1-2.md#assets-and-release-checks) ready for a separately authorized deployment. Use the [fixed design page](https://www.figma.com/design/z371eGnHTKk5a1lNtXUtXs/FullTake?node-id=381-791) for 1.2 (52).
+- **Blockers and decisions needed** — During acceptance both 27.2 simulator runtimes reported -67054 on recheck. The signed App Store export passed its own checks. Xcode 27.2 remains the default with 26.3 available for rollback.
+- **Resume here** — [Release evidence and handoff](progress/2026-12-25-T-060-release-1-2.md#next-action), [acceptance](acceptance.md) and [workflow](task-workflow.md).
+- **Verification** — The 23 earlier phone checks and the additional portrait-lock scenario passed. During testing the daily app stayed at 51 with all meal directory entries unchanged by path, size and modification time. Both simulator upgrade paths retained all 14 synthetic files. All 50 applicable shared tests and Duo scenarios passed across initial and focused runs. Three iPhone SE checks and the [Release recording](../DerivedData/Verification/T-060/Media2.xcresult) passed. Physical photos remain local.
 
 ## Task index
 

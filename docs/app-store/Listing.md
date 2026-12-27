@@ -2,6 +2,8 @@
 
 ## 下次送审的副标题
 
+These subtitles shipped in [1.2 (52)](2026-12-25-REL-052-release-1-2.md). The original approval and launch copy follow.
+
 2026-12-11 用户确认以下文案。三种语言的 App 名称均为 **FullTake**，副标题随下一版送审录入。下方首发资料保留发布时的文案。App Store Connect · App 信息
 
 | 本地化 | 副标题 |
